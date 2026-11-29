@@ -1,0 +1,379 @@
+{extend name="public/base" /}
+
+{block name="title"}用户等级管理（分组+子项同页）{/block}
+
+{block name="head"}
+<style>
+	.time-tip { font-size: 12px; color: #999; }
+	.desc-tip { font-size: 12px; color: #999; }
+	.code-tag {
+		display: inline-block; padding: 1px 8px; border-radius: 3px;
+		background: #eef5ff; color: #1e5fb4; font-size: 12px;
+		font-family: Consolas, Monaco, monospace;
+	}
+	.layui-table-cell { height: auto; line-height: 28px; }
+	.upload-preview {
+		max-width: 200px; max-height: 120px; margin-top: 8px;
+		border: 1px solid #eee; border-radius: 3px; display: none;
+	}
+	.upload-preview.show { display: inline-block; }
+	.form-tip { font-size: 12px; color: #999; line-height: 1.6; margin-top: 4px; }
+</style>
+{/block}
+
+{block name="body"}
+
+<div class="layui-card">
+	<div class="layui-card-body">
+		<table id="sliderTable" lay-filter="sliderTable"></table>
+	</div>
+</div>
+
+<script type="text/html" id="toolbar">
+    <button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add">
+        <i class="layui-icon layui-icon-add-1"></i>
+        新增等级
+    </button>
+    <button class="pear-btn pear-btn-success pear-btn-md" lay-event="expandAll">
+        <i class="layui-icon layui-icon-spread-left"></i>
+        展开/折叠
+    </button>
+</script>
+
+<script type="text/html" id="tplToolbar">
+    <button class="layui-btn layui-btn-xs" lay-event="edit" title="{:lang('edit')}"><i class="layui-icon layui-icon-edit"></i></button>
+    <button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del" title="{:lang('delete')}"><i class="layui-icon layui-icon-delete"></i></button>
+	{{# if(d.type === 'group'){ }}
+    <button class="layui-btn layui-btn-xs layui-btn-normal" lay-event="addItem" title="添加权限"><i class="layui-icon layui-icon-add-1"></i></button>
+	{{# } }}
+</script>
+
+{__block__}
+
+<script>
+
+  const LIST_DATA = MODULE_NAME + '/account/level/list';
+  const GROUP_SAVE = MODULE_NAME + '/account/level/groupSave';
+  const GROUP_DEL = MODULE_NAME + '/account/level/groupDelete';
+  const ITEM_SAVE = MODULE_NAME + '/account/level/itemSave';
+  const ITEM_DEL = MODULE_NAME + '/account/level/itemDelete';
+
+layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
+	var $         = layui.$;
+	var treeTable = layui.treeTable;
+	var layer     = layui.layer;
+	var form      = layui.form;
+	var laydate   = layui.laydate;
+	var upload    = layui.upload;
+
+	// 折叠/展开所有节点
+    let onExpandAll = true;
+
+	var TABLE_ID = 'treeTableIns';
+
+	/* ============================================================
+	*  1. 渲染树形表格
+	* ============================================================ */
+	treeTable.render({
+		elem: '#sliderTable',
+		id: TABLE_ID,
+		url: LIST_DATA,
+		page: false,                 // 关闭分页
+		toolbar: '#toolbar',
+		defaultToolbar: [],
+		lineStyle: 'height: 60px;',
+		tree: {
+			customName: {
+				name:     'title',
+				children: 'children',
+				isParent: 'isParent'
+			},
+			view: {
+				expandAllDefault: true,  // ✅ 默认展开所有节点
+				dblClickExpand:   false,
+				indent:           20,
+				iconLeaf:         'layui-icon layui-icon-file'
+			},
+			data: {
+				isSimpleData: false
+			}
+		},
+		cols: [[
+			{field: 'title', title: 'title/标题', minWidth: 250, treeNode: true, templet: function (d) {
+				if (!d.title) return '';
+					return (d.type === 'group' ? 
+					'<span class="layui-badge layui-bg-blue">分组</span>' : '<span class="layui-badge layui-bg-green">子项</span>') + ' ' + escapeHtml(d.title);
+				}
+			},
+			{field: 'description', title: '描述', minWidth: 180, templet: function (d) {
+				if (!d.description) return '';
+				return '<span class="desc-tip" title="' + escapeHtml(d.description) + '">'
+				+ escapeHtml(truncate(d.description, 30)) + '</span>';
+				}
+			},
+			{field: 'sort', title: '排序', width: 70, align: 'center'},
+			{field: 'status', title: '状态', width: 80, align: 'center', templet: function (d) {
+				return d.status == 1
+					? '<span style="color:#16baaa;">启用</span>'
+					: '<span style="color:#999;">禁用</span>';
+				}
+			},
+			{title: '操作', width: 140, align: 'left', toolbar: '#tplToolbar', fixed: 'right'}
+		]],
+		done: function () {
+			// 渲染完成钩子
+		}
+	});
+
+	/* ============================================================
+	*  2. 操作列事件
+	* ============================================================ */
+	treeTable.on('tool(sliderTable)', function (obj) {
+		var data  = obj.data;
+		var event = obj.event;
+
+		if (event === 'addItem') {
+			openItemForm(null, data.real_id);
+		} else if (event === 'edit') {
+			if (data.type === 'group') {
+				openLevelForm(data);
+			} else {
+				openItemForm(data);
+			}
+		} else if (event === 'del') {
+			var delUrl = data.type === 'group' ? GROUP_DEL : ITEM_DEL;
+			var tip = data.type === 'group'
+			? '删除分组将同时删除该组下所有子项，确定删除？'
+			: '确定删除该子项？';
+			layer.confirm(tip, { icon: 3, title: '提示' }, function (index) {
+				$.post(delUrl, { id: data.real_id }, function (res) {
+					layer.close(index);
+					if (res.code === 0) {
+						layer.msg('删除成功', { icon: 1 });
+							reloadTree();
+						} else {
+						layer.msg(res.msg || '删除失败', { icon: 2 });
+					}
+				}, 'json').fail(function () {
+					layer.close(index);
+					layer.msg('网络异常', { icon: 2 });
+				});
+			});
+		}
+	});
+
+	treeTable.on('toolbar(sliderTable)', function(obj){
+		if(obj.event === 'add'){
+			openLevelForm(null);
+		} else if(obj.event === 'expandAll'){
+			onExpandAll = !onExpandAll;
+			treeTable.expandAll(TABLE_ID, onExpandAll);
+		}
+	});
+
+	/* ============================================================
+	*  4. 等级表单弹窗（含 name / description）
+	* ============================================================ */
+	function openLevelForm(data) {
+		var isEdit = !!data;
+
+		var html = ''
+		+ '<div style="padding:20px 24px 0;">'
+		+ '<form class="layui-form" id="groupForm" lay-filter="groupForm">'
+		+   '<input type="hidden" name="id" value="' + (isEdit ? data.real_id : '') + '">'
+
+		+   '<div class="layui-form-item">'
+		+     '<label class="layui-form-label"><span style="color:#ff5722;">*</span>等级名称</label>'
+		+     '<div class="layui-input-block">'
+		+       '<input type="text" name="name" value="' + (isEdit ? escapeHtml(data.name) : '') + '" class="layui-input" placeholder="请输入等级名称" autocomplete="off">'
+		+     '</div>'
+		+   '</div>'
+
+		+   '<div class="layui-form-item layui-form-text">'
+		+     '<label class="layui-form-label">描述</label>'
+		+     '<div class="layui-input-block">'
+		+       '<textarea name="description" class="layui-textarea" maxlength="500" placeholder="选填，最多 500 字">' + (isEdit ? escapeHtml(data.description || '') : '') + '</textarea>'
+		+     '</div>'
+		+   '</div>'
+
+		+   '<div class="layui-form-item">'
+		+     '<label class="layui-form-label">排序</label>'
+		+     '<div class="layui-input-block">'
+		+       '<input type="number" name="sort" value="' + (isEdit ? data.sort : 0) + '" class="layui-input">'
+		+     '</div>'
+		+   '</div>'
+
+		+   '<div class="layui-form-item">'
+		+     '<label class="layui-form-label">状态</label>'
+		+     '<div class="layui-input-block">'
+		+       '<input type="radio" name="status" value="1" title="启用" ' + (!isEdit || data.status == 1 ? 'checked' : '') + '>'
+		+       '<input type="radio" name="status" value="0" title="禁用" ' + (isEdit && data.status == 0 ? 'checked' : '') + '>'
+		+     '</div>'
+		+   '</div>'
+
+		+ '</form>'
+		+ '</div>';
+
+		layer.open({
+			type: 1,
+			title: isEdit ? '编辑等级' : '新增等级',
+			area: ['560px', '520px'],
+			content: html,
+			btn: ['保存', '取消'],
+			yes: function (index) {
+				var $form = $('#groupForm');
+				var postData = {
+					id:          $form.find('input[name=id]').val(),
+					name:        $.trim($form.find('input[name=name]').val()),
+					description: $.trim($form.find('textarea[name=description]').val()),
+					sort:        $form.find('input[name=sort]').val(),
+					status:      $form.find('input[name=status]:checked').val()
+				};
+
+				if (!postData.name) {
+					layer.msg('等级名称不能为空', { icon: 2 });
+					return;
+				}
+
+				$.post(GROUP_SAVE, postData, function (res) {
+					if (res.code === 0) {
+						layer.close(index);
+						layer.msg('保存成功', { icon: 1 });
+						reloadTree();
+					} else {
+						layer.msg(res.msg || '保存失败', { icon: 2 });
+					}
+				}, 'json');
+			},
+			success: function () {
+				form.render();
+			}
+		});
+	}
+
+	/* ============================================================
+	*  5. 子项表单弹窗（含 description）
+	* ============================================================ */
+	function openItemForm(data, groupId) {
+		var isEdit = !!data;
+		var realId = isEdit ? data.real_id : '';
+		var realGroupId = isEdit ? data.group_id : groupId;
+
+		var html = ''
+			+ '<div style="padding:20px 24px 0;">'
+			+ '<form class="layui-form" id="itemForm" lay-filter="itemForm">'
+			+   '<input type="hidden" name="id" value="' + realId + '">'
+			+   '<input type="hidden" name="group_id" value="' + realGroupId + '">'
+
+			+   '<div class="layui-form-item">'
+			+     '<label class="layui-form-label"><span style="color:#ff5722;">*</span>标题</label>'
+			+     '<div class="layui-input-block">'
+			+       '<input type="text" name="title" value="' + (isEdit ? escapeHtml(data.title) : '') + '" class="layui-input" placeholder="请输入标题" autocomplete="off">'
+			+     '</div>'
+			+   '</div>'
+
+
+			+   '<div class="layui-form-item layui-form-text">'
+			+     '<label class="layui-form-label">描述</label>'
+			+     '<div class="layui-input-block">'
+			+       '<textarea name="description" class="layui-textarea" maxlength="500" '
+			+                 'placeholder="选填，最多 500 字">' + (isEdit ? escapeHtml(data.description || '') : '') + '</textarea>'
+			+     '</div>'
+			+   '</div>'
+
+
+			+	'<div class="layui-form-item">'
+			+     '<label class="layui-form-label">option</label>'
+			+     '<div class="layui-input-block">'
+			+     	'<textarea name="option" class="layui-textarea" maxlength="500" placeholder="选填，最多 500 字">' + (isEdit ? data.option : '') + '</textarea>'
+			+     	'<div class="form-tip">用于额外参数设置，例如：<code>\{"button":"查看详情","css":"put-left"\}</code></div>'
+			+     '</div>'
+			+   '</div>'
+
+			+   '<div class="layui-form-item">'
+			+     '<label class="layui-form-label">排序</label>'
+			+     '<div class="layui-input-block">'
+			+       '<input type="number" name="sort" value="' + (isEdit ? data.sort : 0) + '" class="layui-input">'
+			+     '</div>'
+			+   '</div>'
+
+			+   '<div class="layui-form-item">'
+			+     '<label class="layui-form-label">状态</label>'
+			+     '<div class="layui-input-block">'
+			+       '<input type="radio" name="status" value="1" title="启用" ' + (!isEdit || data.status == 1 ? 'checked' : '') + '>'
+			+       '<input type="radio" name="status" value="0" title="禁用" ' + (isEdit && data.status == 0 ? 'checked' : '') + '>'
+			+     '</div>'
+			+   '</div>'
+
+			+ '</form>'
+			+ '</div>';
+
+		layer.open({
+			type: 1,
+			title: isEdit ? '编辑权限' : '添加权限',
+			area: ['580px', '700px'],
+			content: html,
+			btn: ['保存', '取消'],
+			yes: function (index) {
+				var $form = $('#itemForm');
+				var postData = {
+					id:          $form.find('input[name=id]').val(),
+					group_id:    $form.find('input[name=group_id]').val(),
+					title:       $.trim($form.find('input[name=title]').val()),
+					description: $.trim($form.find('textarea[name=description]').val()),
+					option:      $.trim($form.find('textarea[name=option]').val()),
+					sort:        $form.find('input[name=sort]').val(),
+					status:      $form.find('input[name=status]:checked').val()
+				};
+
+				console.log(postData);
+
+				if (!postData.title) {
+					layer.msg('标题不能为空', { icon: 2 });
+					return;
+				}
+
+				$.post(ITEM_SAVE, postData, function (res) {
+					if (res.code === 0) {
+						layer.close(index);
+						layer.msg('保存成功', { icon: 1 });
+						reloadTree();
+					} else {
+						layer.msg(res.msg || '保存失败', { icon: 2 });
+					}
+				}, 'json').fail(function (err) {
+					layer.msg(err.statusText || '网络异常', { icon: 2 });
+				});
+			},
+			success: function () {
+				form.render();
+			}
+		});
+	}
+
+	/* ============================================================
+	*  工具函数
+	* ============================================================ */
+	function reloadTree() {
+		treeTable.reloadData(TABLE_ID, { url: LIST_DATA });
+	}
+
+	function escapeHtml(str) {
+		if (str === null || str === undefined) return '';
+		return String(str)
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;')
+			.replace(/'/g, '&#39;');
+	}
+
+	function truncate(str, len) {
+		str = String(str || '');
+		return str.length > len ? str.substr(0, len) + '…' : str;
+	}
+	
+});
+</script>
+
+{/block}

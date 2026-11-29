@@ -7,7 +7,6 @@ use think\Request;
 use think\Response;
 use think\facade\Db;
 use think\facade\Filesystem;
-use think\response\Json;
 use app\admin\controller\AdminBaseController;
 
 class Slider extends AdminBaseController

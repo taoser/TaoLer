@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-28 17:14:03
+ * @LastEditTime: 2026-11-29 21:55:01
  * @LastEditors: TaoLer
  * @Description: 用户模型
  * @Version: V4.0.0
@@ -33,6 +33,14 @@ class User extends BaseModel
     public function userArea()
     {
         return $this->belongsTo('UserArea','user_raea_id','id');
+    }
+
+    /**
+     * 用户1对1关联等级
+     */
+    public function level()
+    {
+        return $this->belongsTo(UserLevle::class,'level_id','id');
     }
 
     /**

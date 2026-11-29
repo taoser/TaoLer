@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <alipay_tao@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-09-19 16:22:27
+ * @LastEditTime: 2026-11-29 17:48:46
  * @TaoLer: TaoLer
  * @Description: 
  * @Version: V4.0.0
@@ -12,30 +12,17 @@
 
 namespace app\index\controller;
 
-use Exception;
 use think\Request;
 use think\Response;
 use think\facade\View;
 use think\facade\Db;
 use think\facade\Cache;
+use think\facade\Lang;
 use app\facade\Category;
 use app\model\PushJscode;
 use app\common\helper\Msgres;
 use app\common\helper\IdEncode;
-use think\Response\Json;
 use think\exception\HttpException;
-use app\common\service\ArticleService;
-use app\common\strategy\ArticleValidation;
-use app\common\strategy\DataValidationStrategy;
-use app\common\strategy\AuthValidationStrategy;
-use app\common\decorator\MainArticleProcessorDecorator;
-use app\common\decorator\SensitiveWordFilter;
-use app\common\decorator\WordsDesc;
-use app\common\decorator\Media;
-use app\common\observer\ObserverManager;
-use app\common\observer\LogObserver;
-use app\common\observer\TagObserver;
-use app\common\observer\MailObserver;
 use tao\ResHelper;
 
 class Article extends IndexBaseController
@@ -69,7 +56,7 @@ class Article extends IndexBaseController
 		// $artDetail->content = $this->setArtTagLink($artDetail->content);		
 		
 		//最新评论时间
-		$lrDate_time = Db::name('comment')->where('article_id', $id)->cache(true)->max('update_time',false) ?? time();
+		$lrDate_time = Db::name('user_comment')->where('article_id', $id)->cache(true)->max('update_time',false) ?? time();
 	
 		View::assign([
 			'article'		=> $detail,
@@ -88,7 +75,7 @@ class Article extends IndexBaseController
 
     /**
      * 添加帖子文章
-     * @return string|\think\Response|\think\response\Json|void
+     * @return string|Response
      */
     public function add(Request $request): Response | string
     {
@@ -116,57 +103,33 @@ class Article extends IndexBaseController
 		$data = $request->post(['category_id/d', 'title','content', 'keywords', 'description', 'captcha','tagid']);
 		$data['user_id'] = $this->uid;
 
-		try{
+		$result = $this->entity->add($data);
 
-			$articleServer = new ArticleService();
+		// 获取分类ename, appname
+		$categoryName = Db::name('category')->field('ename')->find($data['category_id']);
+		$link = $this->getRouteUrl((int) $result['article_id'], $categoryName['ename']);
+		$url = $result['status'] ? $link : (string) url('index/');
+
+		// 清除文章tag缓存
+		Cache::tag('tagArtDetail')->clear();
+
+		// 发提醒邮件
+		// hook('mailtohook',[$this->adminEmail,'发帖审核通知','Hi亲爱的管理员:</br>用户'.$this->user['name'].'刚刚发表了 <b>'.$data['title'].'</b> 新的帖子，请尽快处理。']);
+		// hook('SeoBaiduPush', ['link'=>$link]); // 推送给百度收录接口
+		// hook('callme_add', ['article_id' => (int) $aid]); // 添加文章的联系方式
+
+		// 清理首页静态文件
+		$this->removeIndexHtml();
+
+		return Msgres::success('add_success', $url);
+
 		
-			// 校验策略
-			$articleServer->setValidation(new ArticleValidation())
-				->addValidation(new DataValidationStrategy())
-				->addValidation(new AuthValidationStrategy())
-				->addValidation(new \app\common\strategy\PostValidationStrategy());
-
-			// 装饰
-			$articleServer->setDecorator(new MainArticleProcessorDecorator())
-				->addProcessor(new SensitiveWordFilter()) //违禁词过滤
-				->addProcessor(new WordsDesc()) //关键词描述
-				->addProcessor(new Media()) // 媒体处理
-				->addProcessor(new \app\common\decorator\Image()); // 图片处理
-
-			// 观察者策略
-			$articleServer->setObserverManager(new ObserverManager())
-				->addObserver(new LogObserver())
-				->addObserver(new MailObserver());
-
-			$result = $articleServer->add($data);
-
-			// 获取分类ename, appname
-			$categoryName = Db::name('category')->field('ename')->find($data['category_id']);
-			$link = $this->getRouteUrl((int) $result['article_id'], $categoryName['ename']);
-			$url = $result['status'] ? $link : (string) url('index/');
-
-			// 清除文章tag缓存
-			Cache::tag('tagArtDetail')->clear();
-
-			// 发提醒邮件
-			// hook('mailtohook',[$this->adminEmail,'发帖审核通知','Hi亲爱的管理员:</br>用户'.$this->user['name'].'刚刚发表了 <b>'.$data['title'].'</b> 新的帖子，请尽快处理。']);
-			// hook('SeoBaiduPush', ['link'=>$link]); // 推送给百度收录接口
-			// hook('callme_add', ['article_id' => (int) $aid]); // 添加文章的联系方式
-
-			// 清理首页静态文件
-			$this->removeIndexHtml();
-
-			return Msgres::success('add_success', $url);
-
-		} catch(Exception $e) {
-			return ResHelper::error($e->getMessage());
-		}
     }
 
     /**
 	 * 编辑文章
 	 * @param $request
-	 * @return string|\think\Response|\think\response\Json|void
+	 * @return string|Response
 	 */
     public function edit(Request $request): Response | string
     {
@@ -195,55 +158,29 @@ class Article extends IndexBaseController
     {
         $data = $request->post(['id/d','category_id/d','title','content','keywords','description','captcha', 'tagid']);
 
-		$article = $this->entity::suffix($this->getSuffixById($data['id']))->find($data['id']);
-		
-		// 校验策略
-		$this->articleServer->setValidation(new ArticleValidation())
-			->addValidation(new DataValidationStrategy())
-			->addValidation(new AuthValidationStrategy());
-
-		// 装饰
-		$this->articleServer->setDecorator(new MainArticleProcessorDecorator())
-			->addProcessor(new SensitiveWordFilter()) //违禁词过滤
-			->addProcessor(new WordsDesc()) //关键词描述
-			->addProcessor(new Media()) // 媒体处理
-			->addProcessor(new \app\common\decorator\Image()); // 图片处理
-
-		// 观察者策略
-		$this->articleServer->setObserverManager(new ObserverManager())
-			->addObserver(new TagObserver())
-			->addObserver(new MailObserver());
-
-		$this->articleServer->edit($data, $article);
-
+		$result = $this->entity->edit($data);
 
 		$id = IdEncode::encode($data['id']);
 		
-		$link = $this->getRouteUrl($data['id'], $article->category->ename);
+		$link = $this->getRouteUrl($data['id'], $result['category']['ename']);
 
 		return Msgres::success('edit_success', $link);
 
     }
 	
 	/**
-	 * 单条或者多条删除
+	 * 单条删除
 	 *
-	 * @return Json
+	 * @return Response
 	 */
-    public function delete(Request $request): Json
+    public function delete(Request $request): Response
 	{
 		$id = $this->request->param('id');
 
-		try {
-			$arr = explode(",", $id);
-			$ids = array_map('intval', $arr);
-			$this->entity->remove($ids);
-				
-		} catch (\Exception $e) {
-			return ResHelper::error($e->getMessage());
-		}
+		$this->entity->remove($id);
 
-		return ResHelper::error(msg:'删除成功');
+		return json(['code' => 0, 'msg' => Lang::get('delete success')]);
+
 	}
 
 	/**
@@ -256,61 +193,6 @@ class Article extends IndexBaseController
         $type = Request::param('type');
         return $this->uploadFiles($type);
     }
-
-	/**
-	 * 文章置顶、加精、评论状态
-	 *
-	 * @return Json
-	 */
-	public function jieset(Request $request): Json
-	{
-		$param = $request->post(['id/d','field','rank/d']);
-		
-		$article = $this->entity::suffix($this->getSuffixById($param['id']))
-		->field('id,is_top,is_hot,is_reply')
-		->find($param['id']);
-		
-		switch ($param['field']){
-            case  'top':
-                if($param['rank']==1){
-					$data = ['is_top' => 1];
-                    $msg = '置顶成功';
-                } else {
-                    $data = ['is_top' => 0];
-                    $msg = '置顶已取消';
-                }
-            break;
-            case 'hot':
-                if($param['rank']==1){
-                    $data = ['is_hot' => 1];
-                    $msg ='加精成功';
-                } else {
-                    $data = ['is_hot' => 0];
-                    $msg ='加精已取消';
-                }
-            break;
-            case 'reply':
-                if($param['rank']==1){
-                    $data = ['is_reply' => '1'];
-                    $msg ='禁评成功';
-                } else {
-                    $data = ['is_reply' => '0'];
-                    $msg ='禁评已取消';
-                }
-        }
-		
-		try{
-			$article->edit($data);
-			//删除本贴设置缓存显示编辑后内容
-			Cache::delete('article_'.$param['id']);
-			//清除文章tag缓存
-			Cache::tag('tagArtDetail')->clear();
-		} catch(Exception $e) {
-			return json(['status' => 1, 'msg' => $e->getMessage()]);
-		}
-		
-		return json(['status' => 0, 'msg' => $msg]);	
-	}
 
 	//设置文章内容tag
 	protected function setArtTagLink($content)
