@@ -416,9 +416,9 @@ class User extends BaseEntity
 	public function hasPerm(string $name): bool
 	{
 		// 超级管理员返回true
-		// if ($this->id === 1) {
-		// 	return true;
-		// }
+		if ($this->id === 1) {
+			return true;
+		}
 	
 		$ruleKey = UserLevelRule::where('user_level_id', $this->user_level_id)->where('rule_key', $name)->find();   
 

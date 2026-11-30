@@ -2,6 +2,7 @@
 namespace app\middleware;
 
 use think\facade\Session;
+use think\facade\Cookie;
 use app\entity\User;
 
 class UserAuth
@@ -14,12 +15,15 @@ class UserAuth
 
         $controller = $request->controller(true);
         $action = $request->action();
-        
+  
         $user = User::find($request->uid);
         if(is_null($user)) {
             return redirect((string)url('login_page'));
         }
         if($user->status != 1) {
+            Session::delete('user_id');
+            Session::delete('user_name');
+            Cookie::delete('user_token');
             return redirect((string)url('login_page'));
         }
 

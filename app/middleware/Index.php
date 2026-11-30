@@ -7,10 +7,10 @@ use think\facade\View;
 use think\facade\Db;
 use think\facade\Cache;
 use think\facade\Lang;
-use app\common\helper\JwtAuth;
 use think\facade\Session;
 use think\facade\Cookie;
 use app\entity\User;
+use app\common\helper\JwtAuth;
 
 class Index
 {
@@ -83,7 +83,7 @@ class Index
 					return redirect((string)url('login_page'));
 				}
 			} 
-		} else {
+		} else { 
 			// 从session中获取用户ID 存储到$request中
 			$request->uid = $request->session('user_id');
 
@@ -91,9 +91,11 @@ class Index
 			if ($isPublic) {
 				return redirect((string)url('user_page'));
 			}
-		}
-
+			
+		}	
+		
 		return $next($request);
+		
     }
 
 	/**
