@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-28 18:45:23
+ * @LastEditTime: 2026-11-30 18:38:28
  * @LastEditors: TaoLer
  * @Description: index模块 前台路由
  * @Version: V4.0.0
@@ -89,8 +89,8 @@ Route::group('',function () {
 		Route::get('get-article-info$', 'user/getArticleInfo')->name('get_article_info');
 		// 我的文章列表
 		Route::get('article-list$', 'user/myArticles')->name('article_list');
-		Route::post('add-article', 'user/addArticle')->name('add_article');
-		Route::post('edit-article', 'user/editArticle')->name('edit_article');
+		Route::post('add-article', 'user/addArticle')->name('add_article')->middleware(\app\middleware\UserAuth::class);
+		Route::post('edit-article', 'user/editArticle')->name('edit_article')->middleware(\app\middleware\UserAuth::class);
 		Route::delete('delete-article$', 'user/deleteArticle')->name('delete_article');
 
 		Route::get('<id>$', 'user/home')->name('user_home')->pattern(['id'   => '\d+',]);

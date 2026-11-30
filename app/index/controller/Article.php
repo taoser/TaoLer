@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <alipay_tao@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-29 17:48:46
+ * @LastEditTime: 2026-11-30 17:44:39
  * @TaoLer: TaoLer
  * @Description: 
  * @Version: V4.0.0
@@ -39,7 +39,7 @@ class Article extends IndexBaseController
     {
         parent::initialize();
         $this->entity = new \app\entity\Article();
-		$this->articleServer = new ArticleService();
+		// $this->articleServer = new ArticleService();
     }
 
 

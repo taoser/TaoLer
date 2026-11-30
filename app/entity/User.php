@@ -406,6 +406,24 @@ class User extends BaseEntity
     public function getLoggedUser(){
         return $this->loggedUser;
     }
+
+
+    /**
+	 * 检查用户是否有某个权限
+	 * @param string $name 权限名称
+	 * @return bool
+	 */
+	public function hasPerm(string $name): bool
+	{
+		// 超级管理员返回true
+		// if ($this->id === 1) {
+		// 	return true;
+		// }
+	
+		$ruleKey = UserLevelRule::where('user_level_id', $this->user_level_id)->where('rule_key', $name)->find();   
+
+        return $ruleKey !== null;
+	}
 	
 	
 }

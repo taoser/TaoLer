@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-11-29 22:03:08
- * @LastEditTime: 2026-11-29 22:04:50
+ * @LastEditTime: 2026-11-30 18:32:28
  * @LastEditors: TaoLer
  * @Description: 用户等级规则模型
  * @Version: V4.0.0
@@ -15,6 +15,6 @@ class UserLevelRule extends BaseModel
 {
     public function level()
     {
-        return $this->belongsTo(UserLevle::class);
+        return $this->belongsTo(UserLevel::class);
     }
 }

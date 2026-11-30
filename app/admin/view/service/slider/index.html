@@ -407,8 +407,6 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 					status:      $form.find('input[name=status]:checked').val()
 				};
 
-				console.log(postData);
-
 				if (!postData.title) {
 					layer.msg('标题不能为空', { icon: 2 });
 					return;

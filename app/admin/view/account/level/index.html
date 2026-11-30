@@ -25,7 +25,7 @@
 
 <div class="layui-card">
 	<div class="layui-card-body">
-		<table id="sliderTable" lay-filter="sliderTable"></table>
+		<table id="table" lay-filter="table"></table>
 	</div>
 </div>
 
@@ -44,7 +44,7 @@
     <button class="layui-btn layui-btn-xs" lay-event="edit" title="{:lang('edit')}"><i class="layui-icon layui-icon-edit"></i></button>
     <button class="layui-btn layui-btn-xs layui-btn-danger" lay-event="del" title="{:lang('delete')}"><i class="layui-icon layui-icon-delete"></i></button>
 	{{# if(d.type === 'group'){ }}
-    <button class="layui-btn layui-btn-xs layui-btn-normal" lay-event="addItem" title="添加权限"><i class="layui-icon layui-icon-add-1"></i></button>
+    <button class="layui-btn layui-btn-xs layui-btn-normal" lay-event="addItem" title="添加子权限"><i class="layui-icon layui-icon-add-1"></i></button>
 	{{# } }}
 </script>
 
@@ -53,10 +53,10 @@
 <script>
 
   const LIST_DATA = MODULE_NAME + '/account/level/list';
-  const GROUP_SAVE = MODULE_NAME + '/account/level/groupSave';
-  const GROUP_DEL = MODULE_NAME + '/account/level/groupDelete';
-  const ITEM_SAVE = MODULE_NAME + '/account/level/itemSave';
-  const ITEM_DEL = MODULE_NAME + '/account/level/itemDelete';
+  const LEVEL_SAVE = MODULE_NAME + '/account/level/levelSave';
+  const LEVEL_DEL = MODULE_NAME + '/account/level/levelDelete';
+  const RULE_SAVE = MODULE_NAME + '/account/level/ruleSave';
+  const RULE_DEL  = MODULE_NAME + '/account/level/ruleDelete';
 
 layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 	var $         = layui.$;
@@ -75,7 +75,7 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 	*  1. 渲染树形表格
 	* ============================================================ */
 	treeTable.render({
-		elem: '#sliderTable',
+		elem: '#table',
 		id: TABLE_ID,
 		url: LIST_DATA,
 		page: false,                 // 关闭分页
@@ -84,7 +84,7 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 		lineStyle: 'height: 60px;',
 		tree: {
 			customName: {
-				name:     'title',
+				name:     'name',
 				children: 'children',
 				isParent: 'isParent'
 			},
@@ -99,10 +99,10 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 			}
 		},
 		cols: [[
-			{field: 'title', title: 'title/标题', minWidth: 250, treeNode: true, templet: function (d) {
-				if (!d.title) return '';
+			{field: 'name', title: '等级名称', minWidth: 250, treeNode: true, templet: function (d) {
+				if (!d.name) return '';
 					return (d.type === 'group' ? 
-					'<span class="layui-badge layui-bg-blue">分组</span>' : '<span class="layui-badge layui-bg-green">子项</span>') + ' ' + escapeHtml(d.title);
+					'<span class="layui-badge layui-bg-blue">level</span>' : '<span class="layui-badge layui-bg-green">rule</span>') + ' ' + escapeHtml(d.name);
 				}
 			},
 			{field: 'description', title: '描述', minWidth: 180, templet: function (d) {
@@ -128,7 +128,7 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 	/* ============================================================
 	*  2. 操作列事件
 	* ============================================================ */
-	treeTable.on('tool(sliderTable)', function (obj) {
+	treeTable.on('tool(table)', function (obj) {
 		var data  = obj.data;
 		var event = obj.event;
 
@@ -141,7 +141,7 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 				openItemForm(data);
 			}
 		} else if (event === 'del') {
-			var delUrl = data.type === 'group' ? GROUP_DEL : ITEM_DEL;
+			var delUrl = data.type === 'group' ? LEVEL_DEL : RULE_DEL;
 			var tip = data.type === 'group'
 			? '删除分组将同时删除该组下所有子项，确定删除？'
 			: '确定删除该子项？';
@@ -162,7 +162,7 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 		}
 	});
 
-	treeTable.on('toolbar(sliderTable)', function(obj){
+	treeTable.on('toolbar(table)', function(obj){
 		if(obj.event === 'add'){
 			openLevelForm(null);
 		} else if(obj.event === 'expandAll'){
@@ -235,7 +235,7 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 					return;
 				}
 
-				$.post(GROUP_SAVE, postData, function (res) {
+				$.post(LEVEL_SAVE, postData, function (res) {
 					if (res.code === 0) {
 						layer.close(index);
 						layer.msg('保存成功', { icon: 1 });
@@ -254,24 +254,30 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 	/* ============================================================
 	*  5. 子项表单弹窗（含 description）
 	* ============================================================ */
-	function openItemForm(data, groupId) {
+	function openItemForm(data, levelId) {
 		var isEdit = !!data;
 		var realId = isEdit ? data.real_id : '';
-		var realGroupId = isEdit ? data.group_id : groupId;
+		var realUserLevelId = isEdit ? data.user_level_id : levelId;
 
 		var html = ''
 			+ '<div style="padding:20px 24px 0;">'
 			+ '<form class="layui-form" id="itemForm" lay-filter="itemForm">'
 			+   '<input type="hidden" name="id" value="' + realId + '">'
-			+   '<input type="hidden" name="group_id" value="' + realGroupId + '">'
+			+   '<input type="hidden" name="user_level_id" value="' + realUserLevelId + '">'
 
 			+   '<div class="layui-form-item">'
-			+     '<label class="layui-form-label"><span style="color:#ff5722;">*</span>标题</label>'
+			+     '<label class="layui-form-label"><span style="color:#ff5722;">*</span>权限名称</label>'
 			+     '<div class="layui-input-block">'
-			+       '<input type="text" name="title" value="' + (isEdit ? escapeHtml(data.title) : '') + '" class="layui-input" placeholder="请输入标题" autocomplete="off">'
+			+       '<input type="text" name="name" value="' + (isEdit ? escapeHtml(data.name) : '') + '" class="layui-input" placeholder="请输入权限名称" autocomplete="off">'
 			+     '</div>'
 			+   '</div>'
 
+			+   '<div class="layui-form-item">'
+			+     '<label class="layui-form-label"><span style="color:#ff5722;">*</span>权限key</label>'
+			+     '<div class="layui-input-block">'
+			+       '<input type="text" name="rule_key" value="' + (isEdit ? escapeHtml(data.rule_key) : '') + '" class="layui-input" placeholder="请输入权限key" autocomplete="off">'
+			+     '</div>'
+			+   '</div>'
 
 			+   '<div class="layui-form-item layui-form-text">'
 			+     '<label class="layui-form-label">描述</label>'
@@ -285,7 +291,7 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 			+	'<div class="layui-form-item">'
 			+     '<label class="layui-form-label">option</label>'
 			+     '<div class="layui-input-block">'
-			+     	'<textarea name="option" class="layui-textarea" maxlength="500" placeholder="选填，最多 500 字">' + (isEdit ? data.option : '') + '</textarea>'
+			+     	'<textarea name="option" class="layui-textarea" maxlength="500" placeholder="选填，最多 500 字">' + (isEdit ? (data.option == null ? '' : data.option) : '') + '</textarea>'
 			+     	'<div class="form-tip">用于额外参数设置，例如：<code>\{"button":"查看详情","css":"put-left"\}</code></div>'
 			+     '</div>'
 			+   '</div>'
@@ -294,14 +300,6 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 			+     '<label class="layui-form-label">排序</label>'
 			+     '<div class="layui-input-block">'
 			+       '<input type="number" name="sort" value="' + (isEdit ? data.sort : 0) + '" class="layui-input">'
-			+     '</div>'
-			+   '</div>'
-
-			+   '<div class="layui-form-item">'
-			+     '<label class="layui-form-label">状态</label>'
-			+     '<div class="layui-input-block">'
-			+       '<input type="radio" name="status" value="1" title="启用" ' + (!isEdit || data.status == 1 ? 'checked' : '') + '>'
-			+       '<input type="radio" name="status" value="0" title="禁用" ' + (isEdit && data.status == 0 ? 'checked' : '') + '>'
 			+     '</div>'
 			+   '</div>'
 
@@ -317,23 +315,21 @@ layui.use(['treeTable', 'layer', 'form', 'laydate', 'upload'], function () {
 			yes: function (index) {
 				var $form = $('#itemForm');
 				var postData = {
-					id:          $form.find('input[name=id]').val(),
-					group_id:    $form.find('input[name=group_id]').val(),
-					title:       $.trim($form.find('input[name=title]').val()),
-					description: $.trim($form.find('textarea[name=description]').val()),
-					option:      $.trim($form.find('textarea[name=option]').val()),
-					sort:        $form.find('input[name=sort]').val(),
-					status:      $form.find('input[name=status]:checked').val()
+					id:          	$form.find('input[name=id]').val(),
+					user_level_id:	$form.find('input[name=user_level_id]').val(),
+					name:        	$.trim($form.find('input[name=name]').val()),
+					rule_key:    	$.trim($form.find('input[name=rule_key]').val()),
+					description: 	$.trim($form.find('textarea[name=description]').val()),
+					option:      	$.trim($form.find('textarea[name=option]').val()),
+					sort:        	$form.find('input[name=sort]').val(),
 				};
-
-				console.log(postData);
-
-				if (!postData.title) {
-					layer.msg('标题不能为空', { icon: 2 });
+				
+				if (!postData.name) {
+					layer.msg('权限名称不能为空', { icon: 2 });
 					return;
 				}
 
-				$.post(ITEM_SAVE, postData, function (res) {
+				$.post(RULE_SAVE, postData, function (res) {
 					if (res.code === 0) {
 						layer.close(index);
 						layer.msg('保存成功', { icon: 1 });

@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-06 16:32:36
+ * @LastEditTime: 2026-11-30 17:11:47
  * @LastEditors: TaoLer
  * @Description: 管理员实体类
  * @Version: V4.0.0

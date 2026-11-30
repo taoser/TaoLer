@@ -234,9 +234,12 @@ class Slider extends AdminBaseController
             'end_time'    => $endTime,
             'sort'        => $sort,
             'status'      => $status,
-            'option'      => $option,
             'update_time' => date('Y-m-d H:i:s'),
         ];
+
+        if(!empty($option)){
+            $data['option'] = $option;
+        }
 
         if ($id > 0) {
             Db::name('slider_item')->where('id', $id)->update($data);

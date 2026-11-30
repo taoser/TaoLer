@@ -10,6 +10,7 @@ use think\facade\Lang;
 use app\common\helper\JwtAuth;
 use think\facade\Session;
 use think\facade\Cookie;
+use app\entity\User;
 
 class Index
 {
@@ -57,15 +58,20 @@ class Index
         $isPublic = in_array($currentPath, $publicPages);
 		
 		$isLogin = Session::has('user_id');
-        
+        // 未登录
 		if(!$isLogin) {
 			$token = Cookie::get('user_token');
 			if($token) {
-				 $user = JwtAuth::verify($token);
-                if($user) {
+				$userToken = JwtAuth::verify($token);
+                if($userToken) {
                     // Session::set('user', ['id' => $user->id, 'name' => $user->name]);
-                    Session::set('user_id', $user->id);
-					Session::set('user_name', $user->name);
+					$user = User::find($userToken->id);
+					if(!is_null($user) && $user->status == 1) {
+						Session::set('user_id', $userToken->id);
+						Session::set('user_name', $userToken->name);
+
+						$request->uid = $userToken->id;
+					}
                 }
 			} else {
 				// 未登录，访问公共页面 → 放行
@@ -77,15 +83,15 @@ class Index
 					return redirect((string)url('login_page'));
 				}
 			} 
+		} else {
+			// 从session中获取用户ID 存储到$request中
+			$request->uid = $request->session('user_id');
+
+			// 已登录，访问公共页面 → 跳后台首页
+			if ($isPublic) {
+				return redirect((string)url('user_page'));
+			}
 		}
-
-		// 已登录，访问公共页面 → 跳后台首页
-        if ($isPublic) {
-            return redirect((string)url('user_page'));
-        }
-
-		// 从session中获取用户ID 存储到$request中
-		$request->uid = $request->session('user_id');
 
 		return $next($request);
     }
