@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-09-30 22:03:55
+ * @LastEditTime: 2026-12-02 21:03:53
  * @LastEditors: TaoLer
  * @Description: 分类控制器
  * @Version: V4.0.0
@@ -20,6 +20,10 @@ use app\entity\Page as PageEntity;
 
 class Category extends IndexBaseController
 {
+	/**
+	 * 分类列表页 type 1列表2单页3链接
+	 * @return string
+	 */
     public function list(Request $request): string
     {
         global $page;
@@ -31,16 +35,6 @@ class Category extends IndexBaseController
 		// 分类信息
 		$categoryInfo = CategoryEntity::getCateInfoByEname($ename);
 
-		// 单页分类
-		// type 1列表2单页3链接
-		if($ename !== 'all' && $categoryInfo->type == 2) {
-			$pageEntity = new PageEntity();
-			$single = $pageEntity->getSinglePageDetail($categoryInfo->id);
-			
-			View::assign('article', $single);
-			return View::fetch('category/' . $categoryInfo->tpl . '/single');
-		}
-
 		if(empty($flag)) {
 			$url = (string) url('category_page', ['ename' => $ename, 'page' => $page]);
 		} else {
@@ -48,21 +42,21 @@ class Category extends IndexBaseController
 		}
 		// 当前页url
 		
-		// 返回最后/前面的字符串
-		$path = substr($url, 0, strrpos($url, "/"));
-		// 下一页url
-		$next = $path . '/' . ++$page . '.html';
+		// // 返回最后/前面的字符串
+		// $path = substr($url, 0, strrpos($url, "/"));
+		// // 下一页url
+		// $next = $path . '/' . ++$page . '.html';
 
-		$assignArr = [
-			'category'	=> $categoryInfo,
-			'path'	=> $path,
-			'page'	=> ++$page,
-			'next'  => $next
-		];
+		// $assignArr = [
+		// 	'category'	=> $categoryInfo,
+		// 	'path'	=> $path,
+		// 	'page'	=> ++$page,
+		// 	'next'  => $next
+		// ];
 
-		View::assign($assignArr);
+		View::assign('category', $categoryInfo);
 
-		$categoryView = is_null($categoryInfo) ? 'category/list' : 'category/' . $categoryInfo->tpl . '/list';
+		$categoryView = is_null($categoryInfo) ? 'category/default/list' : 'category/' . $categoryInfo->tpl . '/list';
 
         return View::fetch($categoryView);
     }

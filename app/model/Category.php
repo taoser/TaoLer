@@ -36,13 +36,22 @@ class Category extends BaseModel
         return $this->hasOne(Page::class, 'category_id', 'id');
     }
 	
-    // 获取url
+    /**
+     * 获取分类url
+     * @param string $value 分类url 原始值
+     * @param array $data 分类数据 包含分类类型和url ，分类类型为3时，url为链接，1是列表2是单页
+     * @return string 分类url
+     */
     public function getUrlAttr($value, $data)
     {
-        if($data['type'] === 3) { // 自定义url
-            return $data['url'];
-        }
-        return (string) url('category', ['ename' => $data['ename']]);
+        return match($data['type']) {
+            // 列表页
+            1 => (string) url('category', ['ename' => $data['ename']]),
+            // 单页
+            2 => (string) url('category_single_page', ['ename' => $data['ename']]),
+            // 链接
+            3 => $data['url'],
+        };
     }
 
     /**

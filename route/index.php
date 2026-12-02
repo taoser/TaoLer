@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-01 17:50:19
+ * @LastEditTime: 2026-12-02 22:10:05
  * @LastEditors: TaoLer
  * @Description: index模块 前台路由
  * @Version: V4.0.0
@@ -12,7 +12,6 @@
 
 use think\facade\Route;
 use think\Request;
-use think\Response;
 
 Route::group('',function () {
 
@@ -23,8 +22,16 @@ Route::group('',function () {
 	// 登录状态
 	Route::get('login-status', 'auth/status')->name('login_status');
 
+	// 文章单页
+	Route::get('<ename>-page$', function(Request $request) {
+		$ename = $request->param('ename');
+		$category = \app\facade\Category::getCateInfoByEname($ename);
+		$single = \app\facade\Page::getSinglePageDetail($category->id);
+		return view('category/' . $category->tpl . '/single', ['article' => $single]);
+	})->name('category_single_page');
+
+	// 文章列表页
 	Route::group('<ename>-list', function () {
-		// 类别
 		Route::get('', 'category/list')->name('category');
 		Route::get('p-<page>$','category/list')->name('category_page');
 		Route::get('flag-<flag>$', 'category/list')->name('category_flag');
@@ -33,6 +40,8 @@ Route::group('',function () {
 		Route::get('<id>$', 'article/detail')->name('article_detail');
 		Route::get('<id>/p-<page>$', 'article/detail')->name('article_comment');
 	});
+
+	// Route::get('<ename>-detail/<id>$', 'article/detail')->name('article_detail');
 	
 	// 文章
 	Route::group('article',function () {
@@ -76,6 +85,7 @@ Route::group('',function () {
 			$info = \app\facade\Article::getInfo($id);
 			return view('user/edit_article', ['info' => $info]);
 		})->name('edit_article_page');
+		
 		// 我的文章列表
 		Route::get('article-list$', 'user/myArticles')->name('article_list');
 		// 文章信息

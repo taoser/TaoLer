@@ -2,9 +2,9 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-09-18 11:28:28
+ * @LastEditTime: 2026-12-02 20:33:19
  * @LastEditors: TaoLer
- * @Description: 分别实体类
+ * @Description: 分类实体类
  * @Version: V4.0.0
  * @FilePath: \TaoLer\app\entity\Category.php
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
@@ -22,6 +22,7 @@ use think\facade\Route;
 use app\common\helper\IdEncode;
 use think\model\type\Json as TypeJson;
 use think\response\Json;
+use app\exception\BusinessException;
 
 class Category extends BaseEntity
 {
@@ -55,10 +56,10 @@ class Category extends BaseEntity
 		$category = $this->field('id,ename,type,name,tpl,description,image')
         ->where('ename', $ename)
         ->where('status', 1)
-        ->cache('category_'.$ename, 3500)
+        ->cache('category_' . $ename, 3500)
         ->find();
 
-        if(!$category && $ename !== 'all') {
+        if(!$category) {
 			throw new BusinessException('分类不存在', 404);
 		}
 
@@ -85,17 +86,28 @@ class Category extends BaseEntity
      * @param integer $limit 每页数
      * @return array
      */
-    public function getArticlesByCategoryEname(string $ename = 'all', int $page = 1, string $flag = 'all', int $limit = 15): array
+    public function getArticlesByCategoryEname(string $ename = '', int $page = 1, string $flag = 'all', int $limit = 15): array
     {
         // 查询条件
         $where = [];
         // 数据
         $data = [];
-        
-        $category = $this->getCateInfoByEname($ename);
 
-        if(!empty($category['id'])){
-            $where[] = ['category_id' ,'=', $category['id']];
+        if(!empty($ename)) {
+            $categoryId = $this->where('ename', $ename)->where('status', 1)->value('id');
+            if(!is_null($categoryId)) {
+                $where[] = ['category_id', '=', $categoryId];
+            } else {
+                // 分类不存在，返回空数据
+                return [
+                    'total'         => 0,
+                    'per_page'      => $limit,
+                    'current_page'  => 1,
+                    'last_page'     => 1,
+                    'data'          => []
+                ];
+            }
+
         }
 
         switch ($flag) {
@@ -115,8 +127,10 @@ class Category extends BaseEntity
                 break;
         }
 
+        $where[] = ['status', '=', 1];
+
         // 文章表数据
-        $map = Cache::remember("cate_count_{$ename}_{$flag}", function() use($where){
+        $map = Cache::remember("cate_count_{$ename}_{$flag}", function() use($where) {
 
             return self::getSuffixMap($where, Article::class);
 
@@ -145,7 +159,7 @@ class Category extends BaseEntity
                 ];
             }
 
-            $data = Cache::remember("cateroty_{$ename}_{$flag}_{$page}", function() use($where, $page, $limit, $map, $category) {
+            $data = Cache::remember("cateroty_{$ename}_{$flag}_{$page}", function() use($where, $page, $limit, $map) {
 
                 $datas = [];
                 // 最大偏移量
@@ -234,12 +248,8 @@ class Category extends BaseEntity
 
                 // 往datas数组中追加cate和url 减少查询
                 foreach($datas as &$da) {
-                    // $da['category'] = ['name' => $category['name'], 'ename' => $category['ename']];
-
                     $id = IdEncode::encode($da['id']);
-                    
                     $da['url'] = (string) Route::buildUrl('article_detail', ['id' => $id, 'ename' => $da['category']['ename']])->domain(true);
-                    // $da['url'] = (string) Route::buildUrl("{$category['ename']}/{$id}")->domain(true);
                     
                     // $da['master_pic'] = $da['has_image'] > 0 ? $da['media']['images'][0] : '';
                 }
