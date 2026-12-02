@@ -320,7 +320,7 @@ class Arts
         $filename = pathinfo($url, PATHINFO_BASENAME);
         //$dirname = pathinfo(parse_url($url, PHP_URL_PATH), PATHINFO_DIRNAME);
 
-        $uid = session('user_id') ?: $userId;
+        $uid = session('user.id') ?: $userId;
         //路径
         $path =  'storage/' . $uid . '/article_pic/' . date('Ymd',time()) . '/';
         //绝对文件夹

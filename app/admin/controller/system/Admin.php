@@ -166,16 +166,6 @@ class Admin extends AdminBaseController
 		}
 		return json(['code' => 0,'msg'=>'清除缓存成功']);
     }
-	
-	// 退出登陆
-	public function logout(Request $request): Response
-	{
-		// 清空Cookie
-		Cookie::delete('admin_token');
-		// 清空Session
-		Session::clear();
-		return json(['code' => 0, 'msg'=>'退出成功' ]);
-	}
 
 	public function getPermission(Request $request): Response
 	{
@@ -220,6 +210,22 @@ class Admin extends AdminBaseController
 		}
 
 		return json(['code' => 0, 'msg' => 'ok', 'data' => $codes]);
+	}
+
+
+	/**
+	 * 退出登陆
+	 * @param Request $request
+	 * @return Response
+	 */
+	public function logout(Request $request)
+	{
+		// 删除Session
+		Session::delete('admin');
+		// 清空Cookie
+		Cookie::delete('admin_token');
+		
+		return json(['code' => 0, 'msg'=>'退出成功' ]);
 	}
 
 }

@@ -101,7 +101,7 @@ class Uploads
             $uploadDir = Config::get('filesystem.disks.sys.url');
         } else {
             $disk = 'public';
-            $dirName = session('user_id'). '/' .$dirName;
+            $dirName = session('user.id'). '/' .$dirName;
             $uploadDir = Config::get('filesystem.disks.public.url');
         }
         $rules = ['md5','date','sha1','uniqid'];

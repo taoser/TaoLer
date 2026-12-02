@@ -16,7 +16,6 @@ use app\facade\User as UserEntity;
 use app\entity\UserComment;
 use app\entity\UserFavorite;
 
-use app\common\validate\User as userValidate;
 use taoler\com\Message;
 
 use Intervention\Image\ImageManager;
@@ -28,8 +27,12 @@ use Intervention\Image\Format;
 
 class User extends IndexBaseController
 {
-	// 我的发帖list
-	public function myArticles(Request $request)
+	/**
+	 * 获取用户发帖list
+	 * @param Request $request
+	 * @return Response
+	 */
+	public function myArticles(Request $request): Response
 	{
 		$page = $request->get('page/d', 1);
 		$limit = $request->get('limit/d', 20);
@@ -38,8 +41,12 @@ class User extends IndexBaseController
 		return json(['code' => 0, 'msg'	=>	'success', ...$result]);			
 	}
 
-	// 我的评论list
-	public function myComments(Request $request)
+	/**
+	 * 获取用户评论list
+	 * @param Request $request
+	 * @return Response
+	 */
+	public function myComments(Request $request): Response
 	{
 		$page = $request->get('page/d', 1);
 		$limit = $request->get('limit/d', 20);
@@ -52,8 +59,10 @@ class User extends IndexBaseController
 
 	/**
 	 * 获取用户收藏列表
+	 * @param Request $request
+	 * @return Response
 	 */
-	public function myFavorites(Request $request)
+	public function myFavorites(Request $request): Response
 	{
 		$page = $request->get('page/d', 1);
 		$limit = $request->get('limit/d', 20);
@@ -63,23 +72,41 @@ class User extends IndexBaseController
 		return json(['code' => 0, 'msg'	=>	'success', ...$result]);
 	}
 
-	// 用户信息
-	public function info(Request $request)
+	/**
+	 * 获取用户信息
+	 * 更新用户信息
+	 * @param Request $request
+	 * @return Response
+	 */
+	public function info(Request $request): Response | string
 	{
-		if(!$request->isPost()) {
-			$user = UserEntity::field('name,nickname,phone,email,sex,sign,avatar')->find($this->uid);
-			View::assign('user', $user);
-			return View::fetch();
+		$user = UserEntity::field('name,nickname,phone,email,sex,sign,avatar')->find($request->uid);
+		if(is_null($user)) {
+			return json(['code' => 1, 'msg' => '用户不存在', 'data' => []]);
 		}
-		
-		$data = $request->post(['name','nickname','phone','email','sex','sign']);
-		$data['id'] = $this->uid;
+
+		return json(['code' => 0, 'msg' => 'success', 'data' => $user]);
+	}
+
+	/**
+	 * 保存用户信息
+	 * @param Request $request
+	 * @return Response
+	 */
+	public function saveInfo(Request $request): Response
+	{
+		$data = $request->post(['nickname','phone','email','sex','sign']);
+		$data['id'] = $request->uid;
 		UserEntity::saveInfo($data);
 		return json(['code' => 0, 'msg' => 'success']);
 	}
 
-	// 头像
-	public function avatar(Request $request)
+	/**
+	 * 更新用户头像
+	 * @param Request $request
+	 * @return Response
+	 */	
+	public function avatar(Request $request): Response | string
 	{
 		if(!$request->isPost()) {
 			$avatar = UserEntity::where('id', $this->uid)->value('avatar');
@@ -92,8 +119,12 @@ class User extends IndexBaseController
 		return json(['code' => 0, 'msg' => 'success']);
 	}
 
-	// 密码
-	public function password(Request $request)
+	/**
+	 * 更新用户密码
+	 * @param Request $request
+	 * @return Response
+	 */
+	public function password(Request $request): Response | string
 	{
 		if(!$request->isPost()) {
 			return View::fetch();
@@ -106,8 +137,10 @@ class User extends IndexBaseController
 
 	/**
 	 * 获取文章详情
+	 * @param Request $request
+	 * @return Response
 	 */
-	public function getArticleInfo(Request $request)
+	public function getArticleInfo(Request $request): Response
 	{
 		$id = $request->get('id/d');
 
@@ -118,8 +151,10 @@ class User extends IndexBaseController
 
 	/**
 	 * 添加文章
+	 * @param Request $request
+	 * @return Response
 	 */
-	public function addArticle(Request $request)
+	public function addArticle(Request $request): Response
 	{
 		$data = $request->post(['title','content','category_id/d','description','tag_ids']);
 		$data['user_id'] = $this->uid;
@@ -132,11 +167,12 @@ class User extends IndexBaseController
 	
 	/**
 	 * 编辑文章
+	 * @param Request $request
+	 * @return Response
 	 */
-	public function editArticle(Request $request)
+	public function editArticle(Request $request): Response
 	{
-		$action = $request->action();
-		$controller = $request->controller();
+
 		$data = $request->post(['id/d', 'title', 'content', 'category_id/d', 'description', 'tag_ids']);
 
 		$result = Article::editData($data);
@@ -146,8 +182,10 @@ class User extends IndexBaseController
 
 	/**
 	 * 用户删除自己的文章
+	 * @param Request $request
+	 * @return Response
 	 */
-	public function deleteArticle(Request $request)
+	public function deleteArticle(Request $request): Response
 	{
 		$id = $request->delete('id/d');
 
@@ -250,9 +288,9 @@ class User extends IndexBaseController
 	/**
 	 * 更换头像
 	 *
-	 * @return Json
+	 * @return Response
 	 */
-	public function uploadHeadImg(Request $request): Json
+	public function uploadHeadImg(Request $request): Response
     {
 		
 		try{
@@ -376,16 +414,16 @@ class User extends IndexBaseController
 	
 	/**
 	 * 退出账户
-	 *
+	 * @param Request $request
 	 * @return Response
 	 */
 	public function logout(Request $request): Response
 	{
-		Session::delete('user_id');
-		Session::delete('user_name');
+
+		Session::delete('user');
 		Cookie::delete('user_token');
 
-		if(Session::has('user_id')){
+		if(Session::has('user')){
 			return json(['code' => 1, 'msg' => '退出失败']);
 		}
         return json(['code' => 0, 'msg' => '退出成功', 'url' => '/']);

@@ -18,8 +18,8 @@ use think\facade\Lang;
 use think\facade\View;
 use think\facade\Session;
 use think\facade\Cookie;
-use app\exception\BusinessException;
 use app\common\helper\JwtAuth;
+use app\exception\BusinessException;
 
 use app\entity\Admin;
 
@@ -71,7 +71,7 @@ class AdminAuth
             'login/forget',
         ];
 
-        $isLogin = Session::has('admin');
+        $isLogin = Session::has('admin.id');
         $isPublic = in_array($path, $publicActions);
         $token = Cookie::get('admin_token');
 
@@ -82,6 +82,10 @@ class AdminAuth
                 $admin = JwtAuth::verify($token);
                 if($admin) {
                     Session::set('admin', ['id' => $admin->id, 'username' => $admin->username]);
+                } else {
+                    // token无效，清除Cookie
+                    Cookie::delete('admin_token');
+                    return redirect((string)url('admin-login'));
                 }
             } else {
                 // 未登录，访问公共页面 → 放行

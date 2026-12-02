@@ -78,7 +78,8 @@ class Admin extends BaseEntity
             ]);
 			// admin模块名
         	$adminModuleName = '/' . trim(system_config('admin_module', 'admin'), '/');
-			Cookie::set('admin_token', $token, ['expire' => 7 * 24 * 3600, 'path' => $adminModuleName]);
+			// Cookie::set('admin_token', $token, ['expire' => 7 * 24 * 3600, 'path' => $adminModuleName]);
+			Cookie::set('admin_token', $token, 7 * 24 * 3600);
 		} else {
 			Cookie::delete('admin_token');
 		}

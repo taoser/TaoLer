@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-30 22:32:19
+ * @LastEditTime: 2026-12-01 17:50:19
  * @LastEditors: TaoLer
  * @Description: index模块 前台路由
  * @Version: V4.0.0
@@ -36,41 +36,59 @@ Route::group('',function () {
 	
 	// 文章
 	Route::group('article',function () {
-		Route::rule('add/<cate?>', 'article/add')->name('add_article');
-		Route::get('edit/<id>$', 'article/edit')->name('article_edit');
-		Route::post('edit-data/<id>$', 'article/editData')->name('article_edit_data');
-		Route::rule('delete/<id>$', 'article/delete');
 		Route::rule('tags', 'article/tags')->allowCrossDomain();
 		Route::get('catetree', 'category/getArticleSelectCategoryTree')->name('get_cate_tree');
 	});
 
 	// 用户中心
 	Route::group('user',function () {
+		// 退出登录
+		Route::get('logout$', 'user/logout')->name('user_logout');
+
 		// 用户中心首页
 		Route::get('', function() {
 			return view('user/index');
 		})->name('user_page');
-		
-		// Route::post('save-info', 'user/saveInfo');
 
-		// 添加文章
+		// 我的资料
+		Route::get('my-info$', function() {
+			return view('user/my_info');
+		})->name('my_info_page');
+		// 我的资料信息
+		Route::get('info$', 'user/info')->name('user_info');
+		// 保存我的资料
+		Route::post('save-info', 'user/saveInfo')->name('save_my_info');
+
+		// 我的文章page
+		Route::get('my-articles$', function() {
+			return view('user/my_article');
+		})->name('my_article_page');
+		// 添加文章page
 		Route::get('add-article$', function() {
 			if(system_config('publish_open') == '0') {
-				return json(['code'=>403, 'msg'=>'发布功能已关闭']);
+				return json(['code' => 403, 'msg' => '发布功能已关闭']);
 			}
 			return view('user/add_article');
 		})->name('add_article_page');
-		// 编辑文章
+		// 编辑文章page
 		Route::get('edit-article$', function(Request $request) {
 			$id = $request->get('id/d');
 			$info = \app\facade\Article::getInfo($id);
 			return view('user/edit_article', ['info' => $info]);
 		})->name('edit_article_page');
+		// 我的文章列表
+		Route::get('article-list$', 'user/myArticles')->name('article_list');
+		// 文章信息
+		Route::get('get-article-info$', 'user/getArticleInfo')->name('get_article_info');
+		// 添加文章
+		Route::post('add-article', 'user/addArticle')->name('add_article')->middleware(\app\middleware\UserAuth::class);
+		// 编辑文章
+		Route::post('edit-article', 'user/editArticle')->name('edit_article')->middleware(\app\middleware\UserAuth::class);
+		// 删除文章
+		Route::delete('delete-article$', 'user/deleteArticle')->name('delete_article')->middleware(\app\middleware\UserAuth::class);
+		
 
-		// 我的文章
-		Route::get('my-articles$', function() {
-			return view('user/my_article');
-		})->name('my_article_page');
+
 		// 我的评论
 		Route::get('my-comments$', function() {
 			return view('user/my_comment');
@@ -85,28 +103,17 @@ Route::group('',function () {
 		Route::get('comment-list$', 'user/myComments')->name('comment_list');
 		Route::get('favorite-list$', 'user/myFavorites')->name('favorite_list');
 		
-		// 获取文章详情
-		Route::get('get-article-info$', 'user/getArticleInfo')->name('get_article_info');
-		// 我的文章列表
-		Route::get('article-list$', 'user/myArticles')->name('article_list');
-		Route::post('add-article', 'user/addArticle')->name('add_article')->middleware(\app\middleware\UserAuth::class);
-		Route::post('edit-article', 'user/editArticle')->name('edit_article')->middleware(\app\middleware\UserAuth::class);
-		Route::delete('delete-article$', 'user/deleteArticle')->name('delete_article');
 
 		Route::get('<id>$', 'user/home')->name('user_home')->pattern(['id'   => '\d+',]);
-		Route::get('set$', 'user/set')->name('user_set');
-		Route::get('message$', 'user/message');
-		Route::get('post$', 'user/post');
-		
+
+		Route::get('message$', 'user/message');		
 		Route::post('editpv$', 'user/editPv');
 		Route::post('updatetime$', 'user/updateTime');
-		Route::get('mycoll$', 'user/myCollect');
-		Route::get('colldel$', 'user/collDel');
-		Route::get('setpass$', 'user/setPass');
+
 		Route::get('activate$', 'user/activate');
 		Route::get('active$', 'user/active');
 		Route::get('uploadHeadImg$', 'user/uploadHeadImg');
-		Route::get('logout$', 'user/logout')->name('user_logout');
+		
 
 	});
 

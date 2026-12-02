@@ -6,7 +6,6 @@ namespace app\admin\controller\account;
 use think\Request;
 use think\Response;
 use think\facade\Db;
-use think\facade\Filesystem;
 use app\admin\controller\AdminBaseController;
 
 class Level extends AdminBaseController
@@ -17,9 +16,10 @@ class Level extends AdminBaseController
         return view();
     }
 
-    /* ============================================================
+    /* 
      *  获取树形数据（分组 + 子项）
-     * ============================================================ */
+     *  return Response
+     */
     public function list(): Response
     {
         $now = date('Y-m-d H:i:s');
@@ -38,9 +38,6 @@ class Level extends AdminBaseController
             ->json(['option'])
             ->select()
             ->toArray();
-
-            // dump($items);
-            // return json(['code' => 0, 'msg' => '', 'data' => $items]);
 
         // 3. 按分组ID归类子项
         $itemMap = [];
@@ -91,9 +88,11 @@ class Level extends AdminBaseController
         return json(['code' => 0, 'msg' => '', 'data' => $tree]);
     }
 
-    /* ============================================================
+    /*
      *  保存分组（新增 / 编辑）
-     * ============================================================ */
+     *  param Request $request
+     *  return Response
+     */
     public function levelSave(Request $request): Response
     {
         $id          = $request->post('id/d', 0);
@@ -130,20 +129,22 @@ class Level extends AdminBaseController
         return json(['code' => 0, 'msg' => '保存成功']);
     }
 
-    /* ============================================================
+    /*
      *  删除分组（级联删除子项）
-     * ============================================================ */
+     *  param Request $request
+     *  return Response
+     */
     public function levelDelete(Request $request): Response
     {
         $id = $request->post('id/d', 0);
-        if ($id <= 0) {
+        if ($id <= 1 ) {
             return json(['code' => 1, 'msg' => '参数错误']);
         }
 
         Db::startTrans();
         try {
-            Db::name('slider_item')->where('group_id', $id)->delete();
-            Db::name('slider_group')->where('id', $id)->delete();
+            Db::name('user_level_rule')->where('user_level_id', $id)->delete();
+            Db::name('user_level')->where('id', $id)->delete();
             Db::commit();
         } catch (\Throwable $e) {
             Db::rollback();
@@ -153,9 +154,11 @@ class Level extends AdminBaseController
         return json(['code' => 0, 'msg' => '删除成功']);
     }
 
-    /* ============================================================
+    /*
      *  保存子项（新增 / 编辑）
-     * ============================================================ */
+     *  param Request $request
+     *  return Response
+     */
     public function ruleSave(Request $request): Response
     {
         $id          = $request->post('id/d', 0);
@@ -207,9 +210,11 @@ class Level extends AdminBaseController
         return json(['code' => 0, 'msg' => '保存成功']);
     }
 
-    /* ============================================================
-     *  删除子项
-     * ============================================================ */
+    /*
+     *  删除权限子项
+     *  param Request $request
+     *  return Response
+     */
     public function ruleDelete(Request $request): Response
     {
         $id = $request->post('id/d', 0);
@@ -221,20 +226,4 @@ class Level extends AdminBaseController
         return json(['code' => 0, 'msg' => '删除成功']);
     }
 
-    /* ============================================================
-     *  工具：规整 datetime 字符串
-     * ============================================================ */
-    private function normalizeDatetime(string $value): ?string
-    {
-        $value = trim($value);
-        if ($value === '' || $value === '0') {
-            return null;
-        }
-        $value = str_replace('T', ' ', $value);
-        if (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/', $value)) {
-            $value .= ':00';
-        }
-        $ts = strtotime($value);
-        return $ts ? date('Y-m-d H:i:s', $ts) : null;
-    }
 }

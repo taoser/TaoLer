@@ -2,9 +2,7 @@
 namespace app\middleware;
 
 use think\Request;
-use think\Response;
 use think\facade\View;
-use think\facade\Db;
 use think\facade\Cache;
 use think\facade\Lang;
 use think\facade\Session;
@@ -34,7 +32,7 @@ class Index
 
 		// 站点开关检测
 		$siteSwitch = system_config('site_switch');
-		if($siteSwitch !== '1'){
+		if($siteSwitch !== '1') {
 			return json(['code' => 404, 'msg' => 'website is closed'], 404);
 		}
 
@@ -55,21 +53,19 @@ class Index
             'register',
             'forget',
         ];
+
         $isPublic = in_array($currentPath, $publicPages);
 		
-		$isLogin = Session::has('user_id');
-        // 未登录
+		$isLogin = Session::has('user');
+        // 未登录，访问公共页面 → 放行
 		if(!$isLogin) {
 			$token = Cookie::get('user_token');
 			if($token) {
 				$userToken = JwtAuth::verify($token);
                 if($userToken) {
-                    // Session::set('user', ['id' => $user->id, 'name' => $user->name]);
 					$user = User::find($userToken->id);
 					if(!is_null($user) && $user->status == 1) {
-						Session::set('user_id', $userToken->id);
-						Session::set('user_name', $userToken->name);
-
+						Session::set('user', ['id' => $userToken->id, 'name' => $userToken->name, 'avatar' => $user->avatar]);
 						$request->uid = $userToken->id;
 					}
                 }
@@ -85,11 +81,11 @@ class Index
 			} 
 		} else { 
 			// 从session中获取用户ID 存储到$request中
-			$request->uid = $request->session('user_id');
+			$request->uid = $request->session('user.id');
 
 			// 已登录，访问公共页面 → 跳后台首页
 			if ($isPublic) {
-				return redirect((string)url('user_page'));
+				return redirect((string) url('user_page'));
 			}
 			
 		}	

@@ -17,6 +17,7 @@ use app\common\helper\PasswordHash;
 use app\validate\User as UserValidate;
 
 use app\exception\BusinessException;
+
 class User extends BaseEntity
 {
 
@@ -178,8 +179,7 @@ class User extends BaseEntity
         }
 
         //将用户数据写入Session
-        Session::set('user_id', $user['id']);
-        Session::set('user_name', $user['name']);
+        Session::set('user', ['id' => $user['id'], 'name' => $user['name'], 'avatar' => $user['avatar']]);
 
         $token = JwtAuth::encode([
             'id'        => $user['id'],
@@ -372,7 +372,7 @@ class User extends BaseEntity
     //更新设置
     public function setNew($data)
     {
-        $user = $this->where('id', session('user_id'))->find();
+        $user = $this->where('id', session('user.id'))->find();
         $result = $user->allowField(['email','active','nickname','sex','city','area_id','sign'])->save($data);
         if($result){
             return 1;
