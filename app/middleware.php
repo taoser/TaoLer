@@ -4,7 +4,7 @@
  * @Date: 2026-09-05 08:12:25
  * @LastEditTime: 2026-09-14 10:18:56
  * @LastEditors: TaoLer
- * @Description: 
+ * @Description: 全局中间件
  * @Version: V4.0.0
  * @FilePath: \TaoLer\app\middleware.php
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.

@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <alipay_tao@qq.com>
  * @Date: 2022-05-17 13:08:11
- * @LastEditTime: 2026-10-13 20:33:38
+ * @LastEditTime: 2026-12-03 18:27:42
  * @LastEditors: TaoLer
  * @Description: 搜索引擎SEO优化设置
  * @FilePath: \TaoLer\app\common\taglib\Article.php
@@ -320,12 +320,19 @@ class Article extends TagLib
     {
         $type = empty($tag['type']) ? '' : $tag['type'];
         $num = empty($tag['num']) ? 10 : (int)$tag['num'];
+        
         $parse = match($type) {
             "top"       => '<?php $__TOPS__ = \app\facade\Article::getTops('.$num.'); ?> {volist name="__TOPS__" id="article"}' .$content. '{/volist}',
             "index"     => '<?php $__INDEXS__ = \app\facade\Article::getIndexs('.$num.'); ?> {volist name="__INDEXS__" id="article"}' .$content. '{/volist}',
             "good"      => '<?php $__GOODS__ = \app\facade\Article::getGoods('.$num.'); ?> {volist name="__GOODS__" id="article"}' .$content. '{/volist}',
             "comment"   => '<?php $__COMMENTS__ = \app\facade\Article::getHotComments('.$num.'); ?> {volist name="__COMMENTS__" id="article"}' .$content. '{/volist}',
             "pv"        => '<?php $__PVS__ = \app\facade\Article::getHotPvs('.$num.'); ?> {volist name="__PVS__" id="article"}' .$content. '{/volist}',
+            
+            "tag"        => '{assign name="ename" value="$Request.param.ename" /}
+                            {assign name="page" value="$Request.param.page ?? 1" /}
+                            <?php $__TAGS__ = \app\facade\Tag::getArticleList($ename, $page, '.$num.'); ?>
+                            {volist name="__TAGS__.data" id="article"}' .$content. '{/volist}',
+            
             default     => '{assign name="ename" value="$Request.param.ename ?? \'all\'" /}
                             {assign name="page" value="$Request.param.page ?? 1" /}
                             {assign name="flag" value="$Request.param.flag ?? \'all\'" /}
@@ -393,9 +400,14 @@ class Article extends TagLib
     // 标签tag
     public function tagTag(array $tag, string $content): string
     {
+        /** 
         $parse = '<?php if(!isset($__TAGS__)) $__TAGS__ = \app\facade\Article::getTags($article[\'id\']); ?>';
         $parse .= '{volist name="__TAGS__" id="tag"} {notempty name="__TAGS__"}' . $content . '{/notempty}{/volist}';
-            
+         */
+        
+        $parse = '{volist name="article.tags" id="tag"} {notempty name="article.tags"}' . $content . '{/notempty}{/volist}';
+
+
         return $parse;
     }
 

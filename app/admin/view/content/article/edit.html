@@ -72,7 +72,7 @@
 		var xmSelect = layui.xmSelect;
 		let popup = layui.popup;
 
-		$.get(GET_ARTICLE_INFO,function(res) {
+		$.get(GET_ARTICLE_INFO, function(res) {
 
 			var category_id = 0;
 			var tagInitValue = [];
@@ -124,7 +124,7 @@
 				if(tagRes.code === 0){
 					xmSelect.render({
 						el: '#tag',
-						name: 'tagid',
+						name: 'tag_ids',
 						layVerify: '',
 						layVerType: 'msg',
 						paging: true,

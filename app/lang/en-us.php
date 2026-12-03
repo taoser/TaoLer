@@ -33,8 +33,9 @@ return [
 	 
 	//menu
     'index'				=> 'Index',
+	'home'				=> 'Home',
     'home page'			=> 'Home',
-	'user center'		=> 'Center',
+	'user center'		=> 'User Center',
 	'set info'			=> 'Set info',
 	'my message'		=> 'Message',
 	'my page'			=> 'My page',

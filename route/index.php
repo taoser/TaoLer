@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-02 22:10:05
+ * @LastEditTime: 2026-12-03 10:24:39
  * @LastEditors: TaoLer
  * @Description: index模块 前台路由
  * @Version: V4.0.0
@@ -156,6 +156,10 @@ Route::group('',function () {
 	Route::post('language$', 'index/language')->name('language');
 
 	// tag标签
+	Route::get('tag/<ename>$', 'tag/list')->name('tag_list');
+
+
+
 	Route::group('tag', function () {
 		Route::get('list$', 'tag/getTree')->name('tag_tree');
 	});
@@ -163,7 +167,7 @@ Route::group('',function () {
 	Route::group(function () {
 		Route::get('tag$', 'tag/getAllTag')->name('get_all_tag');
 		Route::get('arttag$', 'tag/getArticleTag')->name('get_art_tag');
-		// Route::get('tag/<ename>$', 'tag/list')->name('tag_list');
+		
 	});
 
 	

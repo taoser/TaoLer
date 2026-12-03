@@ -97,6 +97,7 @@ return [
 
 	//菜单
      'index'			=> 'index',
+	 'home'             => '首页',
      'home page'		=> '首页',
 	 'user center'		=> '用户中心',
 	 'set info'			=> '个人设置',

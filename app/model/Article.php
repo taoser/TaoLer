@@ -26,7 +26,6 @@ class Article extends BaseModel
         ];
     }
 
-
     /**
      * 文章相对关联用户
      */
@@ -67,9 +66,6 @@ class Article extends BaseModel
 		return $this->hasMany(UserFavorite::class, 'target_id', 'id');
 	}
 
-
-
-
     /**
      * 多对多关联标签
      * belongsToMany(关联模型,中间表,当前模型外键,关联模型外键)
@@ -86,14 +82,6 @@ class Article extends BaseModel
 	{
 		return $this->hasMany(UserZan::class);
 	}
-
-    //文章关联Tag表
-	public function taglist()
-	{
-		return $this->hasMany(Taglist::class);
-	}
-
-
 
     // 两种模式 获取url
     public function getUrlAttr($value, $data)

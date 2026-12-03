@@ -65,7 +65,7 @@ class AddonsSystem extends \think\Service
         }
         $this->hooksLoaded = true;
 
-        Lang::load([__DIR__ . '/../lang/zh-cn.php']);
+        // Lang::load([__DIR__ . '/../lang/zh-cn.php']);
 
         $manifest = $this->getManifest();
 

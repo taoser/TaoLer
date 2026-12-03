@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-04 17:07:58
+ * @LastEditTime: 2026-12-03 21:06:51
  * @TaoLer: TaoLer
  * @Description: 首页优化版
  * @Version: V4.0.0
@@ -18,11 +18,11 @@ use think\Response;
 use think\facade\View;
 use think\facade\Db;
 use think\facade\Route;
-use app\common\helper\Msgres;
-use app\common\helper\ResponseHelper;
 use think\facade\Session;
+use think\facade\Cookie;
 use think\facade\Log;
 use think\facade\Lang;
+
 
 use app\facade\Category;
 //use addons\pay\controller\AlipayFactory;
@@ -31,6 +31,8 @@ use app\common\facade\HttpHelper;
 use app\facade\Article;
 use think\db\Query;
 use app\common\helper\JwtAuth;
+use app\common\helper\Msgres;
+use app\common\helper\ResponseHelper;
 
 use think\facade\Cache;
 use app\entity\Tag;
@@ -46,6 +48,11 @@ class Index extends IndexBaseController
      */
     public function index(Request $request)
     {
+
+
+		// $t = new \app\entity\Tag();
+		// $data = $t->getArticleList('go', 1, 15);
+		// dump($data);
 		// $sliders = Slider::getGroup('home_slider');
 		// $section = Section::getSection('select');
 
@@ -203,12 +210,8 @@ class Index extends IndexBaseController
 	public function language(Request $request)
 	{
 		$lang = $request->param('language');
-			$language = new \app\common\controller\Language;
-			$res = $language->select($lang);
-			if($res){
-				return Msgres::success();
-			}
-		
+		Cookie::set('think_lang', $lang);
+		return Msgres::success();
 	}
 
 	public function showImg(string $filename) {

@@ -72,14 +72,12 @@ class Article extends AdminBaseController
      */
     public function add(Request $request): Response
     {
-        $data = $request->param(['category_id', 'title', 'tiny_content', 'content', 'keywords', 'description', 'tagid']);
+        $data = $request->post(['category_id/d', 'title', 'content', 'tiny_content',  'keywords', 'description', 'tag_ids']);
         $data['user_id'] = 1; // 管理员ID
         $data['status'] = 1; // 不用审核
         
         $this->entity::addData($data);
-        
-        return json(['code' => 0, 'msg' => 'ok']);
-            
+        return json(['code' => 0, 'msg' => 'ok']); 
     }
 
 
@@ -99,7 +97,7 @@ class Article extends AdminBaseController
      */
     public function edit(Request $request): Response
     {
-        $data = $request->post(['id/d','category_id','title','content','keywords','description','tagid']);
+        $data = $request->post(['id/d','category_id','title','content','keywords','description','tag_ids']);
 
 		$this->entity::editData($data);
 

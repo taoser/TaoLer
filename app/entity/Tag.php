@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <alipey_tao@qq.com>
  * @Date: 2022-04-20 10:45:41
- * @LastEditTime: 2026-09-25 08:07:01
+ * @LastEditTime: 2026-12-03 19:12:31
  * @LastEditors: TaoLer
  * @Description: 文章tag设置
  * @FilePath: \TaoLer\app\entity\Tag.php
@@ -12,6 +12,8 @@
 namespace app\entity;
 
 use think\facade\Db;
+use think\facade\Cache;
+
 use app\exception\BusinessException;
 
 class Tag extends BaseEntity
@@ -25,39 +27,82 @@ class Tag extends BaseEntity
      */
     public function getTagByEname(string $ename)
     {
-        return $this->field('id,name,ename,description,title')
+        return $this->field('id,name,ename,description,title,count')
         ->where('ename', $ename)
         ->cache(true)
         ->find();
     }
 
-    public function getArticleList(string $tagEname, int $page = 1, int $limit = 15)
+    /**
+     * 获取标签下的文章列表
+     *
+     * @param string $tagEname 英文别名
+     * @param int $page 页码
+     * @param int $limit 每页数量  默认15条
+     * @return array
+     */
+    public function getArticleList(string $tagEname, int $page = 1, int $limit = 15): array
     {
         return Cache::remember("taglist:{$tagEname}:{$page}", function() use($tagEname, $page, $limit){
 
+            $datas = [];
+
+            // 根据标签查询所有文章id
             $tag = $this->getTagByEname($tagEname);
-            $idArr = $tag->articles()->column('article_id');
-            
-            $count = count($idArr);
+            $articleIds = $tag->articles()->column('article_id');
+
+            $count = count($articleIds);
             if($count === 0) {
                 return ['count' => 0, 'data' => []];
             }
 
-            $data = Article::field('id,user_id,category_id,title,content,pv,create_time,pv,has_image,has_video,has_audio,media,comments_num,flags,description')
-            ->whereIn('id', $idArr)
-            ->where('status', 1)
-            ->with(['user' => function($query){
-                $query->field('id,name,nickname,avatar,vip');
-            },'category' => function($query){
-                $query->field('id,name,ename');
-            }])
-            ->order('id desc')
-            ->append(['url'])
-            ->select()
-            ->toArray();
+            if($count < $limit) {
+                $limit = $count;
+            }
 
-            return ['count' => count($data), 'data' => $data];
-        }, 1200);
+            // 分页处理
+            $idArr = array_chunk($articleIds, $limit);
+            // 取当前页文章id
+            $ids = $idArr[$page - 1] ?? [];
+
+            $sufsAids = [];
+            foreach($ids as $id){
+                $key = Article::getSuffixById($id);
+                $sufsAids[$key][] = $id;
+            }
+
+            foreach($sufsAids as $suf => $ids) {
+                $data = Article::suffix($suf)
+                ->field('id,title,category_id,user_id,description,create_time,pv,thumb,has_image,has_video,has_audio,media,comments_num,flags')
+                ->with([
+                    'category' => function ($query) {
+                        $query->field('id,name,ename');
+                    },
+                    'user' => function ($query) {
+                        $query->field('id,name,nickname,avatar');
+                    }
+                ])
+                ->whereIn('id', $ids)
+                ->order('id', 'desc')
+                // ->append(['url','master_pic'])
+                ->append(['url'])
+                ->select()
+                ->toArray();
+
+                $datas = array_merge($datas, $data);
+            }
+
+            return [
+                'total'         => $count,
+                'per_page'      => $limit,
+                'current_page'  => $page,
+                'last_page'     => ceil($count / $limit),
+                'data'          => $datas
+            ];
+
+    
+        }, 3600);
+
     }
 
     /**

@@ -36,6 +36,10 @@ class Index
 			return json(['code' => 404, 'msg' => 'website is closed'], 404);
 		}
 
+		// $lang = Lang::getLangSet();
+		// $file = root_path().'app/lang/'.$lang.'.php';
+		// Lang::load($file);
+
 		// 获取当前模板名称
 		$tpl = system_config('current_tpl');
 
@@ -46,6 +50,8 @@ class Index
 			'view_dir_name'		=> 'view' . DIRECTORY_SEPARATOR . $tpl,
 			'taglib_pre_load'	=> $this->setTaglibPreLoad(),
         ]);
+
+
 
 		// 公共免登录路由，已登录不能访问这些
         $publicPages = [

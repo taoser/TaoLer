@@ -27,6 +27,7 @@ return [
 
     //menu
     'index'             => 'トップページ',
+    'home'              => 'ホーム',
     'home page'         => 'ホーム',
     'user center'       => 'ユーザーセンター',
     'set info'          => '情報設定',

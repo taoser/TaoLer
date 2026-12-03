@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2022-04-20 10:45:41
- * @LastEditTime: 2026-09-22 16:53:39
+ * @LastEditTime: 2026-12-03 10:34:31
  * @LastEditors: TaoLer
  * @Description: 文章tag设置
  * @FilePath: \TaoLer\app\model\Tag.php
@@ -25,7 +25,7 @@ class Tag extends BaseModel
     }
 
     /**
-     * 标签关联
+     * 标签关联多个标签
      */
     public function tags()
     {

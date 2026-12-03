@@ -156,7 +156,7 @@ class User extends IndexBaseController
 	 */
 	public function addArticle(Request $request): Response
 	{
-		$data = $request->post(['title','content','category_id/d','description','tag_ids']);
+		$data = $request->post(['category_id/d', 'title','content','description','tag_ids']);
 		$data['user_id'] = $this->uid;
 
 		$result = Article::addData($data);

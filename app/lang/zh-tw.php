@@ -27,8 +27,9 @@ return [
 	'illegal request'	=> '非法請求',
 
 	//菜單
-	'index'			=> 'index',
-	'home page'		=> '首頁',
+	'index'				=> '首頁',
+	'home'				=> '首頁',
+	'home page'			=> '首頁',
 	'user center'		=> '用戶中心',
 	'set info'			=> '設置',
 	'my message'		=> '我的消息',

@@ -1,4 +1,14 @@
 <?php
+/*
+ * @Author: TaoLer <317927823@qq.com>
+ * @Date: 2026-09-05 08:12:25
+ * @LastEditTime: 2026-12-03 21:19:51
+ * @LastEditors: TaoLer
+ * @Description: 
+ * @Version: V4.0.0
+ * @FilePath: \TaoLer\app\model\Category.php
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+ */
 
 namespace app\model;
 
@@ -64,10 +74,10 @@ class Category extends BaseModel
     {
         $lang = Lang::getLangSet();
 
-        if($lang === 'en-us') {
-            return $data['ename'];
-        }
-        return $data['name'];
+        return match($lang) {
+            'zh-cn', 'zh-tw' => $data['name'],
+            default => $data['ename'],
+        };
     }
 
 }

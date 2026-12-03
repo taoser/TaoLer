@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-09-14 20:47:36
+ * @LastEditTime: 2026-12-03 20:01:24
  * @LastEditors: TaoLer
  * @Description: 
  * @Version: V4.0.0
@@ -17,7 +17,7 @@ return [
     // 默认语言
     'default_lang'        => env('DEFAULT_LANG', 'zh-cn'),
     // 自动侦测浏览器语言
-    'auto_detect_browser' => false,
+    'auto_detect_browser' => true,
     // 允许的语言列表
     'allow_lang_list'     => ['zh-cn','zh-tw','en-us','ja-jp','ko-kr','es-es','fr-fr','de-de','ru-ru'],
     // 多语言自动侦测变量名

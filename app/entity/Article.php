@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-13 21:41:26
+ * @LastEditTime: 2026-12-03 11:14:06
  * @LastEditors: TaoLer
  * @Description: 
  * @Version: V4.0.0
@@ -169,6 +169,26 @@ class Article extends BaseEntity
             throw $e;
         }
         return true;
+    }
+
+    public function getArticlesByIds(array $ids): array
+    {
+        $datas = [];
+        foreach($ids as $id) {
+            $datas[] = $this->suffix(self::getSuffixById($id))
+            ->field('id,title,category_id,user_id,description,create_time,pv,thumb,has_image,has_video,has_audio,media,comments_num,flags')
+            ->with([
+                'category' => function (Query $query) {
+                    $query->field('id,name,ename');
+                },
+                'user' => function (Query $query) {
+                    $query->field('id,name,nickname,avatar');
+                }
+            ])
+            ->append(['url'])
+            ->find($id);
+        }
+        return $datas;
     }
 
     /**
@@ -415,6 +435,9 @@ class Article extends BaseEntity
                 },
                 'user' => function(Query $query){
                     $query->field('id,name,nickname,avatar,area_id,vip,city');
+                },
+                'tags' => function(Query $query){
+                    $query->field('id,title,name,ename')->append(['url']);
                 }
             ])
             ->append(['url'])
@@ -524,16 +547,20 @@ class Article extends BaseEntity
      */
     public function getTags(int $id): array
     {
-        return Cache::remember('tags_'.$id, function() use($id){
-            $tagIdArr = Taglist::where('article_id', $id)->cache(true)->column('tag_id');
-            $tags = Tag::field('name,ename')
-            ->whereIn('id', $tagIdArr)
-            ->append(['url'])
-            ->select()
-            ->toArray();
+        // return Cache::remember('tags_'.$id, function() use($id){
+        //     $tagIdArr = Taglist::where('article_id', $id)->cache(true)->column('tag_id');
+        //     $tags = Tag::field('name,ename')
+        //     ->whereIn('id', $tagIdArr)
+        //     ->append(['url'])
+        //     ->select()
+        //     ->toArray();
             
-            return $tags;
-        }, 1800);
+        //     return $tags;
+        // }, 1800);
+
+        $art = $this->setSuffix(self::getSuffixById($id))->with(['tags'])->find($id);
+
+
     }
 
 

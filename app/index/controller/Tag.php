@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2022-07-24 15:58:51
- * @LastEditTime: 2026-09-22 12:30:51
+ * @LastEditTime: 2026-12-03 10:53:45
  * @LastEditors: TaoLer
  * @Description: 标签
  * @FilePath: \TaoLer\app\index\controller\Tag.php
@@ -13,8 +13,6 @@ namespace app\index\controller;
 use think\Response;
 use think\facade\View;
 use app\facade\Tag as TagModel;
-use app\facade\Taglist;
-
 
 class Tag extends IndexBaseController
 {
@@ -41,11 +39,11 @@ class Tag extends IndexBaseController
         // $page = $this->request->param('page', 1);
         // $limit = $this->request->param('limit', 15);
 
-        $tag = TagModel::getTagByEname($tagEname);
+        $article = TagModel::getTagByEname($tagEname);
 
-        View::assign('tag', $tag);
+        View::assign('category', $article);
 
-        return View::fetch('index');
+        return View::fetch('category/default/tags');
     }
 
     /**

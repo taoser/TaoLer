@@ -27,6 +27,7 @@ class Tag extends TagLib
         'id'            => ['attr' => '', 'close' => 0],
         'name'          => ['attr' => '', 'close' => 0],
         'ename'         => ['attr' => '', 'close' => 0],
+        'url'           => ['attr' => '', 'close' => 0],
         'keywords'      => ['attr' => '', 'close' => 0],
         'description'   => ['attr' => '', 'close' => 0],
         'title'         => ['attr' => '', 'close' => 0],
@@ -77,6 +78,11 @@ class Tag extends TagLib
     public function tagEname(array $tag, string $content): string
     {
         return '{$tag.ename}';
+    }
+
+    public function tagUrl(array $tag, string $content): string
+    {
+        return '{$tag.url}';
     }
 
     public function tagDescription(array $tag, string $content): string
