@@ -112,9 +112,9 @@
 	{{layui.util.toDateString(d.createTime, 'yyyy-MM-dd')}}
 </script>
 
-<script type="text/html" id="TPL-dropdpwn-vip">
-	<button class="pear-btn pear-btn-primary dropdpwn-demo">
-		<span>{{= d.vipnick}}</span>
+<script type="text/html" id="user-level">
+	<button class="pear-btn pear-btn-primary dropdpwn-user-level">
+		<span>{{= d.levelname}}</span>
 		<i class="layui-icon layui-icon-down layui-font-12"></i>
 	</button>
 </script>
@@ -131,8 +131,8 @@
 	const USER_CHECK = MODULE_NAME + '/account/user/check';
 	const USER_BATCH_REMOVE = MODULE_NAME + '/account/user/batchRemove';
 
-	const USER_EDIT_VIP_LEVEL = MODULE_NAME + '/account/user/editVipLevel';
-	const USER_EDIT_FIELD = MODULE_NAME + '/account/user/editField';
+	const USER_LEVEL_EDIT = MODULE_NAME + '/account/user/editLevel';
+	const USER_FIELD_EDIT = MODULE_NAME + '/account/user/editField';
 
 	layui.use(['common','admin'], function() {
 		let $ = layui.jquery;
@@ -178,7 +178,7 @@
 					width:180,
 					unresize: true,
 					align: 'center',
-					templet: '#TPL-dropdpwn-vip'
+					templet: '#user-level'
 				},
 				{
 					title: '状态',
@@ -231,7 +231,6 @@
 			limit: 10,
 			done: function(res, curr, count){
 				var options = this;
-
 				// 获取当前行数据
 				table.getRowData = function(elem){
 					var index = $(elem).closest('tr').data('index');
@@ -240,19 +239,22 @@
 
 				// dropdown 方式的下拉选择
 				dropdown.render({
-					elem: '.dropdpwn-demo',
+					elem: '.dropdpwn-user-level',
 					// trigger: 'hover',
 					// 此处的 data 值，可根据 done 返回的 res 遍历来赋值
-					data: res.viplist,
+					data: res.level,
 					click: function(obj){
+
+
+						console.log(obj);
 					var data = table.getRowData(this.elem); // 获取当前行数据(如 id 等字段，以作为数据修改的索引)
-					this.elem.find('span').html(obj.title);
+					this.elem.find('span').html(obj.title); // 这里必须是title,后端字段传递过来要用title
 					// 更新数据中对应的字段
-					data.vip = obj.vip;
+					data.user_level_id = obj.id;
 
 					$.ajax({
 						type: "post",
-						url: USER_EDIT_VIP_LEVEL,
+						url: USER_LEVEL_EDIT,
 						data: data,
 						dataType: 'json',
 						success: (res) => {
@@ -315,7 +317,7 @@
 			// 编辑后续操作，如提交更新请求，以完成真实的数据更新
 			$.ajax({
 				type: "post",
-				url: USER_EDIT_FIELD,
+				url: USER_FIELD_EDIT,
 				data: data,
 				dataType: 'json',
 				success: (res) => {

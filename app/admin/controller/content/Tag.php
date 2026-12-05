@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2022-08-14 09:39:01
- * @LastEditTime: 2026-09-22 21:47:34
+ * @LastEditTime: 2026-12-05 21:38:34
  * @LastEditors: TaoLer
  * @Description: 标签控制器
  * @Version: V4.0.0
@@ -49,21 +49,24 @@ class Tag extends AdminBaseController
     /**
      * 添加
      * @param Request $request
-     * @return Response
+     * @return Response|string
      */
-    public function add(Request $request): Response
+    public function add(Request $request): Response|string
     {
-        $data = $request->post(['name','ename','description','title']);
-        TagModel::save($data);
-        return json([' code' => 0, 'msg' => '添加成功']);
-        
+        if($request->isPost()) {
+            $data = $request->post(['name','ename','description','title']);
+            TagModel::save($data);
+            return json([' code' => 0, 'msg' => '添加成功']);
+        }
+        return View::fetch();
     }
 
     /**
      * 编辑
-     * @return void
+     * @param Request $request
+     * @return Response|string
      */
-    public function edit(Request $request)
+    public function edit(Request $request): Response|string
     {
         if(!$request->isPost()) {
             $id = $request->get('id/d');

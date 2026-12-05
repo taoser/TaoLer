@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <alipay_tao@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-09-23 22:46:40
+ * @LastEditTime: 2026-12-04 21:40:43
  * @LastEditors: TaoLer
  * @Description: 文章管理
  * @Version: V4.0.0
@@ -46,7 +46,12 @@ class Article extends AdminBaseController
 		return View::fetch();
 	}
 
-    public function list(Request $request)
+    /**
+     * 文章列表
+     * @param Request $request
+     * @return Response
+     */
+    public function list(Request $request): Response
     {
         $data = $request->get(['title','sec','category_id/d']);
         $page = $request->get('page/d', 1);
@@ -81,15 +86,6 @@ class Article extends AdminBaseController
     }
 
 
-    public function getArticleInfo(Request $request)
-	{
-		$id = $request->get('id/d');
-
-		$article = $this->entity::getInfo($id);
-
-		return json(['code' => 0, 'msg' => Lang::get('get success'), 'data' => $article]);
-	}
-
     /**
      * 编辑文章数据
      * @param Request $request
@@ -102,12 +98,14 @@ class Article extends AdminBaseController
 		$this->entity::editData($data);
 
         return json(['code' => 0, 'msg' => 'ok']);
-        
     }
 
-
-    // 删除帖子 多选和单独
-	public function delete(Request $request)
+    /**
+     * 删除帖子 多选和单独
+     * @param Request $request
+     * @return Response
+     */
+	public function delete(Request $request): Response
 	{
 		$id = $request->get('id');
         
@@ -122,10 +120,10 @@ class Article extends AdminBaseController
 
     /**
 	 * 置顶、推荐、加精
-	 *
-	 * @return Json
+	 * @param Request $request
+	 * @return Response
 	 */
-	public function setFlag(Request $request)
+	public function setFlag(Request $request): Response
 	{
 		$param = $request->post(['id/d', 'type', 'value/d']);
 
@@ -171,7 +169,7 @@ class Article extends AdminBaseController
         $param = $request->post('data');
         $data = [];
         foreach($param as $v) {
-            $data[] = ['id' => (int)$v['id'], 'status' => $v['check'] == '1' ? '-1' : '1'];
+            $data[] = ['id' => $v['id'], 'status' => (int)$v['status'] == 1 ? 2 : 1];
         }
 
 		//获取状态
@@ -179,9 +177,8 @@ class Article extends AdminBaseController
 	
 		if($res){
 			return json(['code'=>0,'msg'=>'审核成功','icon'=>6]);
-		}else {
-			return json(['code'=>-1,'msg'=>'失败啦','icon'=>6]);
 		}
+		return json(['code'=>-1,'msg'=>'失败啦','icon'=>6]);
 	}
 
     /**
@@ -194,6 +191,20 @@ class Article extends AdminBaseController
         $type = $request->post('type');
         return $this->uploadFiles($type);
     }
+
+    /**
+     * 获取文章详情
+     * @param Request $request
+     * @return Response
+     */
+    public function getInfo(Request $request): Response
+	{
+		$id = $request->get('id/d');
+
+		$article = $this->entity::getInfo($id);
+
+		return json(['code' => 0, 'msg' => Lang::get('get success'), 'data' => $article]);
+	}
 
     /**
      * 分类树

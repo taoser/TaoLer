@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-04 09:32:58
+ * @LastEditTime: 2026-12-05 21:40:37
  * @LastEditors: TaoLer
  * @Description: admin模块 后台路由
  * @Version: V4.0.0
@@ -35,18 +35,20 @@ Route::group($adminModuleName, function () {
             $article = \app\facade\Article::getInfo($id);
             return view('content/article/edit', ['article'=>$article]);
         })->name('admin-edit-article-page');
-        // 标签视图
-        Route::get('tag', function () {
-            return view('content/tag/index');
-        })->name('admin-tag-index-page');
-        // 添加标签视图
-        Route::get('tag-add', function () {
-            return view('content/tag/add');
-        })->name('admin-tag-add-page');
-        // 编辑标签视图
-        Route::get('tag-edit', function () {
-            return view('content/tag/edit');
-        })->name('admin-edit-tag-page');
+
+        // // 标签视图
+        // Route::get('tag', function () {
+        //     return view('content/tag/index');
+        // })->name('admin-tag-index-page');
+        // // 添加标签视图
+        // Route::get('tag-add', function () {
+        //     return view('content/tag/add');
+        // })->name('admin-tag-add-page')->withoutMiddleware();
+        // // 编辑标签视图
+        // Route::get('tag-edit', function () {
+        //     return view('content/tag/edit');
+        // })->name('admin-edit-tag-page');
+        
     });
 
     Route::group('system', function () {

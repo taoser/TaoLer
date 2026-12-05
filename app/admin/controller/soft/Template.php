@@ -32,20 +32,20 @@ class Template extends AdminBaseController
         $this->http = new HttpHelper();
 
         // 动态新增一个通道配置再设为默认
-        Config::set([
-            'default' => 'pay',
-			'channels' => [
-				'pay' => [
-					'type'      => 'file',
-					'json'      => true,
-					'path'      => runtime_path() . 'log/pay',
-					'time_format'  =>    'Y-m-d H:i:s',
-					'format'    => '[%s][%s] %s',
-				],
-			],	
-		], 'log');
+        // Config::set([
+        //     'default' => 'pay',
+		// 	'channels' => [
+		// 		'pay' => [
+		// 			'type'      => 'file',
+		// 			'json'      => true,
+		// 			'path'      => runtime_path() . 'log/pay',
+		// 			'time_format'  =>    'Y-m-d H:i:s',
+		// 			'format'    => '[%s][%s] %s',
+		// 		],
+		// 	],	
+		// ], 'log');
 
-		Log::channel('pay');
+		// Log::channel('pay');
     }
 
     // 本地模板放最前面

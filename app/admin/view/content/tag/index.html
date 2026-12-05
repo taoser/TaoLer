@@ -28,18 +28,16 @@
 
     const TAG_LIST = MODULE_NAME + '/content/tag/list';
     const TAG_ADD = MODULE_NAME + '/content/tag/add';
-    const TAG_ADD_PAGE = "{:url('admin-tag-add-page')}";
     const TAG_EDIT = MODULE_NAME + '/content/tag/edit';
     const TAG_DELETE = MODULE_NAME + '/content/tag/delete';
     
-    layui.use(['toast', 'common','popup'], function() {
+    layui.use(['toast','popup'], function() {
         var $ = layui.jquery;
         var layer = layui.layer;
         var table = layui.table;
         var form = layui.form;
 
         let toast = layui.toast;
-        let common = layui.common;
         let popup = layui.popup;
 
         table.render({
@@ -100,8 +98,8 @@
                 type: 2,
                 title: '新增',
                 shade: 0.1,
-                area: [common.isModile()?'100%':'450px', common.isModile()?'100%':'500px'],
-                content: TAG_ADD_PAGE
+                area: ['450px', '500px'],
+                content: TAG_ADD
             });
         }
 
@@ -110,7 +108,7 @@
                 type: 2,
                 title: '修改',
                 shade: 0.1,
-                area: [common.isModile()?'100%':'450px', common.isModile()?'100%':'500px'],
+                area: ['450px', '500px'],
                 content: TAG_EDIT + '?id=' + obj.data.id
             });
         }

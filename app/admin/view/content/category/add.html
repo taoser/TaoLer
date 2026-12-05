@@ -94,7 +94,7 @@
 
 <script>
 
-	const ADD_EDIT = MODULE_NAME + '/content/category/addEdit';
+	const SAVE_DATE = MODULE_NAME + '/content/category/save';
 	const UPLOAD_URL = MODULE_NAME + '/content/category/upload';
 	const GET_CATE_TREE = MODULE_NAME + '/content/category/getcatetree';
 
@@ -146,7 +146,7 @@
 		form.on('submit(cate-save)', function(data) {
 			data.field.is_single = data.field.is_single == 'on' ? 1 : 0;
 			$.ajax({
-				url: ADD_EDIT,
+				url: SAVE_DATE,
 				data: JSON.stringify(data.field),
 				dataType: 'json',
 				contentType: 'application/json',

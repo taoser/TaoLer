@@ -54,7 +54,7 @@ class Category extends AdminBaseController
 	}
 
     //添加和编辑帖子分类 废弃
-    public function addEdit(Request $request): Response | string
+    public function save(Request $request): Response | string
     {
         $id = $request->get('id/d');
         $addOrEdit = !is_null($id);//true是编辑false新增

@@ -21,12 +21,18 @@ use app\exception\BusinessException;
 class User extends BaseEntity
 {
 
+    /**
+     * 获取用户列表
+     */
     public function getList(array $data, int $page, int $limit): array
     {
         $query = Db::name('user')
 		->alias('u')
-		->join('user_viprule v', 'u.vip = v.vip')
-		->field('u.id,name,nickname,avatar,phone,email,sex,last_login_ip,city,point,last_login_time,u.create_time,status,auth,note,v.nick as vipnick,u.vip');
+		->join('user_level l', 'u.user_level_id = l.id')
+		->field("u.id,u.name,nickname,avatar,
+            concat(left(u.phone,3),'****',right(u.phone,4)) as phone,
+            CONCAT(left(SUBSTRING_INDEX(u.email, '@', 1), 3),'***','@',SUBSTRING_INDEX(u.email, '@', -1)) as email,
+            sex,last_login_ip,city,point,last_login_time,u.create_time,u.status,auth,note,l.name as levelname");
 
         if(!empty($data['id'])) {
 			$query->where('u.id', $data['id']);
@@ -55,9 +61,9 @@ class User extends BaseEntity
 
 		$users = $user->page($page, $limit)->select()->toArray();
 
-        $vipList = Db::name('user_viprule')->field('id,vip,nick as title')->select();
+        $level = Db::name('user_level')->field('id,name as title')->select();
 
-        return ['count'=>$count,'data' => $users, 'viplist' => $vipList];
+        return ['count' => $count, 'data' => $users, 'level' => $level];
     }
 
     public function getInfo(int $uid): array
@@ -74,6 +80,19 @@ class User extends BaseEntity
         $res = $user->save($data);
         if(!$res) {
             throw new BusinessException("save info failed");
+        }
+        return true;
+    }
+
+    public function editLevel(array $data): bool
+    {
+        $user = $this->find($data['id']);
+        if($user->isEmpty()) {
+            throw new BusinessException("user not found");
+        }
+        $res = $user->save($data);
+        if(!$res) {
+            throw new BusinessException("save level failed");
         }
         return true;
     }

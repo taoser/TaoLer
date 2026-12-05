@@ -80,6 +80,7 @@
 	批量审核
 	</button>
 </script>
+
 <script type="text/html" id="titleTpl">
 	<ul>
 		<li><a href="{{- d.url }}" target="_blank"><strong>{{- d.title }}</strong></a></li>
@@ -91,20 +92,25 @@
 <script type="text/html" id="avatarTpl">
 	<div><img style="width: 50px; height: 50px; border-radius: 6px; object-fit: cover;" src= "{{ d.user.avatar }}"></div>
 </script>
+
 <script type="text/html" id="buttonIstop">
 	<input type="checkbox" name="is_top" id="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="set-flag" {{ d.flags.is_top == 1 ? 'checked' : '' }}>
 </script>
+
 <script type="text/html" id="buttonIndex">
 	<input type="checkbox" name="is_index" id="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="set-flag" {{ d.flags.is_index == 1 ? 'checked' : '' }}>
 </script>
+
 <script type="text/html" id="buttonHot">
 	<input type="checkbox" name="is_good" id="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="set-flag" {{ d.flags.is_good == 1 ? 'checked' : '' }}>
 </script>
+
 <script type="text/html" id="buttonReply">
 	<input type="checkbox" name="forbid_comment" id="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="forbid-comment" {{ d.forbid_comment == 1 ? 'checked' : '' }}>
 </script>
+
 <script type="text/html" id="buttonCheck">
-	<input type="checkbox" name="status" id="{{d.id}}" lay-skin="switch" lay-filter="artStatus" lay-text="通过|{{ d.status === 0 ? '待审' : '禁止' }}" {{ d.status == 1 ? 'checked' : '' }}>
+	<input type="checkbox" name="status" id="{{d.id}}" lay-skin="switch" lay-filter="artStatus" lay-text="通过|{{ d.status === 0 ? '待审' : '禁止' }}" {{ d.status === 1 ? 'checked' : '' }}>
 </script>
 
 <script type="text/html" id="table-bar">
@@ -116,18 +122,14 @@
 
 <script>
 
-	const GET_ARTICLE_LIST = MODULE_NAME + '/content/article/list';
-	const GET_CATEGORY_TREE = MODULE_NAME + '/content/category/getArticleSelectCategoryList';
-	// const ADD_URL = MODULE_NAME + '/content/article/add';
-	// const ADD_URL = MODULE_NAME + '/content/article-add';
 	const ADD_PAGE = "{:url('admin-add-article-page')}";
 	const EDIT_PAGE = "{:url('admin-edit-article-page')}";
-
-	const EDIT_ARTICLE = MODULE_NAME + '/content/article/edit';
+	const GET_ARTICLE_LIST = MODULE_NAME + '/content/article/list';
 	const DELETE_ARTICLE = MODULE_NAME + '/content/article/delete';
 	const CHECK_ARTICLE = MODULE_NAME + '/content/article/check';
 	const SET_FLAG_URL = MODULE_NAME + '/content/article/setFlag';
-	const CHECK_SELECT_URL = MODULE_NAME + '/content/article/checkSelect';
+	const CHECK_SELECT = MODULE_NAME + '/content/article/checkSelect';
+	const GET_CATEGORY_TREE = MODULE_NAME + '/content/category/getArticleSelectCategoryList';
 
 	layui.use(['popup', 'toast','common','xmSelect'], function(){
 		let $ = layui.jquery;
@@ -378,6 +380,8 @@
 			return false;
 		}
 
+		console.log(data)
+
 		layer.confirm('确定要审核?', {
 			icon: 3,
 			title: '提示'
@@ -387,9 +391,9 @@
 			console.log(data)
 			$.ajax({
 				type: "post",
-				url: CHECK_SELECT_URL,
+				url: CHECK_SELECT,
 				dataType: 'json',
-				data: {data},
+				data: {"data":data},
 				success: function(result) {
 					layer.close(loading);
 					if (result.code === 0) {

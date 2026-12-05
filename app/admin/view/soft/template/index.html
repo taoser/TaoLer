@@ -48,57 +48,50 @@
 {__block__}
 
 <script>
-
-// 模版列表
+	// 用户登录
+	const USER_LOGIN_API = MODULE_NAME + '/user/user/userLogin';
+	// 模版列表
 	const LIST_URL = MODULE_NAME + '/soft/template/list';
-	// 启用模版
-	const ENABLE_URL = MODULE_NAME + '/soft/template/enable';
-	// 检查模版是否已安装
-	const CHECK_URL = MODULE_NAME + '/soft/template/check';
-
 	// 安装模版
 	const INSTALL_URL = MODULE_NAME + '/soft/template/install';
-	// 升级模版
-	const UPGRADE_URL = MODULE_NAME + '/soft/template/upgrade';
 	// 卸载模版
 	const UNINSTALL_URL = MODULE_NAME + '/soft/template/uninstall';
-	// 配置模版	
-	const CONFIG_URL = MODULE_NAME + '/soft/template/config';
-	// 配置模版设置
-	const CONFIG_SET_URL = MODULE_NAME + '/soft/template/configSet';
-	// 用户登录
-	const USER_LOGIN_URL = MODULE_NAME + '/user/user/userLogin';
+	// 升级模版
+	const UPGRADE_URL = MODULE_NAME + '/soft/template/upgrade';
+	// 启用模版
+	const ENABLE_URL = MODULE_NAME + '/soft/template/enable';
 	// 支付
 	const PAY_URL = MODULE_NAME + '/soft/template/pay';
 	// 是否支付
 	const IS_PAY_URL = MODULE_NAME + '/soft/template/isPay';
 
-layui.use(['jquery','template'], function() {
-	let $ = layui.jquery;
-	let template = layui.template;
-	let form = layui.form;
+	layui.use(['jquery','template'], function() {
+		let $ = layui.jquery;
+		let template = layui.template;
+		let form = layui.form;
 
-	// 渲染
-	template.render({
-		elem: '#tplId',
-		url: LIST_URL,
-		page: true,
-		height: 30,
-		data: {}
-	});
-
-	// 监听搜索操作
-	form.on('submit(search-btn)', function(data) {
-		field = data.field;
-		field.type = layui.cache.tpl.type;
-
-		template.reload("tplId", {
-			where: field,
+		// 渲染
+		template.render({
+			elem: '#tplId',
+			url: LIST_URL,
+			page: true,
+			height: 30,
+			data: {}
 		});
-		return false;
-	});
 
-})
+		// 监听搜索操作
+		form.on('submit(search-btn)', function(data) {
+			field = data.field;
+			field.type = layui.cache.tpl.type;
+
+			template.reload("tplId", {
+				where: field,
+			});
+			return false;
+		});
+
+	})
+	
 </script>
 
 {/block}

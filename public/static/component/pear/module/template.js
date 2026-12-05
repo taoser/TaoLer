@@ -244,7 +244,7 @@ layui.define(['toast','loading','storage'], function (exports) {
 					}
 
 					$.ajax({
-						url: USER_LOGIN_URL,
+						url: USER_LOGIN_API,
 						type: 'POST',
 						data: { name: name, password: password },
 						dataType: "json",
@@ -270,7 +270,7 @@ layui.define(['toast','loading','storage'], function (exports) {
 				},
 
 				btn2: function (layero, index, that) {
-					window.open("https://www.aieok.com/article/user_reg", "_blank");
+					window.open("https://www.aieok.com/register", "_blank");
 					return false;
 				}
 			})

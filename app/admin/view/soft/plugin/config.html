@@ -301,7 +301,7 @@ layui.use(['form', 'layer', 'upload', 'laydate', 'jquery', 'area'], function(){
     var area = layui.area;
 
     const UPLOAD_URL = MODULE_NAME + '/soft/plugin/upload';
-    const SAVE_URL = MODULE_NAME + '/soft/plugin/saveConfig';
+    const SAVE_CONFIG = MODULE_NAME + '/soft/plugin/saveConfig';
 
     // ============================================
     // 1. 地址联动控件初始化
@@ -735,7 +735,7 @@ layui.use(['form', 'layer', 'upload', 'laydate', 'jquery', 'area'], function(){
 
         var loadIndex = layer.load(1);
         $.ajax({
-            url: SAVE_URL,
+            url: SAVE_CONFIG,
             type: 'post',
             data: formData,
             dataType: 'json',

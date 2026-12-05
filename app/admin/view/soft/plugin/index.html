@@ -88,26 +88,23 @@
 
 <script>
 
+	// 用户登录
+	const USER_LOGIN_API = MODULE_NAME + '/user/user/userLogin';
+
 	// 插件列表
 	const LIST_URL = MODULE_NAME + '/soft/plugin/list';
-	// 启用插件
-	const ENABLE_URL = MODULE_NAME + '/soft/plugin/enable';
-	// 检查插件是否已安装
-	const CHECK_URL = MODULE_NAME + '/soft/plugin/check';
-
 	// 安装插件
 	const INSTALL_URL = MODULE_NAME + '/soft/plugin/install';
 	// 升级插件
 	const UPGRADE_URL = MODULE_NAME + '/soft/plugin/upgrade';
 	// 卸载插件
 	const UNINSTALL_URL = MODULE_NAME + '/soft/plugin/uninstall';
+	// 插件开关
+	const SWITCH_URL = MODULE_NAME + '/soft/plugin/switch';
 	// 配置插件
 	const CONFIG_URL = MODULE_NAME + '/soft/plugin/config';
 	// 配置插件设置
-	//const CONFIG_SET_URL = MODULE_NAME + '/soft/plugin/configSet';
-	const CONFIG_SET_URL = MODULE_NAME + '/soft/plugin/saveConfig';
-	// 用户登录
-	const USER_LOGIN_URL = MODULE_NAME + '/user/user/userLogin';
+	const SAVE_CONFIG = MODULE_NAME + '/soft/plugin/saveConfig';
 	// 支付
 	const PAY_URL = MODULE_NAME + '/soft/plugin/pay';
 	// 是否支付
@@ -115,7 +112,7 @@
 
 	const ADD_URL = MODULE_NAME + '/soft/plugin/add';
 
-	layui.use(['toast','plugin'], function(){
+	layui.use(['toast','plugin'], function() {
 		var $ = layui.jquery
 		,table = layui.table
 		,form = layui.form
@@ -176,19 +173,7 @@
 			}
 		});
 
-		// 全部/免费/付费
-		window.all = function (type) {
-			// 重新渲染
-			table.reload('plugin-list',{
-				where: {
-					type : type
-				},
-				cols: cols,
-				page: {
-					curr: 1 //重新从第 1 页开始
-				}
-			});
-		}
+		
 
 		// 已安装
 		window.installed = function (type) {
@@ -222,24 +207,39 @@
 			layer.tips(this.value + ' ' + this.name + '：'+ obj.elem.checked, obj.othis);
 		});
 
-		form.on('submit(query)', function(data) {
-			var type = layui.cache.plugin.type;
-			table.reload('plugin-list', {
-				where: {app_name: data.field.app_name, type: type, page: 1}
-			})
-			return false;
-		});
-
 		// 启动禁用
 		form.on('switch(enable)', function(data){
 			var data = data.elem;
-			$.post(CHECK_URL, { name: data.name }, function(res){
+			$.post(SWITCH_URL, { name: data.name }, function(res){
 				if(res.code === 0){
 					toast.success({title:"成功消息",message:res.msg,position: 'topRight'});
 				} else {
 					toast.error({title:"失败消息",message:res.msg,position: 'topRight'});
 				}
 				table.reloadData("plugin-list", {}, 'deep');
+			})
+			return false;
+		});
+
+		// 全部/免费/付费
+		window.all = function (type) {
+			// 重新渲染
+			table.reload('plugin-list',{
+				where: {
+					type : type
+				},
+				cols: cols,
+				page: {
+					curr: 1 //重新从第 1 页开始
+				}
+			});
+		}
+
+		// 查询
+		form.on('submit(query)', function(data) {
+			var type = layui.cache.plugin.type;
+			table.reload('plugin-list', {
+				where: {app_name: data.field.app_name, type: type, page: 1}
 			})
 			return false;
 		});

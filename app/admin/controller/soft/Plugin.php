@@ -1,9 +1,9 @@
 <?php
 /*
  * @Program: TaoLer 2023/3/15
- * @FilePath: app\admin\controller\soft\Plugin.php
+ * @FilePath: \TaoLer\app\admin\controller\soft\Plugin.php
  * @Description: Plugin
- * @LastEditTime: 2026-06-30 22:40:04
+ * @LastEditTime: 2026-12-04 16:09:44
  * @Author: Taoker <317927823@qq.com>
  * @Copyright (c) 2020~2026 https://www.aieok.com All rights reserved.
  */
@@ -344,11 +344,11 @@ class Plugin extends AdminBaseController
     }
 
     /**
-     * 启用禁用插件
-     * @return Json
-     * @throws Exception
+     * 启用禁用插件开关
+     * @param Request $request
+     * @return Response
      */
-    public function check(Request $request)
+    public function switch(Request $request): Response
     {
         $name = $request->post('name');
         
@@ -364,82 +364,6 @@ class Plugin extends AdminBaseController
             }
 
         return json($res);
-    }
-
-    /**
-     * 配置插件
-     * @param Request $request
-     * @return string|Json
-     * @throws Exception
-     */
-    public function config_1(Request $request)
-    {
-        $name = $request->get('name');
-        try{
-            $config = $this->getConfigArray($name);
-        } catch (Exception $e) {
-           return json(['code' => -1, 'msg' => $e->getMessage()]);
-        }
-
-        //模板引擎初始化
-        View::assign(['formData' => $config, 'title' => 'title']);
-
-        $configFile = root_path() . 'addons' . DS . $name . DS . 'config.html';
-        $viewFile = is_file($configFile) ? $configFile : '';
-
-
-        return View::fetch($viewFile);
-
-    }
-
-    /**
-     * 配置插件提交
-     * @return Json
-     * @throws Exception | \think\Response
-     */
-    public function configSet(Request $request)
-    {
-        $name = $request->post('name');
-        $params = $request->post('params/a',[],'trim');
-
-        if (empty($params)) {
-            return json(['code' => -1,'msg' => 'no params！']);
-        }
-        
-        try {
-            $config = $this->getConfigArray($name);
-
-            foreach ($config as $k => &$v) {
-                if (isset($params[$k])) {
-                    if ($v['type'] == 'array') {
-                        $arr = [];
-                        $params[$k] = is_array($params[$k]) ? $params[$k] :[];
-                        foreach ($params[$k]['key'] as $kk => $vv){
-                            $arr[$vv] =  $params[$k]['value'][$kk];
-                        }
-                        $params[$k] = $arr;
-                        $value = $params[$k];
-                        $v['content'] = [];
-                        $v['value'] = $value;
-                    } elseif ($v['type'] == 'select'){
-                        $value = [(int)$params[$k]];
-                        $v['value'] = $value;
-                        $v['content'] = $value;
-                    } else {
-                        $value =  $params[$k];
-                    }
-
-                    $v['value'] = $value;
-                }
-            }
-            unset($v);
-            set_addons_config($name, $config);
-
-            return json(['code' => 0,'msg' => '配置成功！']);
-        } catch (Exception $e) {
-            return json(['code' => -1, 'msg' => $e->getMessage()]);
-        }
-
     }
 
     /**
@@ -490,213 +414,6 @@ class Plugin extends AdminBaseController
         } catch (Exception $e) {
             return json(['code' => -1, 'msg' => $e->getMessage()]);
         }
-    }
-
-    /**
-     * 显示创建资源表单页.
-     *
-     * @return \think\Response
-     */
-    public function add(Request $request)
-    {
-        //添加版本
-        if($request->isPost()){
-            return View::fetch();
-        }
-        
-        $data = $request->post();
-        $result = Plugin::create($data);
-        if($result){
-            return json(['code'=>0,'msg'=>'添加成功']);
-        }
-        return json(['code'=>-1,'msg'=>'添加失败']);
-    }
-
-    /**
-     * 上传插件文件zip
-     * @return Json
-     */
-    public function uploadZip(Request $request)
-    {
-        $id = $request->param();
-        $file = $request->file('file');
-        try {
-            validate(['file'=>'filesize:2048|fileExt:zip,rar,7z'])
-                ->check(array($file));
-            $saveName = \think\facade\Filesystem::disk('public')->putFile('addons',$file);
-        } catch (\think\exception\ValidateException $e) {
-            return json(['code' => -1,'msg' => $e->getMessage()]);
-        }
-        $upload = Config::get('filesystem.disks.public.url');
-
-        if($saveName){
-            $name_path =str_replace('\\',"/",$upload.'/'.$saveName);
-            $res = ['code'=>0,'msg'=>'插件上传成功','src'=>$name_path];
-        } else {
-            $res = ['code'=>-1,'msg'=>'上传错误'];
-        }
-        return json($res);
-    }
-
-    /**
-     * 上传接口
-     *
-     * @return void
-     */
-    public function uploads(Request $request)
-    {
-        $type = $request->post('type');
-        return $this->uploadFiles($type);
-    }
-
-
-    /**
-     * 检测已安装插件是否有新的插件版本
-     * @param string $addons_name
-     * @param string $local_version
-     * @return bool
-     */
-    public function checkHasNewVer(string $addons_name, string $local_version) :bool
-    {
-        // 在线插件
-        $response = HttpHelper::withHost()->get('/v1/checkNewVersion', ['name' => $addons_name, 'version' => $local_version]);
-        $addons = $response->toJson();
-        if($addons->code === 0) return true;
-        return false;
-    }
-
-    // 插件文件升级检查
-    protected function addonsFileCheckInstall(string $name, string $url) {
-
-        //拼接路径
-        $addons_dir = str_replace('\\','/', root_path() . 'runtime' . DS . 'addons' . DS . $name . DS);
- 
-        // 2.把远程文件放入本地
-        $package_file = $addons_dir . $name . '.zip';  //升级的压缩包文件路径
-
-        // 下载文件
-        FileHelper::downloadFile($url, $package_file);
-
-        // 解压zip到runtime目录
-        FileHelper::unZip($package_file, $addons_dir, true);
-
-        // 只能复制目录包含的路径，避险
-        $reserve = "addons/$name";
-        // 复制
-        FileHelper::copyFolder($addons_dir, root_path(), $reserve);
-        // 删除
-        FileHelper::deleteDir($addons_dir);
-
-        return true;
-    }
-
-    protected function getConfigArray(string $name)
-    {
-        // 安全性检查，防止目录遍历
-        if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $name)) {
-            throw new \think\exception\HttpException(400, '插件名称非法');
-        }
-
-        // !!!获取插件配置 只能引用文件解析，不能使用get_addons_config()，否则会加载视图文件
-        $configFile =  addons_path() . $name . DS . 'config.php';
-        if(!is_file($configFile)) {
-            throw new Exception(lang('无配置,无需操作!'));
-        }
-
-        $config = include $configFile;
-
-        if(empty($config)) {
-            throw new Exception(lang('配置项为空！请正确配置'));
-        }
-        return $config;
-    }
-
-    /**
-     * 获取本地插件列表
-     * @return array
-     */
-    protected function getLocalPlugins() :array
-    {
-        // 本地插件列表
-        $localPlguin = FileHelper::getSubDirNames(root_path() . 'addons' . DIRECTORY_SEPARATOR);
-
-        // 若不存在info.ini，只有文件夹，表示没有安装成功
-        foreach($localPlguin as $name) {
-            $iniFile = str_replace('\\', '/', root_path() . "addons/$name/info.ini");
-            if(!file_exists($iniFile)) {
-                $key = array_search($name, $localPlguin, true);
-                unset($localPlguin[$key]);
-            }
-        }
-
-        return $localPlguin;
-    }
-
-    /**
-     * 插入插件菜单
-     *
-     * @param array $menu 菜单数组
-     * @param integer $pid 父ID
-     * @param integer $type 菜单类型
-     * @return void
-     */
-    protected function insertMenu(array $menu, int $pid = 0, int $type = 1)
-    {
-        try {
-
-            foreach($menu as $v){
-                $hasChild = isset($v['sublist']) && $v['sublist'] ? true : false;
-                
-                $v['pid'] = $pid;
-                $v['name'] = trim($v['name'],'/');
-                $v['type'] = $type;
-
-                $menu_rule = AuthRule::withTrashed()->where('name', $v['name'])->findOrEmpty();
-                if(!$menu_rule->isEmpty()){
-                    $menu_rule->restore();
-                } else {
-                    $menu_rule = AuthRule::create($v);
-                }
-
-                if ($hasChild) {
-                    $this->insertMenu($v['sublist'], $menu_rule->id, $type);
-                }
-            }
-
-        } catch (Exception $e) {
-            throw new Exception($e->getMessage());
-        }
-
-        return true;
-    }
-
-    /**
-     * 循环删除插件菜单
-     * @param array $menu 菜单数组
-     * @param string $module 插件模式 预留功能
-     * @return void
-     * @throws Exception
-     */
-    protected function removeMenu(array $menu, string $module = 'addon')
-    {
-        try {
-            foreach ($menu as $k => $v){
-                $hasChild = isset($v['sublist']) && $v['sublist'] ? true : false;
-                $v['name'] = trim($v['name'], '/');
-
-                $menu_rule = AuthRule::withTrashed()->where('name', $v['name'])->findOrEmpty();
-                if(!$menu_rule->isEmpty()){
-                    $menu_rule->delete(true);
-                    if ($hasChild) {
-                        $this->removeMenu($v['sublist']);
-                    }
-                }
-            }
-
-        } catch (Exception $e) {
-            throw new Exception($e->getMessage());
-        }
-        return true;
     }
 
 
@@ -909,6 +626,273 @@ class Plugin extends AdminBaseController
         } else {
             return json(['code' => 1, 'msg' => '上传失败']);
         }
+    }
+
+
+    /**
+     * 检测已安装插件是否有新的插件版本
+     * @param string $addons_name
+     * @param string $local_version
+     * @return bool
+     */
+    public function checkHasNewVer(string $addons_name, string $local_version) :bool
+    {
+        // 在线插件
+        $response = HttpHelper::withHost()->get('/v1/checkNewVersion', ['name' => $addons_name, 'version' => $local_version]);
+        $addons = $response->toJson();
+        if($addons->code === 0) return true;
+        return false;
+    }
+
+    // 插件文件升级检查
+    protected function addonsFileCheckInstall(string $name, string $url) {
+
+        //拼接路径
+        $addons_dir = str_replace('\\','/', root_path() . 'runtime' . DS . 'addons' . DS . $name . DS);
+ 
+        // 2.把远程文件放入本地
+        $package_file = $addons_dir . $name . '.zip';  //升级的压缩包文件路径
+
+        // 下载文件
+        FileHelper::downloadFile($url, $package_file);
+
+        // 解压zip到runtime目录
+        FileHelper::unZip($package_file, $addons_dir, true);
+
+        // 只能复制目录包含的路径，避险
+        $reserve = "addons/$name";
+        // 复制
+        FileHelper::copyFolder($addons_dir, root_path(), $reserve);
+        // 删除
+        FileHelper::deleteDir($addons_dir);
+
+        return true;
+    }
+
+    protected function getConfigArray(string $name)
+    {
+        // 安全性检查，防止目录遍历
+        if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $name)) {
+            throw new \think\exception\HttpException(400, '插件名称非法');
+        }
+
+        // !!!获取插件配置 只能引用文件解析，不能使用get_addons_config()，否则会加载视图文件
+        $configFile =  addons_path() . $name . DS . 'config.php';
+        if(!is_file($configFile)) {
+            throw new Exception(lang('无配置,无需操作!'));
+        }
+
+        $config = include $configFile;
+
+        if(empty($config)) {
+            throw new Exception(lang('配置项为空！请正确配置'));
+        }
+        return $config;
+    }
+
+    /**
+     * 获取本地插件列表
+     * @return array
+     */
+    protected function getLocalPlugins() :array
+    {
+        // 本地插件列表
+        $localPlguin = FileHelper::getSubDirNames(root_path() . 'addons' . DIRECTORY_SEPARATOR);
+
+        // 若不存在info.ini，只有文件夹，表示没有安装成功
+        foreach($localPlguin as $name) {
+            $iniFile = str_replace('\\', '/', root_path() . "addons/$name/info.ini");
+            if(!file_exists($iniFile)) {
+                $key = array_search($name, $localPlguin, true);
+                unset($localPlguin[$key]);
+            }
+        }
+
+        return $localPlguin;
+    }
+
+    /**
+     * 插入插件菜单
+     *
+     * @param array $menu 菜单数组
+     * @param integer $pid 父ID
+     * @param integer $type 菜单类型
+     * @return void
+     */
+    protected function insertMenu(array $menu, int $pid = 0, int $type = 1)
+    {
+        try {
+
+            foreach($menu as $v){
+                $hasChild = isset($v['sublist']) && $v['sublist'] ? true : false;
+                
+                $v['pid'] = $pid;
+                $v['name'] = trim($v['name'],'/');
+                $v['type'] = $type;
+
+                $menu_rule = AuthRule::withTrashed()->where('name', $v['name'])->findOrEmpty();
+                if(!$menu_rule->isEmpty()){
+                    $menu_rule->restore();
+                } else {
+                    $menu_rule = AuthRule::create($v);
+                }
+
+                if ($hasChild) {
+                    $this->insertMenu($v['sublist'], $menu_rule->id, $type);
+                }
+            }
+
+        } catch (Exception $e) {
+            throw new Exception($e->getMessage());
+        }
+
+        return true;
+    }
+
+    /**
+     * 循环删除插件菜单
+     * @param array $menu 菜单数组
+     * @param string $module 插件模式 预留功能
+     * @return void
+     * @throws Exception
+     */
+    protected function removeMenu(array $menu, string $module = 'addon')
+    {
+        try {
+            foreach ($menu as $k => $v){
+                $hasChild = isset($v['sublist']) && $v['sublist'] ? true : false;
+                $v['name'] = trim($v['name'], '/');
+
+                $menu_rule = AuthRule::withTrashed()->where('name', $v['name'])->findOrEmpty();
+                if(!$menu_rule->isEmpty()){
+                    $menu_rule->delete(true);
+                    if ($hasChild) {
+                        $this->removeMenu($v['sublist']);
+                    }
+                }
+            }
+
+        } catch (Exception $e) {
+            throw new Exception($e->getMessage());
+        }
+        return true;
+    }
+
+
+    
+
+
+
+
+
+
+    // ============================以下会删除============================
+
+        /**
+     * 配置插件
+     * @param Request $request
+     * @return string|Json
+     * @throws Exception
+     */
+    public function config_1(Request $request)
+    {
+        $name = $request->get('name');
+        try{
+            $config = $this->getConfigArray($name);
+        } catch (Exception $e) {
+           return json(['code' => -1, 'msg' => $e->getMessage()]);
+        }
+
+        //模板引擎初始化
+        View::assign(['formData' => $config, 'title' => 'title']);
+
+        $configFile = root_path() . 'addons' . DS . $name . DS . 'config.html';
+        $viewFile = is_file($configFile) ? $configFile : '';
+
+
+        return View::fetch($viewFile);
+
+    }
+
+    /**
+     * 配置插件提交
+     * @return Json
+     * @throws Exception | \think\Response
+     */
+    public function configSet(Request $request)
+    {
+        $name = $request->post('name');
+        $params = $request->post('params/a',[],'trim');
+
+        if (empty($params)) {
+            return json(['code' => -1,'msg' => 'no params！']);
+        }
+        
+        try {
+            $config = $this->getConfigArray($name);
+
+            foreach ($config as $k => &$v) {
+                if (isset($params[$k])) {
+                    if ($v['type'] == 'array') {
+                        $arr = [];
+                        $params[$k] = is_array($params[$k]) ? $params[$k] :[];
+                        foreach ($params[$k]['key'] as $kk => $vv){
+                            $arr[$vv] =  $params[$k]['value'][$kk];
+                        }
+                        $params[$k] = $arr;
+                        $value = $params[$k];
+                        $v['content'] = [];
+                        $v['value'] = $value;
+                    } elseif ($v['type'] == 'select'){
+                        $value = [(int)$params[$k]];
+                        $v['value'] = $value;
+                        $v['content'] = $value;
+                    } else {
+                        $value =  $params[$k];
+                    }
+
+                    $v['value'] = $value;
+                }
+            }
+            unset($v);
+            set_addons_config($name, $config);
+
+            return json(['code' => 0,'msg' => '配置成功！']);
+        } catch (Exception $e) {
+            return json(['code' => -1, 'msg' => $e->getMessage()]);
+        }
+
+    }
+
+    /**
+     * 显示创建资源表单页.
+     *
+     * @return \think\Response
+     */
+    public function add(Request $request)
+    {
+        //添加版本
+        if($request->isPost()){
+            return View::fetch();
+        }
+        
+        $data = $request->post();
+        $result = Plugin::create($data);
+        if($result){
+            return json(['code'=>0,'msg'=>'添加成功']);
+        }
+        return json(['code'=>-1,'msg'=>'添加失败']);
+    }
+
+    /**
+     * 上传接口
+     *
+     * @return void
+     */
+    public function uploads(Request $request)
+    {
+        $type = $request->post('type');
+        return $this->uploadFiles($type);
     }
 
 

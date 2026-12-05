@@ -53,7 +53,7 @@
     const CATE_TREE_LIST = MODULE_NAME + '/content/category/list';
     const DELETE = MODULE_NAME + '/content/category/delete';
     const CHECK = MODULE_NAME + '/content/category/check';
-    const ADD_EDIT = MODULE_NAME + '/content/category/addEdit';
+    const SAVE_FORM = MODULE_NAME + '/content/category/save';
 
     layui.use(['treeTable'],function () {
         let $ = layui.jquery;
@@ -150,7 +150,7 @@
                 title: '添加',
                 shade: 0.1,
                 area: ['550px', '710px'],
-                content: ADD_EDIT
+                content: SAVE_FORM
             });
         }
 
@@ -160,7 +160,7 @@
                 title: '修改',
                 shade: 0.1,
                 area: ['550px', '710px'],
-                content: ADD_EDIT + '?id=' + obj.data.id
+                content: SAVE_FORM + '?id=' + obj.data.id
             });
         }
 
@@ -188,4 +188,5 @@
         }
     })
 </script>
+
 {/block}

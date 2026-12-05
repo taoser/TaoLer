@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-04 18:59:22
+ * @LastEditTime: 2026-12-04 13:56:50
  * @LastEditors: TaoLer
  * @Description: 
  * @Version: V4.0.0
@@ -85,7 +85,7 @@ class AuthRule extends BaseEntity
         Db::startTrans();
         try {
             // id > 0 时，更新权限
-            if($data['id'] > 0){
+            if(!empty($data['id'])){
 
                 if($data['id'] === $data['pid']) {
                     throw new BusinessException('不能选择自己作为父节点！', 401);

@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace app\admin\controller\account;
 
 use app\admin\controller\AdminBaseController;
-use Exception;
 use think\Request;
 use think\Response;
 use think\facade\View;
@@ -140,7 +139,7 @@ class User extends AdminBaseController
 				});
 			}
 			return json(['code'=>0,'msg'=>'清空资源成功']);
-		} catch(Exception $e) {
+		} catch(\Exception $e) {
 			return json(['code'=>-1,'msg'=>'清空资源失败']);
 		}
 	}
@@ -169,19 +168,15 @@ class User extends AdminBaseController
 		return json(['code' => 0, 'msg' => 'ok']);
 	}
 
-	// 编辑用户会员等级
+	/**
+	 * 设置用户会员等级
+	 */
 	public function setLevel(Request $request): Response
 	{
-		$param = $request->post(['id/d','vip/d']);
-		$res = Db::name('user')
-		->where('id', $param['id'])
-		->update(['vip' => $param['vip']]);
-		
-		if($res) {
-			return json(['code' => 0, 'msg' => '修改成功']);
-		}
-
-		return json(['code' => -1, 'msg' => '修改失败']);
+		$param = $request->post(['id/d','user_level_id/d']);
+		$this->entity->editLevel($param);
+		return json(['code' => 0, 'msg' => '修改成功']);
+	
 	}
 	
 	//超级管理员
@@ -235,25 +230,6 @@ class User extends AdminBaseController
 
 		return json(['code' => -1, 'msg' => '修改失败']);
 	}
-
-	
-	
-	// 编辑用户会员等级
-	public function editVipLevel(Request $request): Response
-	{
-		$param = $request->post(['id/d','vip/d']);
-		$res = Db::name('user')
-		->where('id', $param['id'])
-		->update(['vip' => $param['vip']]);
-		
-		if($res) {
-			return json(['code' => 0, 'msg' => '修改成功']);
-		}
-
-		return json(['code' => -1, 'msg' => '修改失败']);
-	}
-
-	
 
 	/**
      * 用户登录
