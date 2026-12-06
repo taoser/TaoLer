@@ -159,14 +159,6 @@ class Section extends AdminBaseController
         }
     }
 
-    public function info(Request $request): Response | string
-    {
-        $id = $request->get('id/d');
-        $sectionSub = Db::name('section_access')->json(['option'])->find($id);
-        $sectionSub['option'] = json_encode($sectionSub['option'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        return json(['code'=>0,'msg'=>'ok','data'=>$sectionSub]);
-    }
-
     /** 
      * 删除子模块
      * @param Request $request
@@ -183,6 +175,14 @@ class Section extends AdminBaseController
         }
 
         return json(['code'=>-1,'msg'=>'删除失败']);
+    }
+
+    public function info(Request $request): Response | string
+    {
+        $id = $request->get('id/d');
+        $sectionSub = Db::name('section_access')->json(['option'])->find($id);
+        $sectionSub['option'] = json_encode($sectionSub['option'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        return json(['code'=>0,'msg'=>'ok','data'=>$sectionSub]);
     }
 
     //审核子模块

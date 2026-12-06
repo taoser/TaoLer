@@ -34,8 +34,6 @@ class Menu extends AdminBaseController
     }
 
 
-
-    
     /**
      * 菜单无限极分类
      *

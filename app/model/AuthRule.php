@@ -2,9 +2,9 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-01 10:56:34
+ * @LastEditTime: 2026-12-06 19:09:47
  * @LastEditors: TaoLer
- * @Description: 
+ * @Description: 权限模型
  * @Version: V4.0.0
  * @FilePath: \TaoLer\app\model\AuthRule.php
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
@@ -57,10 +57,6 @@ class AuthRule extends BaseModel
      */
     public function getTitleAttr($value, $data)
     {
-        // $langSet = app()->lang->getLangSet();
-        // $langItem = $this->lang->first();
-        // return $langItem['title'] ?? '';
-
         $langSet = app()->lang->getLangSet();
         $fallbackLang = 'en-us'; // 降级改为英文
 
@@ -70,9 +66,6 @@ class AuthRule extends BaseModel
         }
         $fallback = $this->lang->where('lang', $fallbackLang)->first();
         return $fallback['title'] ?? '';
-
-
-
 
     }
 	

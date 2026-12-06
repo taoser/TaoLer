@@ -97,20 +97,6 @@ class Slider extends AdminBaseController
     }
 
     /* ============================================================
-     *  判断子项是否在生效期内
-     * ============================================================ */
-    private function checkEffective(array $item, string $now): bool
-    {
-        if (!empty($item['start_time']) && $now < $item['start_time']) {
-            return false;
-        }
-        if (!empty($item['end_time']) && $now > $item['end_time']) {
-            return false;
-        }
-        return true;
-    }
-
-    /* ============================================================
      *  保存分组（新增 / 编辑）
      * ============================================================ */
     public function groupSave(Request $request): Response
@@ -292,7 +278,19 @@ class Slider extends AdminBaseController
         }
     }
 
-
+    /* ============================================================
+     *  判断子项是否在生效期内
+     * ============================================================ */
+    private function checkEffective(array $item, string $now): bool
+    {
+        if (!empty($item['start_time']) && $now < $item['start_time']) {
+            return false;
+        }
+        if (!empty($item['end_time']) && $now > $item['end_time']) {
+            return false;
+        }
+        return true;
+    }
 
     /* ============================================================
      *  工具：规整 datetime 字符串

@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-30 17:11:47
+ * @LastEditTime: 2026-12-06 19:06:32
  * @LastEditors: TaoLer
  * @Description: 管理员实体类
  * @Version: V4.0.0
@@ -222,7 +222,7 @@ class Admin extends BaseEntity
 
 		// 超级管理员返回全部权限
 		if ($adminId === 1) {
-            $permissions = AuthRule::field('id,pid,name,type,title,icon,sort')
+            $permissions = AuthRule::field('id,pid,name,type,icon,sort')
 			->with(['lang' => function($query) {
 					$query->field('auth_rule_id,lang,title');
 				}
@@ -238,13 +238,14 @@ class Admin extends BaseEntity
 			])
 			->distinct(true) // 去重
 			->alias('ru')
-			->field('ru.id,ru.pid,ru.name,ru.type,ru.title,ru.icon,ru.sort')
+			->field('ru.id,ru.pid,ru.name,ru.type,ru.icon,ru.sort')
 			->join('auth_role_rule rr', 'rr.auth_rule_id = ru.id')
 			->join('auth_admin_role ro', 'ro.auth_role_id = rr.auth_role_id')
 			->where('ro.admin_id', $adminId)
 			->where('ru.status', 1)
 			->select();
 		}
+	
 		$adminModuleName = '/' . trim(system_config('admin_module', 'admin'), '/');
 
 		$data = [
@@ -262,6 +263,7 @@ class Admin extends BaseEntity
 			if($v['type'] == 2) {
 				$data['permission'][] = str_replace('/', '.', strtolower(trim($v['name'])));
 			}
+			
 			// 菜单: 处理权限名称，将斜杠替换为点，并转换为小写
 			$data['menu'][] = [
 				'id'	=> $v['id'],
