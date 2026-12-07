@@ -32,7 +32,7 @@ class Index
 
 		// 站点开关检测
 		$siteSwitch = system_config('site_switch');
-		if($siteSwitch !== '1') {
+		if(!$siteSwitch) {
 			return json(['code' => 404, 'msg' => 'website is closed'], 404);
 		}
 

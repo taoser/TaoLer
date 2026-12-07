@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-10-31 17:13:27
- * @LastEditTime: 2026-11-01 14:40:25
+ * @LastEditTime: 2026-12-06 21:06:59
  * @LastEditors: TaoLer
  * @Description: 角色实体
  * @Version: V4.0.0
@@ -72,7 +72,7 @@ class AuthRole extends BaseEntity
                 $query->field('auth_rule_id,lang,title');
             }
         ])
-        ->field('id,pid,title,sort,level')
+        ->field('id,pid,sort,level')
 		->where(['status'=> 1])
 		->order('sort','asc')
 		->append(['title'])

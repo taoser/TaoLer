@@ -5,21 +5,23 @@
 {block name="body"}
 
 <div class="layui-card">
-	<div class="layui-card-header">升级服务</div>
+	<div class="layui-card-header">系统升级</div>
 	<div class="layui-card-body">
 
-		<div class="layui-form">
+		<form class="layui-form" lay-filter="key-form-filter">
 
 			{if ($ver_num.key == '')}
 
 			<div class="layui-form-item">
 				<label class="layui-form-label">配置Key</label>
 				<div class="layui-input-inline">
-				<input type="text" name="key" value="{$ver_num.key}" required class="layui-input" placeholder="填写申请得到在Key">
+					<input type="text" name="key" value="{$ver_num.key}" lay-verify="required" class="layui-input key-input" placeholder="填写申请得到在Key">
 				</div>
-				<div class="layui-input-inline layui-input-company"><button style="float: left;" type="button" class="pear-btn pear-btn-sm" id="upgrade-key">保存</button></div>
-				<div class="layui-form-mid layui-word-aux" >无Key不能升级</div>
-				<div class="layui-form-mid layui-word-aux " ><a href="https://www.aieok.com/article/user/key.html" target="_blank">去官网申请Key</a></div>
+
+				<div class="layui-form-mid" style="padding: 0!important;"> 
+					<button type="button" class="layui-btn layui-btn-primary" lay-on="save-key" id="save-key-btn">{:lang('save')}</button>
+				</div>
+				<div class="layui-form-mid"><a href="https://www.aieok.com/article/user/key.html" target="_blank" style="color:rgb(223, 21, 21);">去官网申请Key</a></div>
 			</div>
 
 			{else /}
@@ -70,7 +72,7 @@
 			
 			{/if}
 			
-		</div>
+		</form>
 	</div>
 </div>
 
@@ -104,6 +106,7 @@
 		var notify = layui.notify;
 		var toast = layui.toast;
 		let popup = layui.popup;
+		var util = layui.util;
 
 		//检测并更新系统
 		$('#upload-check').on('click',function(){
@@ -183,24 +186,34 @@
 			return false;
 		}); 
 
-		//设置key 
-		$('#upgrade-key').on('click',function(){
-			var key = $('input[name=key]').val(); 
-			$.ajax({
-				type:"post",
-				url: UPGRADE_KEY,
-				data:{key},
-				daType:"json",
-				success:function (res){
-					if (res.code) {
-						return popup.failure(res.msg);
+		// 保存key
+		util.on('lay-on', {
+			// 保存key
+			"save-key": function(othis){
+			var isvalid = form.validate('.key-input'); // 主动触发验证，v2.7.0 新增 
+			// 验证通过
+			if(isvalid){
+				layer.msg('key规则验证通过');
+				// 此处可继续书写「保存key」等后续逻辑
+				var data = form.val('key-form-filter');
+    			alert(JSON.stringify(data));
+				$.ajax({
+					type:"post",
+					url: UPGRADE_KEY,
+					data: data,
+					daType:"json",
+					success:function (res){
+						if (res.code) {
+							return popup.failure(res.msg);
+						}
+						return popup.success(res.msg, function() {
+							location.reload()
+						});
 					}
-					return popup.success(res.msg, function() {
-						location.reload()
-					});
-				}
-			});
-			return false;	
+				});
+				return false;
+			}
+			}
 		});
 
 

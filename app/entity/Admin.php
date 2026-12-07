@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-06 19:06:32
+ * @LastEditTime: 2026-12-06 21:08:58
  * @LastEditors: TaoLer
  * @Description: 管理员实体类
  * @Version: V4.0.0
@@ -228,6 +228,8 @@ class Admin extends BaseEntity
 				}
 			])
 			->where('status', 1)
+			->order('sort','asc')
+			->append(['title'])
 			->select();
         } else {
 			// 获取用户的权限
@@ -243,6 +245,8 @@ class Admin extends BaseEntity
 			->join('auth_admin_role ro', 'ro.auth_role_id = rr.auth_role_id')
 			->where('ro.admin_id', $adminId)
 			->where('ru.status', 1)
+			->order('sort','asc')
+			->append(['title'])
 			->select();
 		}
 	

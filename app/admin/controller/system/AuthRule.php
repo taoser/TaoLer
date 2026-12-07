@@ -103,9 +103,6 @@ class AuthRule extends AdminBaseController
 		]);
 	}
 
-	
-	
-
 	/**
 	 * 获取权限详情
 	 * 
@@ -114,7 +111,7 @@ class AuthRule extends AdminBaseController
 	public function getInfo(Request $request): Response
 	{
 		$id = $request->get('id/d');
-		$rules = $this->entity->find($id);
+		$rules = $this->entity->with(['lang'])->where(['id'=>$id])->append(['title'])->find();
 		
 		return json(['code' => 0, 'msg' => 'ok', 'data' => $rules]);
 	}

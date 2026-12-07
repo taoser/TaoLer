@@ -1,3 +1,13 @@
+<!--
+ * @Author: TaoLer <317927823@qq.com>
+ * @Date: 2026-09-05 08:12:25
+ * @LastEditTime: 2026-12-07 22:19:57
+ * @LastEditors: TaoLer
+ * @Description: 系统升级key编辑
+ * @Version: V4.0.0
+ * @FilePath: \TaoLer\app\admin\view\system\upgrade\keyedit.html
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+-->
 {extend name="public/form" /}
 
 {block name="body"}
@@ -9,18 +19,6 @@
 				<label class="layui-form-label">配置Key</label>
 				<div class="layui-input-block">
 					<input type="text" name="key" value="{$key.key}" required class="layui-input" autocomplete="off" placeholder="填写申请得到在Key">
-				</div>				
-			</div>
-			<div class="layui-form-item">
-				<label class="layui-form-label">检测api</label>
-				<div class="layui-input-block">
-					<input type="text" name="upcheck_url" value="{$key.upcheck_url}" required class="layui-input" autocomplete="off" placeholder="没换官网服务器情况下不要改">
-				</div>				
-			</div>
-			<div class="layui-form-item">
-				<label class="layui-form-label">升级api</label>
-				<div class="layui-input-block">
-				<input type="text" name="upgrade_url" value="{$key.upgrade_url}" required class="layui-input" autocomplete="off" placeholder="没换官网服务器情况下不要改">
 				</div>				
 			</div>
 			<div class="layui-form-item">

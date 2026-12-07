@@ -231,8 +231,8 @@ class User extends BaseEntity
     public function add(array $data): bool
     {
         // 检验注册是否开放
-		if(system_config('register_open') == '0' ) {
-           throw new BusinessException(Lang::get('sorry, the registration is closed'),1);
+		if(!system_config('register_open')) {
+           throw new BusinessException(Lang::get('sorry, the registration is closed'), 1);
 		}
         
         // 禁止使用黑名单用户名

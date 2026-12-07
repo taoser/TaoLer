@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2021-12-06 16:04:50
- * @LastEditTime: 2026-09-16 07:27:18
+ * @LastEditTime: 2026-12-07 18:09:02
  * @LastEditors: TaoLer
  * @Description: 网站公共配置
  * @FilePath: \TaoLer\config\taoler.php
@@ -28,20 +28,7 @@ return [
 
 	// 项目配置
 	'config'	=>[
-		// 注册开关
-		'is_regist'   => 1,
-		// 登录开关
-		'is_login'   => 0,
-		// 发帖开关
-		'is_post'   => 1,
-		// 评论开关
-		'is_reply'   => 1,
-		// 注册审核
-		'regist_check'   => 0,
-		// 发帖审核
-		'posts_check'   => 0,
-		// 评论审核
-		'commnets_check'   => 0,
+
 		// 注册验证类型 1验证码2邮箱3手机短信
 		'regist_type'   => 1,
 		// 登录验证码
@@ -58,10 +45,6 @@ return [
         'nav_top'   => 1,
         // 置顶文章显示方式1列表0滑动
         'top_show'   => 1,
-		// 网站静态化
-		'static_html'   => 0,
-		// id字段加密开关 1开启0关闭
-		'id_status'   => 0,
 
 	],
 ];
