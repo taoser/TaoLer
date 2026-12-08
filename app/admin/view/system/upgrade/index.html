@@ -6,16 +6,14 @@
 
 <div class="layui-card">
 	<div class="layui-card-header">系统升级</div>
-	<div class="layui-card-body">
+		<div class="layui-card-body">
 
+		{empty name="key"}
 		<form class="layui-form" lay-filter="key-form-filter">
-
-			{if ($ver_num.key == '')}
-
 			<div class="layui-form-item">
 				<label class="layui-form-label">配置Key</label>
 				<div class="layui-input-inline">
-					<input type="text" name="key" value="{$ver_num.key}" lay-verify="required" class="layui-input key-input" placeholder="填写申请得到在Key">
+					<input type="text" name="key" value="{$key}" lay-verify="required" class="layui-input key-input" placeholder="填写申请得到在Key">
 				</div>
 
 				<div class="layui-form-mid" style="padding: 0!important;"> 
@@ -23,22 +21,24 @@
 				</div>
 				<div class="layui-form-mid"><a href="https://www.aieok.com/article/user/key.html" target="_blank" style="color:rgb(223, 21, 21);">去官网申请Key</a></div>
 			</div>
+		</form>
 
-			{else /}
+		{else /}
 
+		<div class="layui-form" lay-filter="key-edit-form-filter">
 			<div class="layui-form-item">
 				<label class="layui-form-label">网站Key:</label>
 				<div class="layui-form-item layui-hide">
-					<input  type="text" name="key" value="{$ver_num.key}"  class="layui-input">
+					<input  type="text" name="key" value="{$key}"  class="layui-input">
 				</div>
 				<div class="layui-input-inline layui-input-wrap" >
-					<span style="color:red">{$ver_num.key}</span>
+					<span style="color:red">{$key}</span>
 				</div>
 				<div class="layui-form-mid">
 					{if condition="checkRuleButton('Upgrade/keyedit')"}
-					<a class="pear-btn pear-btn-primary pear-btn-xs" lay-event="edit" id-data="{:url('upgrade/keyedit')}" ><i class="layui-icon layui-icon-edit"></i>修改？</a>
+					<button class="pear-btn pear-btn-primary pear-btn-xs" lay-on="edit-key"><i class="layui-icon layui-icon-edit"></i>修改？</button>
 					{else /}
-					<a class="pear-btn pear-btn-primary pear-btn-xm pear-btn-disabled" ><i class="layui-icon layui-icon-edit"></i>修改？</a>
+					<button class="pear-btn pear-btn-primary pear-btn-xm pear-btn-disabled" ><i class="layui-icon layui-icon-edit"></i>修改？</button>
 					{/if}
 				</div>
 			</div>
@@ -50,7 +50,7 @@
 				</div>
 				<div class="layui-form-mid">
 					{if condition="checkRuleButton('Upgrade/check')"}
-					<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" data-url="{$ver_num.upcheck_url}" id="upload-check">检查更新</button>
+					<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" id="upload-check">检查更新</button>
 					{else /}
 					<button type="button" class="pear-btn pear-btn-primary pear-btn-sm pear-btn-disabled">检查更新</button>
 					{/if}
@@ -69,19 +69,19 @@
 
 				</div>
 			</div>
-			
-			{/if}
-			
-		</form>
+		</div>
+
+		{/empty}
+
 	</div>
 </div>
 
 <div class="layui-card">
 	<div class="layui-card-header">升级说明</div>
 	<div class="layui-card-body">
-		<p>1.升级服务需要去官网申请key配置文件</p>
+		<p>1.升级系统需要去官网申请配置key</p>
 		<p>2.多个版本需要升级时,会自行判断依次序升级</p>
-		<p>3.升级过程尽管会自动备份文件，但为了安全起见可以自行备份文件</p>
+		<p>3.升级过程尽管会自动备份文件，但为了安全起见请自行备份数据</p>
 		<p>4.在某些特殊场合，可能需要手动升级系统</p>
 	</div>
 </div>
@@ -90,15 +90,15 @@
 
 <script>
 
+	const SAVE_KEY = MODULE_NAME + '/system/upgrade/saveKey';
+
 	const UPGRADE_CHECK = MODULE_NAME + '/system/upgrade/check';
 	const UPGRADE_UPLOAD = MODULE_NAME + '/system/upgrade/upload';
 	const UPGRADE_KEY = MODULE_NAME + '/system/upgrade/key';
-	const UPGRADE_KEY_EDIT = MODULE_NAME + '/system/upgrade/keyedit';
-	const UPGRADE_KEY_SAVE = MODULE_NAME + '/system/upgrade/keysave';
-	const UPGRADE_KEY_EDIT_SAVE = MODULE_NAME + '/system/upgrade/keyedit/save';
+	
 	const UPGRADE_ZIP = MODULE_NAME + '/system/upgrade/uploadzip';
 
-	layui.use(['toast','notify','layer','form','upload','popup'], function(){
+	layui.use(['toast','notify','popup'], function(){
 		var $ = layui.jquery
 		,layer = layui.layer
 		,form = layui.form
@@ -119,15 +119,22 @@
 				if (res.code === 0) { // 已件最新版本
 					toast.info({title:"通知消息", message: res.msg, position: 'topCenter'})
 				} else if (res.code === 1) { // 可升级
-					$('div#ver_nums').after('<div class="layui-input-inline layui-input-company">发现<span style="color:red">'+ res.data.up_num +'</span>个新版本：<span style="color:red">可更新至v' + res.data.version + ' [!重要:' + res.data.info + ']</span></div>');
+					$('div#ver_nums').after('<div class="layui-form-mid">发现<span style="color:red">'+ res.data.up_num +'</span>个新版本：<span style="color:red">可更新至V' + res.data.version  + '</span></div>');
 					$('button#upload-check').hide();
 					// 更新系统
-					layer.confirm('更新v' + res.data.version + ',升级说明：<span style="color:red">[!重要：' + res.data.info + ']</span><br>确定升级？',{icon: 3, title:'升级系统'}, function(index){
-						// 更新系统
-						uploads();
-						// 关闭load加载层
-						layer.close(index);	
-					});
+					layer.confirm('V' + res.data.version + '升级说明：<span style="color:red">[' + res.data.info + ']</span>',
+						{icon: 3, title:'升级系统', btn: ['确定升级', '取消'] },
+						function(index) {
+							// 更新系统
+							uploads();
+							// 关闭load加载层
+							layer.close(index);	
+						},
+						function(index){
+							// 取消升级
+							layer.close(index);
+						}
+					)
 				} else {
 					// 服务器错误
 					toast.error({title: "服务器错误", message: res.msg, position: 'topCenter'});
@@ -150,6 +157,98 @@
 				});
 			});
 		}
+
+
+		// 保存key
+		util.on('lay-on', {
+			// 保存key
+			"save-key": function(othis) {
+				// 此处可继续书写「保存key」等后续逻辑
+				var data = form.val('key-form-filter');
+				$.ajax({
+					type:"post",
+					url: SAVE_KEY,
+					data: data,
+					daType:"json",
+					success:function (res){
+						if (res.code) {
+							return popup.failure(res.msg);
+						}
+						return popup.success(res.msg, function() {
+							location.reload()
+						});
+					}
+				});
+				return false;
+			},
+			
+			"edit-key": function(othis) {
+
+				let EDIT_HTML = `<div class="layui-form">
+					<div class="mainBox">
+						<div class="main-container">
+							<div class="layui-form-item">
+								<label class="layui-form-label">配置key</label>
+								<div class="layui-input-block">
+									<input type="text" name="key" lay-verify="required" class="layui-input" autocomplete="off" placeholder="填写申请得到在Key">
+								</div>				
+							</div>
+							<div class="layui-form-item">
+								<div class="layui-input-block">
+									<div class="layui-form-mid layui-word-aux ">
+										<a href="https://www.aieok.com/user/key" target="_blank">更换网址, 请去官网重新申请key</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="bottom">
+					<div class="button-container">
+						<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit=""
+							lay-filter="key-save">
+							<i class="layui-icon layui-icon-ok"></i>
+							提交
+						</button>
+						<button type="reset" class="pear-btn pear-btn-sm">
+							<i class="layui-icon layui-icon-refresh"></i>
+							重置
+						</button>
+					</div>
+				</div>
+				</div>`;
+
+				layer.open({
+					type: 1,
+					title: '修改key',
+					area: ['500px', '300px'],
+					content: EDIT_HTML,
+					success: function(){
+						// 对弹层中的表单进行初始化渲染
+						form.render();
+						form.on('submit(key-save)', function(data){
+							// 提交表单数据
+							$.ajax({
+								url: SAVE_KEY,
+								data: data.field,
+								dataType: 'json',
+								type: 'post',
+								success: function(res) {
+									if (res.code) {
+										return popup.failure(res.msg);
+									}
+									return popup.success(res.msg, function() {
+										location.reload()
+									});
+								}
+							});
+							return false;
+						});
+					}
+
+				});
+
+			}
+		});
 
 		//手动更新，选完文件后不自动上传
 		upload.render({
@@ -177,57 +276,6 @@
 				});
 			}
 		});
-
-		//确定升级操作
-		$(document).on('click','#update_system',function(){
-		//var url = $(this).attr('data-url'),
-		//	key = $('input[name=key]').attr("value"),
-			uploads();
-			return false;
-		}); 
-
-		// 保存key
-		util.on('lay-on', {
-			// 保存key
-			"save-key": function(othis){
-			var isvalid = form.validate('.key-input'); // 主动触发验证，v2.7.0 新增 
-			// 验证通过
-			if(isvalid){
-				layer.msg('key规则验证通过');
-				// 此处可继续书写「保存key」等后续逻辑
-				var data = form.val('key-form-filter');
-    			alert(JSON.stringify(data));
-				$.ajax({
-					type:"post",
-					url: UPGRADE_KEY,
-					data: data,
-					daType:"json",
-					success:function (res){
-						if (res.code) {
-							return popup.failure(res.msg);
-						}
-						return popup.success(res.msg, function() {
-							location.reload()
-						});
-					}
-				});
-				return false;
-			}
-			}
-		});
-
-
-		//修改key
-		$('a[lay-event=edit]').on('click', function(){
-			layer.open({
-				type: 2,
-				title: '修改key',
-				shade: 0.1,
-				area: ['500px', '400px'],
-				content: UPGRADE_KEY_EDIT
-			});
-		});
-
 	})
 </script>
 

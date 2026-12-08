@@ -4,7 +4,7 @@
  * @Date: 2026-09-05 08:12:25
  * @LastEditTime: 2026-12-04 13:56:50
  * @LastEditors: TaoLer
- * @Description: 
+ * @Description: 权限规则实体类
  * @Version: V4.0.0
  * @FilePath: \TaoLer\app\entity\AuthRule.php
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.

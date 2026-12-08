@@ -60,31 +60,23 @@ class Upgrade extends AdminBaseController
 	/** 升级界面 */
     public function index()
     {	//字符隐藏
-		$key = StrHelper::maskString($this->sys['key'],4,4);
-		$sys_base = [
-			'key'           => $key,
-			'upcheck_url'   => $this->sys['upcheck_url'],
-			'upgrade_url'   => $this->sys['upgrade_url'],
-		];
-        
-		View::assign('ver_num',$sys_base);
+        $systemKey = system_config('system_key');
+		$key = StrHelper::maskString($systemKey, 4, 4);        
+		View::assign('key', $key);
        return View::fetch(); 
     }
 
 	//设置key
-	public function key()
+	public function saveKey(Request $request)
 	{
-		$data = Request::post(['key']);
-		if(empty($data['key'])){
+		$key = $request->post('key');
+		if(empty($key)){
 			return json(['code'=>0,'msg'=>'请填写正确的key']);
 		}
-		$res = Db::name('system')->cache('system')->update(['key'=>$data['key'],'id'=>1]);
-		if($res){
-			$res = ['code'=>0,'msg'=>'保存成功'];
-		} else {
-			$res = ['code'=>-1,'msg'=>'保存失败'];
-		}
-		return json($res);
+
+		system_config_set('system_key', $key);
+
+		return json(['code'=>0,'msg'=>'保存成功']);
 	}
 	
 	//修改key

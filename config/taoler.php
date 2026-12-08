@@ -2,23 +2,18 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2021-12-06 16:04:50
- * @LastEditTime: 2026-12-07 18:09:02
+ * @LastEditTime: 2026-12-08 21:58:12
  * @LastEditors: TaoLer
  * @Description: 网站公共配置
  * @FilePath: \TaoLer\config\taoler.php
  * Copyright (c) 2020~2022 https://www.aieok.com All rights reserved.
  */
-// +----------------------------------------------------------------------
-// | 网站公共配置
-// +----------------------------------------------------------------------
 
 return [
 	// 应用名,此项不可更改
 	'appname'	=> 'TaoLer',
     // 系统版本
     'version'   => '4.0.0',
-	// 加盐
-	'salt'		=> 'taoler',
 	// 分表单表数量 默认100W
 	'single_table_num' => 100 * 10000, 
 	// id加密字母表
@@ -28,7 +23,6 @@ return [
 
 	// 项目配置
 	'config'	=>[
-
 		// 注册验证类型 1验证码2邮箱3手机短信
 		'regist_type'   => 1,
 		// 登录验证码

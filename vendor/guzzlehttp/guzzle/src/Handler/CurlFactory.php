@@ -1133,9 +1133,18 @@ class CurlFactory implements CurlFactoryInterface
         $ctx[self::CURL_VERSION_STR] = CurlVersion::getVersion() ?? '';
         $factory->release($easy);
 
-        // Retry when nothing is present or when curl failed to rewind.
-        if (empty($easy->options['_err_message']) && (!$easy->errno || $easy->errno == 65)) {
+        // Retry when nothing was received or when curl failed to rewind. A
+        // response that was cut off is not retried, as the server had started
+        // to answer.
+        if (
+            empty($easy->options['_err_message'])
+            && ($easy->errno == 65 || (!$easy->errno && $easy->headers === [] && empty($ctx['size_download'])))
+        ) {
             return self::retryFailedRewind($handler, $easy, $ctx);
+        }
+
+        if (!$easy->errno && !$easy->response) {
+            $ctx['error'] = 'The connection closed before a complete response header block was received';
         }
 
         return self::createRejection($easy, $ctx);
@@ -2742,7 +2751,8 @@ class CurlFactory implements CurlFactoryInterface
                 }
                 $startingResponse = false;
             } else {
-                $easy->headers[] = $value;
+                // Leading whitespace marks a folded line for the header parser.
+                $easy->headers[] = \rtrim($h, " \n\r\t\0\x0B");
             }
 
             return \strlen($h);

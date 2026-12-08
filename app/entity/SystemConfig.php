@@ -2,16 +2,6 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-07 22:09:51
- * @LastEditors: TaoLer
- * @Description: 
- * @Version: V4.0.0
- * @FilePath: \TaoLer\app\entity\SystemConfig.php
- * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
- */
-/*
- * @Author: TaoLer <317927823@qq.com>
- * @Date: 2026-09-05 08:12:25
  * @LastEditTime: 2026-09-11 18:01:52
  * @LastEditors: TaoLer
  * @Description: 系统配置项
@@ -57,8 +47,6 @@ class SystemConfig extends BaseEntity
                     $result[$item['name']] = 0;
                 }
             } elseif ($item['type'] === 'boolean') {
-                $result[$item['name']] = $item['value'] === '1';
-            } elseif ($item['type'] === 'switch') {
                 $result[$item['name']] = $item['value'] === '1';
             } else {
                 $result[$item['name']] = $item['value'];

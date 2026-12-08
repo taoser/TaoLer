@@ -58,7 +58,8 @@ layui.use(['form','jquery','layer','laydate','upload'],function(){
 
         switch(item.type) {
             case 'text':
-                html += `<input type="text" name="${item.name}" value="${item.value||''}" class="layui-input">`;
+                var isHidden = item.is_hidden ? 'disabled':'';
+                html += `<input type="text" name="${item.name}" value="${item.value||''}" class="layui-input layui-${isHidden}" ${isHidden}>`;
                 break;
             case 'textarea':
                 html += `<textarea name="${item.name}" class="layui-textarea">${item.value||''}</textarea>`;
