@@ -69,9 +69,6 @@ abstract class BaseController
         $systemConfig = $config->getAllConfig();
 
         View::assign('systemConfig', $systemConfig);
-        
-        $sysInfo = $this->getSystem();
-        View::assign('sysInfo', $sysInfo);
     }
 
     /**
@@ -152,48 +149,37 @@ abstract class BaseController
         return $suffix;
     }
 
-    //显示网站设置
-    protected function getSystem()
-    {
-        //1.系统配置信息
-		return Db::name('system')->cache('system',3600)->find(1);
-       
-    }
-	
-	//域名协议转换 把数据库中的带HTTP或不带协议的域名转换为当前协议的域名前缀
-	protected function getHttpUrl(string $url) : string
-	{
-		//域名转换为无http协议
-        $www = stripos($url,'://') ? substr(stristr($url,'://'),3) : $url;
-		$htpw = $this->request->scheme().'://'. $www;
-		return  $htpw;
-	}
-
-    protected function getDomain()
-    {
-        return $this->getHttpUrl($this->getSystem()['domain']);
-    }
-
     /**
-     * 运行时间计算
-     * @return string
-     */
-	protected function getRunTime()
-    {
-        //运行时间
-        $now = time();
-        $sys = $this->getSystem();
-        $count = $now-$sys['create_time'];
-        $days = floor($count/86400);
-        $hos = floor(($count%86400)/3600);
-        $mins = floor(($count%3600)/60);
-        $years = floor($days/365);
-        if($years >= 1){
-            $days = floor($days%365);
-        }
-        $runTime = $years ? "{$years}年{$days}天{$hos}时{$mins}分" : "{$days}天{$hos}时{$mins}分";
-        return $runTime;
+ * 运行时间计算
+ * @return string
+ */
+protected function getRunTime(): string
+{
+    $createTime = strtotime(system_config('site_date'));
+    $now = time();
+    $diff = $now - $createTime;
+
+    // 时间异常：创建时间大于当前时间，直接返回提示
+    if ($diff < 0) {
+        return '时间异常';
     }
+
+    $seconds = $diff;
+    $days = intdiv($seconds, 86400);
+    $hours = intdiv($seconds % 86400, 3600);
+    $mins = intdiv($seconds % 3600, 60);
+
+    $years = intdiv($days, 365);
+    $days = $years > 0 ? $days % 365 : $days;
+
+    $parts = [];
+    if ($years > 0) $parts[] = "{$years}年";
+    if ($days > 0)  $parts[] = "{$days}天";
+    if ($hours > 0) $parts[] = "{$hours}时";
+    if ($mins > 0)  $parts[] = "{$mins}分";
+
+    return empty($parts) ? '不到1分钟' : implode('', $parts);
+}
 
     /**
      * 非admin应用的文章url路由地址
@@ -218,7 +204,7 @@ abstract class BaseController
 	 */
 	public function uploadFiles($type)
     {
-        $max_file_seze = $this->getSystem()['upsize'];
+        $max_file_seze = 100 * 1024 * 1024; // 100MB
         $uploads = new Uploads();
         switch ($type){
             case 'image':
@@ -309,7 +295,7 @@ abstract class BaseController
 	}
 
 	//下载网络图片到本地并替换
-    public function downUrlPicsReaplace($content)
+    public function downUrlPicsReaplace(Request $request, string $content)
 	{
         $this->content = $content;
 		// 批量下载网络图片并替换
@@ -317,12 +303,12 @@ abstract class BaseController
 		if(count($images)) {
 			foreach($images as $image){
 				//1.带http地址的图片，2.非本站的网络图片 3.非带有？号等参数的图片
-				if((stripos($image,'http') !== false) && (stripos($image, Request::domain()) === false) && (stripos($image, '?') == false)) { 
+				if((stripos($image,'http') !== false) && (stripos($image, $request->domain()) === false) && (stripos($image, '?') == false)) { 
                     // 如果图片中没有带参数或者加密可下载
                     //下载远程图片(可下载)
                     $newImageUrl = $this->downloadImage($image);
                     //替换图片链接
-                    $this->content = str_replace($image, Request::domain().$newImageUrl, $this->content);
+                    $this->content = str_replace($image, $request->domain().$newImageUrl, $this->content);
 				}
 			}
             //不可下载的图片，如加密或者带有参数的图片如？type=jpeg,直接返回content

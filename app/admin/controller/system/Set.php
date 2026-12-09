@@ -15,23 +15,11 @@ use app\admin\controller\AdminBaseController;
 use think\Request;
 use think\Response;
 use think\facade\View;
-use think\facade\Db;
-use think\facade\Cache;
-use think\facade\Config;
-use app\admin\model\System;
-use app\common\helper\FileHelper;
-use think\facade\Session;
-use think\facade\Cookie;
-use taoser\SetArr;
-use app\common\helper\SetArr as SetArrConf;
-
 use app\entity\SystemConfig;
 use app\entity\SystemGroup;
 
 class Set extends AdminBaseController
 {
-
-	protected $sysInfo = '';
 
 	/**
 	 * 系统配置实体
@@ -51,20 +39,7 @@ class Set extends AdminBaseController
 
 		$this->config = new SystemConfig();
 		$this->group = new SystemGroup();
-
-		$this->sysInfo = $this->getSystem();
 	}
-
-	//网站设置显示
-	public function index()
-    {
-		$template = FileHelper::getSubDirNames(root_path().'view');
-		$email = Db::name('admin')->where('id',1)->value('email');
-		
-        View::assign(['sysInfo'=>$this->sysInfo,'template'=>$template,'email'=>$email]);
-		
-		return View::fetch();
-    }
 
 	/**
 	 * 系统配置
@@ -98,18 +73,6 @@ class Set extends AdminBaseController
         $this->config->batchSaveValue($post, $systemGroupId);
         
         return json(['code' => 0, 'msg' => '保存成功']);
-    }
-	
-    //网站设置
-    public function website(Request $request) : Response
-    {
-		$data = $request->post(['webname','domain','template','cache','upsize','uptype','blackname','webtitle','keywords','descript','state','icp','showlist','copyright']);
-		$system = new System();
-		$result = $system->sets($data,$this->sysInfo['clevel']);
-		if($result == 1){
-			return json(['code'=>0,'msg'=>'更新成功']);
-		}
-		return json(['code'=>-1,'msg'=>$result]);
     }
 	
 		

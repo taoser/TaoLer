@@ -60,7 +60,8 @@ class Article extends BaseEntity
         $articleServer->setValidation(new ArticleValidation())
             ->addValidation(new DataValidationStrategy())
             ->addValidation(new AuthValidationStrategy())
-            ->addValidation(new \app\common\strategy\PostValidationStrategy());
+            // ->addValidation(new \app\common\strategy\PostValidationStrategy())
+            ;
 
         // 装饰
         $articleServer->setDecorator(new MainArticleProcessorDecorator())

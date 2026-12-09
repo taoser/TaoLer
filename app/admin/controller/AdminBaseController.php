@@ -6,8 +6,9 @@
  * @LastEditors: TaoLer
  * @Description: 后台控制器设置
  * @FilePath: \TaoLer\app\admin\controller\AdminBaseController.php
- * Copyright (c) 2020~2022 https://www.aieok.com All rights reserved.
+ * Copyright (c) 2020~2026 https://www.aieok.com All rights reserved.
  */
+
 declare (strict_types = 1);
 
 namespace app\admin\controller;
@@ -32,8 +33,7 @@ class AdminBaseController extends \app\BaseController
         $this->aid = request()->aid;
 
 		//系统配置
-        $sys = $this->getSystem();
-        $syscy = $sys['clevel'] ? Lang::get('Authorized') : Lang::get('Free version');
+        // $syscy = $sys['clevel'] ? Lang::get('Authorized') : Lang::get('Free version');
         $runTime = $this->getRunTime();
         
         // 中间件已赋值，这里无需重复赋值
@@ -42,50 +42,10 @@ class AdminBaseController extends \app\BaseController
         // $adminModuleName = '/' . trim($moduleName, '/');
 
         View::assign([
-            'domain'        => $this->getDomain(),
-            'insurl'        => $sys['domain'],
-            'syscy'         => $syscy,
-            'clevel'        => $sys['clevel'],
+            'syscy'         => '系统授权',
             'runTime'       => $runTime
         ]);
 	}
-
-    /**
-     * 菜单无限极分类
-     *
-     * @param array $data 包含有pid的rule权限数组
-     * @param integer $pId 父ID
-     * @return array
-     */
-    public function getRuleTree(array $data, int $pId = 0): array
-    {
-        // 递归
-        $tree = [];
-        foreach ($data as $k => $v) {
-            //第一次遍历,找到父节点为根节点的节点 也就是pid=0的节点
-            if ($v['pid'] == $pId) {
-                $child = $this->getRuleTree($data, $v['id']);
-                // 有子类
-                if(!empty($child)) {
-                    $v['type'] = $v['type'];
-                    $v['children'] = $child;
-                    $v['isParent'] = true;
-                } else {
-                    // 没有子菜单type=1
-                    $v['type'] = 1;
-                    $v['openType'] = '_iframe';
-                    $v['isParent'] = false;
-                }
-                
-                //把数组放到$tree中
-                $tree[] = $v;
-                //把这个节点从数组中移除,减少后续递归消耗
-                unset($data[$k]);
-            }
-        }
-       
-        return $tree;
-    }
 	
 
 }

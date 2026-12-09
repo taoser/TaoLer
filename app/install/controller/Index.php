@@ -9,10 +9,9 @@ header('Access-Control-Allow-Origin: *');
 // ob_implicit_flush(true);
 // ob_end_flush();
 
-use think\facade\View;
 use think\Request;
+use think\facade\View;
 use think\facade\Session;
-use think\facade\Config;
 
 class Index
 {
@@ -25,7 +24,7 @@ class Index
     }
 
 	// 安装
-	public function start()
+	public function start(Request $request)
     {
         // 禁用执行时间限制，避免大文件超时
         set_time_limit(0);
@@ -36,7 +35,11 @@ class Index
         header('Connection: keep-alive');
         header('X-Accel-Buffering: no'); // 关闭Nginx缓冲
 
-        $data = Request::param(['admin_email','admin_user','admin_pass','admin_pass2','webname','webtitle','DB_HOST','DB_USER','DB_PASS','DB_PORT','DB_NAME','DB_PREFIX','DB_TYPE' ]);
+        $data = $request->get(['DB_HOST','DB_USER','DB_PASS','DB_PORT','DB_NAME','DB_PREFIX','admin_email','admin_user','admin_pass','admin_pass2']);
+        $data['DB_PORT'] = (int)$data['DB_PORT'] ?? 3306;
+        $data['DB_PREFIX'] = $data['DB_PREFIX'] ?? 'tao_';
+        $data['DB_TYPE'] = 'mysql';
+        $data['domain'] = $request->domain();
             
         $installer = new DbInstaller($data);
 
@@ -51,21 +54,21 @@ class Index
             $installer->close();
             return;
         }
+
         if (!preg_match("/^[\@A-Za-z0-9\!\#\$\%\^\&\*\.\~]{6,22}$/", $data['admin_pass'])) {
             $installer->sendMsg('error', "登录密码至少包含6个字符。可使用字母，数字和符号");
             $installer->close();
             return;
         }
+        
         if ($data['admin_pass'] !== $data['admin_pass2']) {
             $installer->sendMsg('error', "两次输入的密码不一致");
             $installer->close();
             return;
         }
-            
-        // 创建数据库
-        if ($data['DB_TYPE'] == 'mysql') {
-            // 执行sql文件安装
-            $installer->run();
+
+        // 执行sql文件安装
+        $installer->run();
 			
 		$dbStr = <<<EOV
 <?php
@@ -126,24 +129,25 @@ return [
     ],
 ];
 EOV;
-            // 创建数据库链接配置文件
-            $database = config_path() . 'database.php';
-            if (file_exists($database) && is_writable($database)) {
-                $fp = fopen($database,"w");
-                $resf = fwrite($fp, $dbStr);
-                fclose($fp);
-                if(!$resf) {
-                    $installer->sendMsg('error', "数据库配置文件创建失败！");
-                    return;
-                }
-            } else {
-                $installer->sendMsg('error', "config/database.php 无写入权限");
+        // 创建数据库链接配置文件
+        $database = config_path() . 'database.php';
+        if (file_exists($database) && is_writable($database)) {
+            $fp = fopen($database,"w");
+            $resf = fwrite($fp, $dbStr);
+            fclose($fp);
+            if(!$resf) {
+                $installer->sendMsg('error', "数据库配置文件创建失败！");
                 return;
             }
-
-            $installer->sendMsg('success', "config/database.php 数据写入成功");
+        } else {
+            $installer->sendMsg('error', "config/database.php 无写入权限");
+            return;
         }
 
+        $installer->sendMsg('success', "config/database.php 数据写入成功");
+
+
+        // 创建环境配置文件
         $env = <<<ENV
 APP_DEBUG = false
 
@@ -162,45 +166,19 @@ ENV;
         $installer->sendMsg('success', "config/.env 数据写入成功");
 
         // 创建随机后台模块路径
-        $taolerFile = config_path() . 'taoler.php';
-        if (file_exists($taolerFile) && is_writable($taolerFile)) {
-            try {
-                $moduleName = Config::get('taoler.admin_module_name');
-                $taolerStr = file_get_contents($taolerFile);
+        $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        // 随机生成8位字符串
+        $modStr = substr(str_shuffle($chars), 0, 8);
 
-                $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-                // 随机生成8位字符串
-                $modStr = '/' . substr(str_shuffle($chars), 0, 8);
-
-                $taolerStr = str_replace($moduleName, $modStr, $taolerStr);
-
-                Config::set(['admin_module_name' => $modStr], 'taoler');
-
-                $resTaoler = file_put_contents($taolerFile, $taolerStr);
-
-                if(!$resTaoler) {
-                    $installer->sendMsg('error', "数据库配置文件创建失败！");
-                    return;
-                }
-
-            } catch (\Exception $e) {
-                $installer->sendMsg('error', $e->getMessage());
-                return;
-            }
-            
-        } else {
-            $installer->sendMsg('error', "config/taoler.php 无写入权限");
-            return;
-        }
+        $installer->createModule($modStr);
 
         //安装上锁
         file_put_contents('./install.lock', date("Y-m-d H:i:s"));
 
         Session::clear();
 
-        $installer->sendMsg('ok', "安装成功", ['url' => $modStr.'/index']);
+        $installer->sendMsg('ok', "安装成功", ['url' => '/'.$modStr.'/index']);
         
         return;        
-	}
-
+    }
 }

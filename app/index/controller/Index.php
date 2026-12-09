@@ -57,6 +57,9 @@ class Index extends IndexBaseController
 
 		// dump($sliders);
 
+		// $v = Db::query('select version() as version');
+		// dump($v[0]['version']);
+
 
 		// dump(get_addons_config('demo'));
 

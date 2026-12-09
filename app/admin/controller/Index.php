@@ -16,40 +16,17 @@ use think\facade\View;
 use think\facade\Db;
 use think\facade\Session;
 use think\facade\Cache;
-use think\facade\Log;
 use think\facade\Config;
 use app\common\facade\HttpHelper;
-use app\common\PayContainer;
 use app\admin\model\Cunsult;
 use app\model\UserComment;
-use think\response\Json;
-use Yansongda\Pay\Pay;
-use think\Container;
 
 class Index extends AdminBaseController
 {
 
-	protected string $sys_version;
-    protected string $pn;
-    protected array $sys;
-    protected string $domain;
-    protected string $api;
-
 	public function initialize()
 	{
-        //控制器初始化显示左侧导航菜单
         parent::initialize();
-
-		$this->sys_version = Config::get('taoler.version');
-		$this->pn = Config::get('taoler.appname');
-		$this->sys = $this->getSystem();
-		$this->domain = $this->getHttpUrl($this->sys['domain']);
-		$this->api = $this->sys['api_url'];
-		if(empty($this->api)){
-			$baseUrl = $this->sys['base_url'];
-			$this->api = strstr($baseUrl,'/v',true);
-		}
-
 	}
     
     public function index()
@@ -156,7 +133,12 @@ class Index extends AdminBaseController
      */
     public function sysUpgradeCheck()
     {
-        $response = HttpHelper::withHost()->get('/v1/upload/check', ['pn'=>$this->pn,'ver'=>$this->sys_version])->toJson();
+		// $this->sys_version = Config::get('taoler.version');
+		// $this->pn = Config::get('taoler.appname');
+
+		$pn = Config::get('taoler.appname');
+		$version = system_config('system_version');
+        $response = HttpHelper::withHost()->get('/v1/upload/check', ['pn'=>$pn,'ver'=>$version])->toJson();
 
         if($response->code !== -1){
             return $response->code ? "<span style='color:#b2aeae'>有{$response->up_num}个版本需更新,当前可更新至{$response->version}</span>" : $response->msg;

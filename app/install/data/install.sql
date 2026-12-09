@@ -20,10 +20,9 @@ CREATE TABLE `tao_admin` (
   UNIQUE KEY `uk_mobile` (`mobile`),
   UNIQUE KEY `uk_username` (`username`),
   UNIQUE KEY `uk_email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='管理员';
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='管理员';
 INSERT INTO `tao_admin` (`id`, `mobile`, `username`, `email`, `status`, `auth_group_id`, `password`, `avatar`, `remarks`, `last_login_ip`, `last_login_time`, `create_time`, `update_time`, `delete_time`) VALUES
-(1, '13012345678', 'admin', 'taoler@qq.com', 1, 1, '$argon2id$v=19$m=65536,t=3,p=2$eDAyUExjTDgxMWcuQXA0OQ$VrrLuBr1aCEo+hqS4WxZFzlIA8DUn8Wc6vyjyrXIcOM', 'static/admin/images/avatar.jpg', '2026 TaoLer！', '127.0.0.1', '2026-12-06 21:14:06', '2026-07-30 20:30:38', '2026-12-06 21:14:07', NULL),
-(2, '15112345678', 'test', 'test123@qq.com', 1, 0, '$argon2id$v=19$m=65536,t=3,p=2$YUx2SnBGaWppZ2dDS1N2aA$z6HHSmPtjxL6SYhfVdIl7pDAEojt6i6w7tPYB5XyE+s', 'static/admin/images/avatar.jpg', '2026', '127.0.0.1', '2026-12-06 21:11:32', '2026-07-16 22:30:49', '2026-12-06 21:11:32', NULL);
+(1, '13012345678', 'admin', 'taoler@qq.com', 1, 1, '$argon2id$v=19$m=65536,t=3,p=2$eDAyUExjTDgxMWcuQXA0OQ$VrrLuBr1aCEo+hqS4WxZFzlIA8DUn8Wc6vyjyrXIcOM', 'static/admin/images/avatar.jpg', '2026 TaoLer！', '127.0.0.1', '2026-12-06 21:14:06', '2026-07-30 20:30:38', '2026-12-06 21:14:07', NULL);
 
 CREATE TABLE `tao_area` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -2196,29 +2195,7 @@ CREATE TABLE `tao_article` (
   KEY `user_id` (`user_id`) USING BTREE COMMENT '文章的用户索引',
   KEY `cate_id` (`category_id`) USING BTREE COMMENT '文章栏目索引',
   KEY `idx_article_cid_status_dtime` (`category_id`,`status`) USING BTREE COMMENT '栏目状态时间索引'
-) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='文章主表';
-INSERT INTO `tao_article` (`id`, `category_id`, `user_id`, `title`, `thumb`, `keywords`, `description`, `ip`, `content`, `type`, `status`, `has_image`, `has_video`, `has_audio`, `forbid_comment`, `pv`, `comments_num`, `flags`, `media`, `create_time`, `update_time`, `delete_time`) VALUES
-(5, 2, 1, '123456', '', '123456', '简单的测试，测试是否可以默认值生成。111', '0', '<p>简单的测试，测试是否可以默认值生成。222111dddfdfdf</p>', 1, 1, 0, 0, 0, 0, 17, 0, '{"is_top": 0, "is_good": "0", "is_index": 1, "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-07 18:34:05', '2026-09-18 20:11:53', '2026-09-18 20:11:52'),
-(7, 2, 1, '辅导费地方', '', '', '分地方的辅导费地方', '0', '<p>分地方的辅导费地方</p>', 1, 1, 0, 0, 0, 0, 34, 0, '{"is_top": 1, "is_good": "0", "is_index": 0, "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-09 22:09:45', '2026-09-18 20:11:31', '2026-09-18 20:11:30'),
-(8, 2, 1, '明天去挣钱，干活去', '', '', '明天去挣钱，干活去明天去挣钱，干活去明天去挣钱，干活去明天去挣钱，干活去明天去挣钱，干活去', '0', '<p>明天去挣钱，干活去明天去挣钱，干活去明天去挣钱，干活去明天去挣钱，干活去明天去挣钱，干活去</p>', 1, 1, 0, 0, 0, 0, 161, 0, '{"is_top": 1, "is_good": "0", "is_index": 0, "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-09 22:10:06', '2026-12-04 21:42:16', NULL),
-(10, 4, 1, '咩咩咩咩咩咩咩', 'http://www.tp6.com/storage/1/article_pic/20260919/fc673c138ceb5215cec581569bb4c5c1.jpg', '', '对方的', '0', '<p>对方的</p>\n<p><img style="display: block; margin-left: auto; margin-right: auto;" src="http://www.tp6.com/storage/1/article_pic/20260919/fc673c138ceb5215cec581569bb4c5c1.jpg" alt=""></p>', 1, 1, 1, 0, 0, 0, 35, 0, '{"is_top": "0", "is_good": "0", "is_index": 1, "is_complete": "0"}', '{"audios": [], "images": ["http://www.tp6.com/storage/1/article_pic/20260919/fc673c138ceb5215cec581569bb4c5c1.jpg"], "videos": []}', '2026-09-19 16:47:26', '2026-12-04 21:42:16', NULL),
-(11, 2, 1, '第一版发文系统', 'http://www.tp6.com/storage/1/article_pic/20260919/d13c749db7e76917173f4dfe98ffb5f7.png', '', '第一版本发文系统,KANK', '0', '<p>第一版本发文系统,KANK</p>\n<p><img src="http://www.tp6.com/storage/1/article_pic/20260919/d13c749db7e76917173f4dfe98ffb5f7.png" alt="机器人"></p>', 1, 1, 1, 0, 0, 0, 120, 0, '{"is_top": "0", "is_good": 1, "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": ["http://www.tp6.com/storage/1/article_pic/20260919/d13c749db7e76917173f4dfe98ffb5f7.png"], "videos": []}', '2026-09-19 20:34:57', '2026-12-04 21:42:16', NULL),
-(12, 2, 1, '再发新闻，么图看看', 'http://www.tp6.com/storage/1/article_pic/20260919/79cfe6af33742ea498df6a4682bb1380.png', '', '有图片哦，看看ss', '0', '<p>有图片哦，看看ss</p>\n<p><img style="display: block; margin-left: auto; margin-right: auto;" src="http://www.tp6.com/storage/1/article_pic/20260919/79cfe6af33742ea498df6a4682bb1380.png" alt="美女"></p>', 1, 1, 1, 0, 0, 1, 160, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": ["http://www.tp6.com/storage/1/article_pic/20260919/79cfe6af33742ea498df6a4682bb1380.png"], "videos": []}', '2026-09-19 21:28:09', '2026-12-04 21:42:16', NULL),
-(14, 5, 1, '精选产品', '', '', '这是一个精选的产品。\n\n好的产品。\n\n123....', '0', '<p>这是一个精选的产品。</p>\n<p>好的产品。</p>\n<p>123....</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-20 22:47:27', '2026-12-04 21:42:16', NULL),
-(15, 2, 1, '好新闻好报道', '', '', '测试标签， 是否过滤', '0', '<p>测试标签， 是否过滤</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-20 22:52:13', '2026-12-04 21:42:16', NULL),
-(16, 2, 1, '好新闻好报道', '', '', '测试标签是否过滤呢？', '0', '<p>&lt;p&gt;测试标签&lt;/p&gt; &lt;p&gt;是否过滤呢&lt;/p&gt;</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-20 22:53:23', '2026-12-04 21:42:16', NULL),
-(17, 2, 1, '1234567', '', '', '11111111111111111111111111111', '0', '<p>11111111111111111111111111111</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-21 22:12:59', '2026-12-04 21:42:16', NULL),
-(18, 2, 1, '是的，数字挺顺的', '', '', '123456789OP[', '0', '<p>123456789OP[</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-21 22:16:13', '2026-12-04 21:42:16', NULL),
-(19, 2, 1, '辅导费地方都是', '', '', '辅导费地方', '0', '<p>辅导费地方</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-21 22:17:07', '2026-12-04 21:42:16', NULL),
-(20, 4, 1, '111111112222222', '', '', '111111111111111111111111', '0', '<p>111111111111111111111111</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-21 22:23:34', '2026-12-04 21:42:16', NULL),
-(21, 2, 1, '是但是事实上', '', '', '后浪拍前浪，一浪高一浪', '0', '<p>后浪拍前浪，一浪高一浪</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-21 22:53:41', '2026-12-04 21:42:16', NULL),
-(22, 5, 1, '新文字，新方案', '', '', 'FDFDFDFDFDFDFDF', '0', '<p>FDFDFDFDFDFDFDF</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-21 22:55:13', '2026-12-04 21:42:16', NULL),
-(23, 4, 1, '重新查询', '', '', '重新查询重新查询重新查询重新查询', '0', '<p>重新查询重新查询重新查询重新查询</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-21 22:57:27', '2026-12-04 21:42:16', NULL),
-(24, 4, 1, '是的，好的可以，123', '', '', '收拾收拾,收拾收拾收拾收拾收拾收拾收拾收拾是是是,,,123456', '0', '<p>收拾收拾,收拾收拾收拾收拾收拾收拾收拾收拾是是是</p>', 1, 1, 0, 0, 0, 1, 9, 0, '{"is_top": 0, "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-09-21 23:10:23', '2026-12-04 21:42:16', NULL),
-(25, 2, 1, '大幅度反对法', '', '', '对方对方的', '0', '<p>对方对方的</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-11-30 17:33:09', '2026-12-04 21:42:16', NULL),
-(26, 2, 1, '反对法地方', '', '', '反对反对', '0', '<p>反对反对</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-11-30 17:34:05', '2026-12-04 21:42:16', NULL),
-(27, 2, 1, '打发发发反对法', '', '', '反对法的', '0', '<p>反对法的</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-11-30 18:17:20', '2026-12-04 21:42:16', NULL),
-(28, 2, 1, '反对反对123', '', '', '反对法的负担,我靠这个词是否会被过滤？', '0', '<p>反对法的负担,***这个词是否会被过滤？</p>', 1, 1, 0, 0, 0, 1, 0, 0, '{"is_top": "0", "is_good": "0", "is_index": "0", "is_complete": "0"}', '{"audios": [], "images": [], "videos": []}', '2026-11-30 18:20:31', '2026-12-04 21:42:16', NULL);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='文章主表';
 
 CREATE TABLE `tao_article_flag` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '属性id',
@@ -2227,19 +2204,7 @@ CREATE TABLE `tao_article_flag` (
   `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '时间',
   PRIMARY KEY (`id` DESC) USING BTREE,
   KEY `idx_type_article_id` (`type`,`article_id`) USING BTREE COMMENT '类型文章id'
-) ENGINE=InnoDB AUTO_INCREMENT=95 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='article标记';
-INSERT INTO `tao_article_flag` (`id`, `type`, `article_id`, `create_time`) VALUES
-(94, 3, 11, '2026-12-03 09:15:39'),
-(93, 2, 10, '2026-12-03 09:15:37'),
-(91, 2, 2, '2026-09-10 18:13:17'),
-(90, 2, 1, '2026-09-10 18:13:03'),
-(89, 1, 2, '2026-09-10 18:12:59'),
-(88, 1, 8, '2026-09-10 18:12:54'),
-(87, 2, 3, '2026-09-10 07:57:45'),
-(86, 2, 5, '2026-09-10 07:57:43'),
-(85, 2, 6, '2026-09-10 07:57:43'),
-(83, 1, 7, '2026-09-10 07:48:33'),
-(78, 3, 6, '2026-09-10 07:12:38');
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='article标记';
 
 CREATE TABLE `tao_article_tag` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '标签列表id',
@@ -2249,28 +2214,7 @@ CREATE TABLE `tao_article_tag` (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_article_tag` (`article_id`,`tag_id`) USING BTREE,
   KEY `idx_tag_id` (`tag_id`) USING BTREE COMMENT 'tagID索引'
-) ENGINE=InnoDB AUTO_INCREMENT=51 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='tag详细列表';
-INSERT INTO `tao_article_tag` (`id`, `article_id`, `tag_id`, `create_time`) VALUES
-(18, 15, 2, '2026-09-22 11:33:00'),
-(20, 24, 1, '2026-09-22 17:57:12'),
-(21, 24, 4, '2026-09-22 17:57:12'),
-(23, 17, 3, '2026-09-22 18:06:21'),
-(24, 17, 4, '2026-09-22 18:06:21'),
-(26, 11, 2, '2026-09-22 18:06:29'),
-(27, 11, 1, '2026-09-22 18:06:29'),
-(28, 2, 1, '2026-09-22 18:06:50'),
-(29, 2, 2, '2026-09-22 18:06:50'),
-(30, 2, 3, '2026-09-22 18:06:50'),
-(31, 23, 1, '2026-09-22 18:18:46'),
-(32, 23, 4, '2026-09-22 18:24:24'),
-(33, 13, 3, '2026-09-22 18:25:14'),
-(34, 13, 2, '2026-09-22 18:25:14'),
-(35, 13, 1, '2026-09-22 18:25:14'),
-(36, 25, 1, '2026-11-30 17:33:09'),
-(43, 10, 2, '2026-12-03 09:16:12'),
-(45, 12, 2, '2026-12-03 09:16:26'),
-(46, 12, 3, '2026-12-03 09:16:26'),
-(50, 12, 1, '2026-12-03 19:10:14');
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='tag详细列表';
 
 CREATE TABLE `tao_auth_admin_role` (
   `id` bigint NOT NULL AUTO_INCREMENT,
@@ -2831,39 +2775,6 @@ INSERT INTO `tao_auth_rule_lang` (`id`, `auth_rule_id`, `lang`, `title`, `create
 (291, 158, 'zh-cn', '开关', '2026-12-06 18:40:20', '2026-12-06 18:40:20'),
 (292, 159, 'zh-cn', '资料', '2026-12-06 18:40:29', '2026-12-06 18:40:29');
 
-CREATE TABLE `tao_auth_rule_server` (
-  `id` mediumint unsigned NOT NULL AUTO_INCREMENT COMMENT '权限主键ID',
-  `name` varchar(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT '权限名称',
-  `title` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT '权限标题',
-  `type` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '类型',
-  `status` tinyint(1) NOT NULL DEFAULT '1' COMMENT '1启用,0禁用',
-  `pid` smallint NOT NULL DEFAULT '0' COMMENT '父级ID',
-  `level` tinyint(1) NOT NULL DEFAULT '1' COMMENT '菜单层级',
-  `icon` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT '图标',
-  `ismenu` tinyint(1) NOT NULL DEFAULT '1' COMMENT '0目录,1菜单2按钮',
-  `sort` int NOT NULL DEFAULT '50' COMMENT '排序',
-  `condition` varchar(255) NOT NULL DEFAULT '',
-  `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建',
-  `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `delete_time` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE,
-  UNIQUE KEY `name` (`name`) USING BTREE
-) ENGINE=MyISAM AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='后端服务权限表';
-INSERT INTO `tao_auth_rule_server` (`id`, `name`, `title`, `type`, `status`, `pid`, `level`, `icon`, `ismenu`, `sort`, `condition`, `create_time`, `update_time`, `delete_time`) VALUES
-(1, 'Apps', '应用', 1, 1, 0, 0, 'layui-icon-app', 0, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(2, 'Addons', '插件', 1, 1, 0, 0, 'layui-icon-flag', 0, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(3, 'apps.app/index', '应用管理', 1, 1, 1, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(4, 'apps.KeyAuth/index', '授权管理', 1, 1, 1, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(5, 'apps.AppPlugin/index', '插件管理', 1, 1, 1, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(6, 'apps.AppVersion/index', 'APP版本', 1, 1, 1, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(7, 'apps.AppTimeline/index', '时间线', 1, 1, 1, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(8, 'pay.index/index', '支付管理', 1, 1, 2, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(9, 'addons.reptiles.index/index', '爬虫管理器', 1, 1, 2, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(10, 'addons.taocai.index/index', '爬虫管理', 1, 1, 2, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(11, 'apps/delete', '服务页面', 1, 0, 0, 1, '', 0, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(12, 'addon.reptiles.index/index', '爬虫服务器', 1, 0, 2, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(13, 'apps.template/index', '模板管理', 1, 1, 1, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL),
-(14, 'apps.AppTemplate/index', '模板版本', 1, 1, 1, 1, '', 1, 50, '', '2026-08-27 15:02:16', '2026-08-27 15:02:16', NULL);
 
 CREATE TABLE `tao_category` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '主键id',
@@ -2972,23 +2883,7 @@ CREATE TABLE `tao_feedback` (
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_user_id` (`user_id`) USING BTREE COMMENT '用户idx'
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
-INSERT INTO `tao_feedback` (`id`, `user_id`, `status`, `title`, `content`, `reply`, `create_time`) VALUES
-(1, 1, 0, '订单wx12409808925647未服务', '我这个订单未进行服务，过期了，请退款处理', '[{"mine": false, "username": "admin", "recontent": "感谢反馈，收到您的问题，我们是这么解决的。", "reply_time": "2025-6-20 18:49:00"}, {"mine": true, "username": "小张", "recontent": "请问，问题解决了吗？", "reply_time": "2025-6-20 18:49:00"}, {"mine": false, "username": "admin", "recontent": "解决了，请查看账号", "reply_time": "2025-06-20 20:38:04"}, {"mine": true, "username": "小张", "recontent": "非常感谢，收到了。", "reply_time": "2025-06-20 20:38:16"}, {"mine": false, "username": "admin", "recontent": "不客气", "reply_time": "2025-06-20 21:48:08"}, {"mine": false, "username": "admin", "recontent": "任务完成", "reply_time": "2025-06-21 09:14:39"}, {"mine": false, "username": "admin", "recontent": "123", "reply_time": "2025-06-21 09:15:37"}, {"mine": false, "username": "admin", "recontent": "456", "reply_time": "2025-06-21 09:16:16"}, {"mine": false, "username": "admin", "recontent": "哈哈", "reply_time": "2025-06-21 09:27:25"}, {"mine": false, "username": "admin", "recontent": "呵呵呵", "reply_time": "2025-06-21 09:27:37"}]', '2025-06-20 21:28:07'),
-(2, 1, 0, '这个用户不是真实用户', '这个人不符合要求', '[{"mine": false, "username": "admin", "recontent": "新的解决方案", "reply_time": "2025-06-21 09:28:10"}, {"mine": false, "username": "admin", "recontent": "这是一条留言", "reply_time": "2025-06-21 09:28:18"}, {"mine": false, "username": "admin", "recontent": "反馈得到解决", "reply_time": "2025-06-21 09:28:29"}]', '2025-06-21 09:31:58'),
-(3, 1, 0, '123', '456789', '[{"mine": false, "username": "admin", "recontent": "感谢反馈，收到您的问题，我们是这么解决的。", "reply_time": "2025-6-20 18:49:00"}, {"mine": true, "username": "小张", "recontent": "请问，问题解决了吗？", "reply_time": "2025-6-20 18:49:00"}, {"mine": false, "username": "admin", "recontent": "解决了，请查看账号", "reply_time": "2025-06-20 20:38:04"}, {"mine": true, "username": "小张", "recontent": "非常感谢，收到了。", "reply_time": "2025-06-20 20:38:16"}, {"mine": false, "username": "admin", "recontent": "是的，感谢小张的反馈", "reply_time": "2025-06-21 09:29:07"}]', '2025-06-20 21:41:37');
 
-CREATE TABLE `tao_mail_server` (
-  `id` int unsigned NOT NULL AUTO_INCREMENT,
-  `mail` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '邮箱设置',
-  `host` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '邮箱服务地址',
-  `port` smallint NOT NULL COMMENT '邮箱端口',
-  `nickname` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '昵称',
-  `password` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '邮箱密码',
-  `active` tinyint(1) NOT NULL DEFAULT '0' COMMENT '邮箱服务1激活0未激活',
-  `create_time` int unsigned NOT NULL DEFAULT '0' COMMENT '创建时间',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='邮件服务器配置表';
-INSERT INTO `tao_mail_server` (`id`, `mail`, `host`, `port`, `nickname`, `password`, `active`, `create_time`) VALUES (1, 'xxxx@aliyun.com', 'smtp.aliyun.com', 25, 'user', '123456', 0, 0);
 
 CREATE TABLE `tao_message` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '消息ID',
@@ -3030,8 +2925,7 @@ CREATE TABLE `tao_page` (
   `delete_time` datetime DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_category_id` (`category_id`) USING BTREE COMMENT '栏目id'
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='栏目单页';
-INSERT INTO `tao_page` (`id`, `category_id`, `pv`, `title`, `keywords`, `description`, `content`, `create_time`, `update_time`, `delete_time`) VALUES (1, 1, 458, '公司介绍', '', '公司是这样的，我们的公司很棒。\n\n开发进行中，加紧推进框架的新特性应用，我们这研发路中越来越成功。\n\n请看我们的资料，非常的详细。祝您在孵化中成长成功。', '<p><span style="font-size: 18px;">公司是这样的，我们的公司很棒。</span></p>\n<p><span style="font-size: 18px;">开发进行中，加紧推进框架的新特性应用，我们这研发路中越来越成功。</span></p>\n<p><span style="font-size: 18px;">请看我们的资料，非常的详细。祝您在孵化中成长成功。</span></p>', '2026-09-05 17:34:51', '2026-12-06 13:31:48', NULL);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='栏目单页';
 
 CREATE TABLE `tao_section` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '自增ID',
@@ -3256,32 +3150,9 @@ CREATE TABLE `tao_user` (
   UNIQUE KEY `uk_phone` (`phone`),
   UNIQUE KEY `uk_name` (`name`) USING BTREE,
   KEY `idx_email` (`email`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='用户表';
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='用户表';
 INSERT INTO `tao_user` (`id`, `name`, `phone`, `email`, `status`, `password`, `nickname`, `avatar`, `city`, `area_id`, `user_level_id`, `point`, `auth`, `sex`, `vip`, `active`, `login_error_num`, `login_error_lock`, `sign`, `note`, `last_login_ip`, `last_login_time`, `login_error_time`, `create_time`, `update_time`, `delete_time`) VALUES
-(1, 'admin', '13245678902', 'admin@qq.com', 1, '$argon2id$v=19$m=65536,t=3,p=2$U1VyTWxxZzlJTUkyNi95TA$eJxht0CXxRBB8K411EDsNmRb9m81CJueIG9HwVgLxyw', '管理员', '/static/avatar/00.jpg', '内网IP', 1, 1, 2, 1, 0, 0, 0, 0, 0, '这是一个社区系统<javascript>alert(''123'')</javascript>', '备注信息', '127.0.0.1', '2026-12-03 19:53:55', NULL, '2026-08-21 10:02:52', '2026-12-04 10:28:44', NULL),
-(2, 'test', '13120123456', 'test@qq.com', 2, '$argon2id$v=19$m=65536,t=3,p=2$SVNsVmRDaWlvZ2swejJCVQ$BRF9uMirmTJ79RMwg5ZOXWlvGTOhw8nN6EMgrr2YsL0', 'kk', '/static/avatar/1.jpg', '内网IP', NULL, 1, 0, 0, 2, 0, 0, 0, 0, '123', '', '127.0.0.1', '2026-12-01 17:36:32', NULL, '2026-11-30 21:43:12', '2026-12-04 10:20:36', NULL);
-
-CREATE TABLE `tao_user_address` (
-  `id` int NOT NULL AUTO_INCREMENT COMMENT '地址ID',
-  `user_id` int NOT NULL COMMENT '用户ID',
-  `name` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '收件名',
-  `phone` varchar(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '手机号',
-  `city` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '归属地',
-  `detail` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '详细地址',
-  `value` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL COMMENT '归属地代码',
-  `is_default` tinyint(1) NOT NULL DEFAULT '0' COMMENT '默认地址1',
-  `create_time` int NOT NULL DEFAULT '0' COMMENT '创建时间',
-  `update_time` int NOT NULL DEFAULT '0' COMMENT '更新时间',
-  `delete_time` int NOT NULL DEFAULT '0' COMMENT '删除时间',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC;
-INSERT INTO `tao_user_address` (`id`, `user_id`, `name`, `phone`, `city`, `detail`, `value`, `is_default`, `create_time`, `update_time`, `delete_time`) VALUES
-(1, 1, '张三撒', '13645678912', '北京 北京市 海淀区', '北京著名大学', '110108', 0, 0, 1694438606, 0),
-(2, 1, '李四', '12130456789', '北京 北京市 朝阳区', '小街大街快乐街', '110105', 0, 0, 1694438565, 0),
-(3, 1, '刀郎', '13312457890', '新疆维吾尔自治区 乌鲁木齐市 天山区', '新疆，乌鲁木齐，八楼.', '650102', 0, 0, 1694441790, 0),
-(4, 1, '那英', '13213245678', '北京 北京市 顺义区', '小蛋DANDAN', '110113', 1, 0, 1694523833, 0),
-(21, 1, '赵旺', '13123456789', '北京 北京市 昌平区', '北京大道1号', '110114', 0, 1691975670, 1694438632, 1692280323),
-(22, 1, '小以', '14512345678', '河北省 石家庄市 长安区', '海通大厦1', '130102', 0, 1691975804, 1694523849, 1691997940);
+(1, 'admin', '13245678902', 'admin@qq.com', 1, '$argon2id$v=19$m=65536,t=3,p=2$U1VyTWxxZzlJTUkyNi95TA$eJxht0CXxRBB8K411EDsNmRb9m81CJueIG9HwVgLxyw', '管理员', '/static/avatar/00.jpg', '内网IP', 1, 1, 2, 1, 0, 0, 0, 0, 0, '这是一个社区系统<javascript>alert(''123'')</javascript>', '备注信息', '127.0.0.1', '2026-12-03 19:53:55', NULL, '2026-08-21 10:02:52', '2026-12-04 10:28:44', NULL);
 
 CREATE TABLE `tao_user_area` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '自增id',
@@ -3306,16 +3177,8 @@ CREATE TABLE `tao_user_article_log` (
   `create_time` int unsigned NOT NULL DEFAULT '0' COMMENT '记录时间',
   PRIMARY KEY (`id`) USING BTREE,
   KEY `uid` (`user_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='用户发文刷新日志记录';
-INSERT INTO `tao_user_article_log` (`id`, `user_id`, `user_postnum`, `user_refreshnum`, `create_time`) VALUES
-(1, 1, 1, 0, 1787281134),
-(2, 1, 3, 0, 1788391441),
-(3, 1, 2, 0, 1788776895),
-(4, 1, 1, 0, 1788963006),
-(5, 1, 4, 0, 1789794298),
-(6, 1, 4, 0, 1789915315),
-(7, 1, 8, 0, 1789999979),
-(8, 1, 6, 0, 1796031189);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='用户发文刷新日志记录';
+
 
 CREATE TABLE `tao_user_bind` (
   `id` int NOT NULL AUTO_INCREMENT COMMENT '用户绑定资料ID',

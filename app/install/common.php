@@ -41,9 +41,9 @@ function write_config($config)
 function create_tables($db, $prefix = '') 
 {
 	// 导入sql数据表
-    //$sql = file_get_contents('../app/install/data/taoler.sql');
+    //$sql = file_get_contents('../app/install/data/install.sql');
     //$sql_array = preg_split("/;[\r\n]+/", $sql);
-	$sql_array = load_sql_file('../app/install/data/taoler.sql');	//sql文件中sql语句转换为数组
+	$sql_array = load_sql_file('../app/install/data/install.sql');	//sql文件中sql语句转换为数组
 	if (count($sql_array)) {
 		$orginal = 'tao_';	//sql表前缀
 		($orginal==$prefix) ? true : $sql_array = str_replace(" `{$orginal}", " `{$prefix}", $sql_array);	//替换数组中表前缀

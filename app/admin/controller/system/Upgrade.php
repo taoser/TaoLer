@@ -53,7 +53,6 @@ class Upgrade extends AdminBaseController
         $this->upload_dir = runtime_path()."update/upload_dir/";
 		$this->sys_version = Config::get('taoler.version');
 		$this->pn = Config::get('taoler.appname');
-		$this->sys = $this->getSystem();
 	}
     
 	
@@ -79,45 +78,25 @@ class Upgrade extends AdminBaseController
 		return json(['code'=>0,'msg'=>'保存成功']);
 	}
 	
-	//修改key
-	public function keyedit()
-	{
-		$key = Db::name('system')->field('key,upcheck_url,upgrade_url')->find(1);
-		
-		if(Request::isPost()){
-			$data = Request::post(['key','upcheck_url','upgrade_url']);
-			if(empty($data['key'])){
-				return json(['code'=>-1,'msg'=>'请正确填写申请到的key']);
-			}
-			$res = Db::name('system')->cache('system')->update(['key'=>$data['key'],'upcheck_url'=>$data['upcheck_url'],'upgrade_url'=>$data['upgrade_url'],'id'=>1]);
-			if($res){
-				$res = ['code'=>0,'msg'=>'修改成功'];
-			} else {
-				$res = ['code'=>-1,'msg'=>'修改失败'];
-			}
-			return json($res);
-		}
-        
-		View::assign('key',$key);
-		return View::fetch();
-	}
-	
 	//升级前的版本检测
 	public function check()
 	{
 
-        $cy = HttpHelper::post($this->sys['base_url'], 
+        $cy = HttpHelper::withHost()->post('/api/v1/cy', 
         [
-            'u'     =>$this->sys['domain'],
-            'key'   => $this->sys['key']
+            'u'     => system_config('domain'),
+            'key'   => system_config('system_key')
         ])
         ->toJson();
 
-        if($cy->code == 0 && $cy->level !== $this->sys['clevel']){
+        // clevel 是授权等级，默认是0，0表示免费版，1表示专业版，2表示企业版
+        // ==============这里要改
+
+        if($cy->code == 0 && $cy->level !== system_config('clevel')){
             Db::name('system')->cache('system')->update(['clevel'=>$cy->level,'id'=>1]);
         }
 
-        $response = HttpHelper::post($this->sys['upcheck_url'],['pn'=>$this->pn,'ver'=>$this->sys_version])->toJson();
+        $response = HttpHelper::withHost()->post('api/v1/upload/check', ['pn' => $this->sys_version])->toJson();
         return json($response);
 	}
 	
@@ -127,10 +106,10 @@ class Upgrade extends AdminBaseController
      */
     public function upload()
     {
-		$versions = HttpHelper::post($this->sys['upgrade_url'],[
-            'url'=>$this->sys['domain'],
-            'key'=>$this->sys['key'],
-            'pn'=>$this->pn,
+		$versions = HttpHelper::withHost()->post('api/v1/upload/api', [
+            'url' => system_config('domain'),
+            'key' => system_config('system_key'),
+            'pn' => $this->pn,
             'ver'=>$this->sys_version
             ])->toJson();
 

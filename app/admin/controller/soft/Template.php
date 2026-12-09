@@ -13,6 +13,7 @@ namespace app\admin\controller\soft;
 use app\admin\controller\AdminBaseController;
 use Exception;
 use think\Request;
+use think\Response;
 use think\facade\View;
 use think\facade\Db;
 use think\facade\Log;
@@ -22,30 +23,10 @@ use app\common\facade\HttpHelper;
 
 class Template extends AdminBaseController
 {
-    protected array $info;
-    protected $http;
 
     public function initialize()
     {
         parent::initialize();
-
-        $this->http = new HttpHelper();
-
-        // 动态新增一个通道配置再设为默认
-        // Config::set([
-        //     'default' => 'pay',
-		// 	'channels' => [
-		// 		'pay' => [
-		// 			'type'      => 'file',
-		// 			'json'      => true,
-		// 			'path'      => runtime_path() . 'log/pay',
-		// 			'time_format'  =>    'Y-m-d H:i:s',
-		// 			'format'    => '[%s][%s] %s',
-		// 		],
-		// 	],	
-		// ], 'log');
-
-		// Log::channel('pay');
     }
 
     // 本地模板放最前面
@@ -62,7 +43,8 @@ class Template extends AdminBaseController
         $appName = $request->get('app_name/s', '');
 
         // 当前模板
-        $currentTplName = $this->getSystem()['template'];
+        $currentTplName = system_config('current_tpl');
+        
         // 已安装模板
         $localTpl = $this->getAllTplInfo();
 
@@ -315,7 +297,7 @@ class Template extends AdminBaseController
      * 订单
      * @return string|Json
      */
-    public function pay(Request $request)
+    public function pay(Request $request): Response
     {
         $data = $request->post(['name','token']);
         $response = HttpHelper::withHost()->post('/v2/template/pay', $data);
@@ -326,15 +308,16 @@ class Template extends AdminBaseController
         try{
             return json($response->toJson());
         } catch (Exception $e) {
-            return json(['code'=>-1,'msg'=>$e->getMessage()]);
+            return json(['code' => -1, 'msg' => $e->getMessage()]);
         }
     }
 
     /**
      * 支付查询
-     * @return Json
+     * @param Request $request
+     * @return Response
      */
-    public function isPay(Request $request)
+    public function isPay(Request $request): Response
     {
         $param = $request->post(['out_order_no','token']);
         $response = HttpHelper::withHost()->post('/v2/template/ispay', $param);
@@ -382,7 +365,7 @@ class Template extends AdminBaseController
         }
 
         $info = [];
-        $currentTplName = $this->getSystem()['template'];
+        $currentTplName = system_config('current_tpl');
         if(file_exists($infoPath)) {
             $ini = parse_ini_file($infoPath);
             $ini['update'] = false;

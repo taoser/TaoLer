@@ -92,12 +92,12 @@
 									</tr>
 									<tr>
 										<td>php版本</td>
-										<td>&gt;=8.0.0</td>
+										<td>&gt;=8.5.12</td>
 										<td>
 											<?php echo PHP_VERSION ?>
 										</td>
 										<td>
-											<?php if (version_compare(PHP_VERSION, '8.0.0', '>=')): ?>
+											<?php if (version_compare(PHP_VERSION, '8.5.12', '>=')): ?>
 											<span class="yes">√</span>
 											<?php else: ?>
 											×
@@ -336,33 +336,19 @@
 							<div class="layui-form-item">
 								<label class="layui-form-label">数据库端口</label>
 								<div class="layui-input-block">
-									<input type="text" name="DB_PORT" value="3306" autocomplete="off" class="layui-input">
+									<input type="text" name="DB_PORT" value="3306" placeholder="默认3306" autocomplete="off" class="layui-input">
 								</div>
 							</div>
 							<div class="layui-form-item">
 								<label class="layui-form-label">数据库名</label>
 								<div class="layui-input-block">
-									<input type="text" type="text" name="DB_NAME" required lay-verify="required" autocomplete="off" class="layui-input">
+									<input type="text" type="text" name="DB_NAME" lay-verify="required" placeholder="数据库如果不存在会自动创建" autocomplete="off" class="layui-input">
 								</div>
 							</div>
 							<div class="layui-form-item">
 								<label class="layui-form-label">设置表前缀</label>
 								<div class="layui-input-block">
 									<input type="text" name="DB_PREFIX" value="tao_" required lay-verify="required" autocomplete="off" class="layui-input">
-								</div>
-							</div>
-							<h2>网站信息：</h2>
-			
-							<div class="layui-form-item">
-								<label class="layui-form-label">网站名称</label>
-								<div class="layui-input-block">
-									<input type="text" name="webname" placeholder="请输入网站名称" required lay-verify="required" autocomplete="off" class="layui-input">
-								</div>
-							</div>
-							<div class="layui-form-item">
-								<label class="layui-form-label">副标题</label>
-								<div class="layui-input-block">
-									<input type="text" name="webtitle" placeholder="请输入网站副标题" required lay-verify="required" autocomplete="off" class="layui-input">
 								</div>
 							</div>
 							<h2>管理员账号：</h2>
@@ -379,7 +365,7 @@
 								</div>
 							</div>
 							<div class="layui-form-item">
-								<label class="layui-form-label">登录密码</label>
+								<label class="layui-form-label">密码</label>
 								<div class="layui-input-block">
 									<input type="password" name="admin_pass" placeholder="至少包含6个字符。可使用字母，数字和符号" required lay-verify="required" autocomplete="off" class="layui-input">
 								</div>
