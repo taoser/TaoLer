@@ -170,7 +170,7 @@ ENV;
         // 随机生成8位字符串
         $modStr = substr(str_shuffle($chars), 0, 8);
 
-        $installer->createModule($modStr);
+        $installer->updateModuleConfig($modStr);
 
         //安装上锁
         file_put_contents('./install.lock', date("Y-m-d H:i:s"));

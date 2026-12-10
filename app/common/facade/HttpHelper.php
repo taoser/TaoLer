@@ -3,7 +3,6 @@
 namespace app\common\facade;
 
 use think\Facade;
-use think\response\Json;
 use app\common\helper\Httper;
 
 /**

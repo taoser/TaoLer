@@ -114,19 +114,15 @@
 				shade: [0.2, '#000'],
 			});
 		
-			$.get(UPGRADE_CHECK, function (res){
+			$.get(UPGRADE_CHECK, function (res) {
 				layer.close(loading);
-				if (res.code === 0) { // 已件最新版本
-					toast.info({title:"通知消息", message: res.msg, position: 'topCenter'})
-				} else if (res.code === 1) { // 可升级
-					$('div#ver_nums').after('<div class="layui-form-mid">发现<span style="color:red">'+ res.data.up_num +'</span>个新版本：<span style="color:red">可更新至V' + res.data.version  + '</span></div>');
-					$('button#upload-check').hide();
+				if (res.code === 0) { 
 					// 更新系统
-					layer.confirm('V' + res.data.version + '升级说明：<span style="color:red">[' + res.data.info + ']</span>',
-						{icon: 3, title:'升级系统', btn: ['确定升级', '取消'] },
+					layer.confirm('<span style="color:red">'+ res.data.count +'</span>个版本可更新，当前<span style="color:red">v' + res.data.version + '</span>升级说明：<span style="color:red">[' + res.data.description + ']</span>',
+						{icon: 3, title:'升级系统', btn: ['确定升级', '取消'], area: ['550px', '300px'] },
 						function(index) {
 							// 更新系统
-							uploads();
+							uploads(res.data.app_id, res.data.version);
 							// 关闭load加载层
 							layer.close(index);	
 						},
@@ -135,19 +131,24 @@
 							layer.close(index);
 						}
 					)
+
+				} else if (res.code === 1) { // 已件最新版本
+					toast.info({title:"通知消息", message: res.msg, position: 'topCenter'})
 				} else {
-					// 服务器错误
-					toast.error({title: "服务器错误", message: res.msg, position: 'topCenter'});
+					popup.failure(res.msg);
 				}
+			}).fail(function (err) {
+				layer.close(loading);
+				popup.failure('服务器出错');
 			});
 
 			return false;	
 		});
 
 		//更新
-		function uploads(){
+		function uploads(app_id, version) {
 			var load = layer.load();
-			$.get(UPGRADE_UPLOAD, function (res){
+			$.post(UPGRADE_UPLOAD, {app_id: app_id, version: version}, function (res){
 				layer.close(load);
 				if (res.code) {
 					return popup.failure(res.msg);

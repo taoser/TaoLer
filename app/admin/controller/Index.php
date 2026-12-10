@@ -133,12 +133,11 @@ class Index extends AdminBaseController
      */
     public function sysUpgradeCheck()
     {
-		// $this->sys_version = Config::get('taoler.version');
-		// $this->pn = Config::get('taoler.appname');
 
-		$pn = Config::get('taoler.appname');
-		$version = system_config('system_version');
-        $response = HttpHelper::withHost()->get('/v1/upload/check', ['pn'=>$pn,'ver'=>$version])->toJson();
+		$appName = Config::get('taoler.app_name');
+		$version = Config::get('version');
+		
+        $response = HttpHelper::withHost()->get('/v2/upgrade/check', ['app_name'=>$appName,'version' => $version])->toJson();
 
         if($response->code !== -1){
             return $response->code ? "<span style='color:#b2aeae'>有{$response->up_num}个版本需更新,当前可更新至{$response->version}</span>" : $response->msg;

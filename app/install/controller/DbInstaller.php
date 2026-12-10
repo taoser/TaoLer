@@ -28,8 +28,6 @@ class DbInstaller
     private string $admin_user;
     private string $password;
 
-    private string $site_name;
-    private string $title;
     private string $domain;
     
 
@@ -352,7 +350,7 @@ class DbInstaller
         
     }
 
-    public function createModule(string $moduleName)
+    public function updateModuleConfig(string $moduleName)
     {
         try{
             $updateTime = date('Y-m-d H:i:s');
@@ -384,7 +382,7 @@ class DbInstaller
             return;
         }
 
-        $this->sendMsg('info', '开始教研数据库版本...');
+        $this->sendMsg('info', '开始校验数据库版本...');
         if (!$this->checkDbVersion()) {
             $this->close();
             return;

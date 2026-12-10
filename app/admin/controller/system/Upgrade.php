@@ -39,20 +39,13 @@ class Upgrade extends AdminBaseController
     protected string $root_dir;	
     protected string $backup_dir;
     protected string $upload_dir;
-	protected string $sys_version;
-    protected string $pn;
-    protected array $sys; 
 	
 	public function initialize()
 	{
 		parent::initialize();
-        // 初始化系统信息
-        //站点代码的根目录
         $this->root_dir = root_path();
         $this->backup_dir = runtime_path()."update/backup_dir/";
         $this->upload_dir = runtime_path()."update/upload_dir/";
-		$this->sys_version = Config::get('taoler.version');
-		$this->pn = Config::get('taoler.appname');
 	}
     
 	
@@ -65,38 +58,52 @@ class Upgrade extends AdminBaseController
        return View::fetch(); 
     }
 
-	//设置key
-	public function saveKey(Request $request)
+	/**
+     * 保存key值
+     *
+     * @param Request $request
+     * @return Response
+     */
+	public function saveKey(Request $request): Response
 	{
 		$key = $request->post('key');
 		if(empty($key)){
-			return json(['code'=>0,'msg'=>'请填写正确的key']);
+			return json(['code' => 1, 'msg' => '请填写正确的key']);
 		}
 
 		system_config_set('system_key', $key);
 
-		return json(['code'=>0,'msg'=>'保存成功']);
+		return json(['code' => 0, 'msg' => '保存成功']);
 	}
 	
-	//升级前的版本检测
-	public function check()
+	/**
+     * 升级前的版本检测
+     */
+	public function check(): Response
 	{
-
-        $cy = HttpHelper::withHost()->post('/api/v1/cy', 
-        [
-            'u'     => system_config('domain'),
-            'key'   => system_config('system_key')
-        ])
-        ->toJson();
+        // $cy = HttpHelper::withHost()->post('/api/v1/cy', 
+        // [
+        //     'u'     => system_config('domain'),
+        //     'key'   => system_config('system_key')
+        // ])
+        // ->toJson();
 
         // clevel 是授权等级，默认是0，0表示免费版，1表示专业版，2表示企业版
         // ==============这里要改
 
-        if($cy->code == 0 && $cy->level !== system_config('clevel')){
-            Db::name('system')->cache('system')->update(['clevel'=>$cy->level,'id'=>1]);
+        // if($cy->code == 0 && $cy->level !== system_config('clevel')){
+        //     Db::name('system')->cache('system')->update(['clevel'=>$cy->level,'id'=>1]);
+        // }
+        
+        if(empty(system_config('system_key'))){
+            return json(['code' => 2, 'msg' => '请检查key是否正确？']);
         }
 
-        $response = HttpHelper::withHost()->post('api/v1/upload/check', ['pn' => $this->sys_version])->toJson();
+        $appName = Config::get('taoler.app_name');
+		$version = Config::get('taoler.version');
+
+        $response = HttpHelper::withHost()->post('/v2/upgrade/check', ['app_name' => $appName, 'version' => $version])->toJson();
+
         return json($response);
 	}
 	
@@ -104,47 +111,62 @@ class Upgrade extends AdminBaseController
      * 在线更新
      * 1.提交接口2.下载数据包3.备份4升级
      */
-    public function upload()
+    public function upload(Request $request): Response
     {
-		$versions = HttpHelper::withHost()->post('api/v1/upload/api', [
-            'url' => system_config('domain'),
-            'key' => system_config('system_key'),
-            'pn' => $this->pn,
-            'ver'=>$this->sys_version
-            ])->toJson();
+        // $appname = Config::get('taoler.app_name');
+		// $version = Config::get('taoler.version');
 
-        Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'check','progress'=>'0%','msg'=>'===>升级检测开始===>']);
+        $appId = $request->post('app_id/d');
+        $version = $request->post('version');
 
-		//判断服务器状态
-		$version_code = $versions->code;
-		if($version_code == -1){
+
+        if(empty($appId) || empty($version)){
+            return json(['code'=>-1,'msg'=>'请填写正确的appid和version']);
+        }
+
+        // Log::channel('update')->info('update:{type} {progress} {msg}', ['type' => 'check', 'progress'=>'0%','msg'=>'===>升级检测开始===>']);
+        // $http = new \app\common\helper\Httper();
+
+		$result = HttpHelper::withHost()->post('/v2/upgrade/api', [
+            'url'       => system_config('domain'),
+            'key'       => system_config('system_key'),
+            'app_id'    => $appId,
+            'version'   => $version
+        ]);
+
+        // 判断服务请求状态
+        if(!HttpHelper::ok()){
+            return json(['code' => 1, 'msg' => HttpHelper::getLastError()]);
+        }
+
+        $app = $result->toJson();
+
+        if($app->code != 0) {
             Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'check eroor','progress'=>'5%','msg'=>'===>服务器链接失败===>']);
-			return json(['code'=>$version_code,'msg'=>$versions->msg]);
-		}
-
-		$version_num = $versions->version;
-		$file_url = $versions->src;
+            return json(['code' => 1, 'msg' => $app->msg]);
+        }
 
 		//判断远程文件是否可用存在
-		$header = get_headers($file_url, true);
+		$header = get_headers($app->data->src, true);
 		if(!isset($header[0]) && (strpos($header[0], '200') || strpos($header[0], '304'))){
-			return json(['code'=>-1,'msg'=>'获取远程文件失败']);
+			return json(['code' => 1, 'msg' => '获取远程文件失败']);
 		}
+
         $upload_dir = FileHelper::getDirPath($this->upload_dir); //拼接升级文件暂存路径
         FileHelper::mkdirs($upload_dir);
 
-		$package_file = $upload_dir.'taoler_'.$version_num.'.zip';  //本地zip文件
-		$cpfile = copy($file_url,$package_file); //把远程文件放入本地
+		$package_file = $upload_dir . 'taoler_' . $app->data->version . '.zip';  //本地zip文件
+		$cpfile = copy($app->data->src, $package_file); //把远程文件放入本地
         if(!$cpfile) {
             return json(['code'=>-1,'msg'=>'下载升级文件失败']);  
         }
 
         //记录下日志
-        Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'success','progress'=>'20%','msg'=>'上传升级包'.$version_num.'成功！']);
+        Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'success','progress'=>'20%','msg'=>'上传升级包' . $app->data->version . '成功！']);
 
         //升级前备份代码
 		$ex = array('.git','.idea','runtime','data','addons','config','extend','mysql','public','vendor','view');  //  排除备份目录
-        $this->backFile($this->root_dir,$this->backup_dir,$ex);
+        $this->backFile($this->root_dir, $this->backup_dir, $ex);
 
         //执行升级
         $updateRes = $this->execute_update($package_file);

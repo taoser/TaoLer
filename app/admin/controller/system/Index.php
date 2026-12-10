@@ -13,6 +13,7 @@ namespace app\admin\controller\system;
 
 use think\Request;
 use think\Response;
+use think\facade\Config;
 use app\admin\controller\AdminBaseController;
 use app\common\facade\HttpHelper;
 use think\response\Json;
@@ -26,10 +27,12 @@ class Index extends AdminBaseController
 
     public function upgradeCheck()
     {
-        $response = HttpHelper::withHost()->get('/v1/upload/check', ['pn'=>$this->pn,'ver'=>$this->sys_version])->toJson();
+		$appName = Config::get('taoler.app_name');
+		$version = Config::get('taoler.version');
+        $response = HttpHelper::withHost()->get('/v1/upload/check', ['app_name'=> $appName,'version' => $version])->toJson();
 
         if($response->code !== -1){
-            return $response->code ? "<span style='color:#b2aeae'>有{$response->up_num}个版本需更新,当前可更新至{$response->version}</span>" : $response->msg;
+            return $response->code ? "<span style='color:#b2aeae'>有{$response->count}个版本需更新,当前可更新至{$response->version}</span>" : $response->msg;
         }
 
         return lang('No new messages');

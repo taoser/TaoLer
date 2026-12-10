@@ -11,9 +11,9 @@
 
 return [
 	// 应用名,此项不可更改
-	'appname'	=> 'TaoLer',
+	'app_name'	=> 'TaoLer',
     // 系统版本
-    'version'   => '4.0.0',
+    'version'   => '2.0.0',
 	// 分表单表数量 默认100W
 	'single_table_num' => 100 * 10000, 
 	// id加密字母表
