@@ -787,10 +787,11 @@ class FileHelper
      * @param string $file zip文件路径
      * @param string $to_path 解压目录
      * @param bool $is_delete_file 解压后删除原压缩包
+     * @param string $password 压缩包密码
      * @return bool
      * @throws Exception
      */
-    public static function unZip(string $file, string $to_path, bool $is_delete_file = false): bool
+    public static function unZip(string $file, string $to_path, bool $is_delete_file = false, ?string $password = null): bool
     {
         $file = self::normalizePath($file);
         $to_path = self::normalizePath($to_path);
@@ -806,10 +807,17 @@ class FileHelper
 
         $zip = new ZipArchive();
         $openRes = $zip->open($file, ZIPARCHIVE::CHECKCONS);
+
         if ($openRes !== true) {
             throw new Exception("压缩包打开失败，错误码：{$openRes}");
         }
 
+        // 有密码就设置
+        if (!is_null($password) && $password !== '') {
+            $zip->setPassword($password);
+        }
+
+        // 解压到目录
         $zip->extractTo($to_path);
         $zip->close();
 
@@ -817,6 +825,53 @@ class FileHelper
             unlink($file);
         }
         return true;
+    }
+
+    /**
+     * 检查远程文件是否存在
+     * @param string $url 远程文件URL
+     * @param int $timeout 超时时间，默认5秒
+     * @return bool 是否存在
+     */
+    public static function checkRemoteFile(string $url, int $timeout = 5): bool
+    {
+        if (!preg_match('#^https?://#i', $url)) {
+            return false;
+        }
+
+        $client = new Client([
+            'timeout'         => $timeout,
+            'connect_timeout' => 3,
+            'allow_redirects' => [
+                'max' => 5,
+                'strict' => true,
+            ],
+            // 兼容TP框架，不存在则关闭SSL验证
+            'verify' => file_exists(public_path('cacert.pem')) ? public_path('cacert.pem') : false,
+            'headers'         => [
+                'User-Agent' => 'Mozilla/5.0',
+            ],
+        ]);
+
+        try {
+            $resp = $client->head($url, ['http_errors' => false]);
+            $code = $resp->getStatusCode();
+
+            $needFallback = in_array($code, [400, 403, 405]);
+            if ($needFallback) {
+                $resp = $client->get($url, [
+                    'http_errors' => false,
+                    'headers' => ['Range' => 'bytes=0-1'],
+                ]);
+                $code = $resp->getStatusCode();
+            }
+
+            $okCodes = [200, 206, 304, 416];
+            return in_array($code, $okCodes) || ($code >= 200 && $code < 300);
+
+        } catch (GuzzleException $e) {
+            return false;
+        }
     }
 
     /**
@@ -837,15 +892,21 @@ class FileHelper
             'connect_timeout' => 5,
             'verify' => false,
             'http_errors' => false,
+            'allow_redirects' => [
+                'max' => 5,
+                'strict' => true,
+            ],
             'headers' => [
-                'Referer' => '',
                 'User-Agent' => 'taoler-template',
             ]
         ];
 
         try {
             $client = new Client($options);
-            $response = $client->get($url);
+            $response = $client->get($url, [
+                'sink' => $to_path, // 核心：流式直接写入文件，不占内存
+            ]);
+
             $status = $response->getStatusCode();
 
             if ($status === 404) {
@@ -855,11 +916,12 @@ class FileHelper
                 throw new Exception("远程请求异常，HTTP状态码：{$status}");
             }
 
-            $content = $response->getBody()->getContents();
-            if (empty($content)) {
-                throw new Exception("远程文件内容为空");
+            // 校验写入结果
+            if (!is_file($to_path) || filesize($to_path) === 0) {
+                @unlink($to_path);
+                throw new Exception("远程文件内容为空或写入失败");
             }
-            file_put_contents($to_path, $content);
+
         } catch (GuzzleException $e) {
             throw new Exception("下载文件网络异常：" . $e->getMessage());
         } catch (Exception $e) {
@@ -867,6 +929,7 @@ class FileHelper
         }
         return true;
     }
+
 
     /**
      * 正则匹配HTML中图片src链接

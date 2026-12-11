@@ -1,0 +1,120 @@
+{extend name="public/form" /}
+
+{block name="title"}升级{/block}
+
+{block name="body"}
+
+<div class="layui-form" lay-filter="form">
+	<div class="mainBox">
+		<div class="main-container" style="background-color: #050505;color:#fff;height: 100%; padding: 20px;">
+             <div id="app_id">共计<span style="color: red;">{$app.count}</span>个版本可更新，当前可升级至<span style="color: red;">v{$app.version}</span></div>
+            <div id="description">升级说明：[{$app.description}]</div>
+
+			<div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="install-filter-progress">
+                <div class="layui-progress-bar" lay-percent="0%"></div>
+            </div>
+           
+            <div id="log"></div>
+		</div>
+	</div>
+
+	<div class="bottom">
+		<div class="button-container">
+			<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit=""
+				lay-filter="install">
+				<i class="layui-icon layui-icon-ok"></i>
+				确定升级
+			</button>
+			<button type="reset" class="pear-btn pear-btn-sm">
+				<i class="layui-icon layui-icon-refresh"></i>
+				取消
+			</button>
+		</div>
+	</div>
+</div>
+
+{__block__}
+
+<script>
+
+    const UPLOAD_URL = MODULE_NAME + '/system/upgrade/upload';
+
+    const logEl = document.getElementById('log');
+
+    layui.use(['form', 'popup'], function(){
+        var form = layui.form;
+        let eventSource = null;
+        let popup = layui.popup;
+        let layer = layui.layer;
+        let element = layui.element;
+
+        form.on('submit(install)', function(data) {
+            // 重置日志区域
+            logEl.innerHTML = '';
+            run();
+            return false;
+        });
+
+        function run() {
+
+            var loading = layer.load(2, {
+                shade: [0.2, '#000'],
+            });
+
+            // 关闭已有连接以防重复
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
+
+            const params = location.search;
+
+            eventSource = new EventSource(UPLOAD_URL + params);
+
+            eventSource.onmessage = function (event) {
+
+                let data = JSON.parse(event.data);
+
+                let html = '';
+                if(data.type === 'warning' || data.type === 'error') {
+                    html = '<div>[' + data.datetime + '] ['+ data.type +  ']' + ' <span style="color:red;">' + data.msg + '</span></div>';
+                } else {
+                    html = '<div>[' + data.datetime + '] ['+ data.type +  ']' + ' ' + data.msg + '</div>';
+                }
+
+                
+                logEl.innerHTML += html;
+
+                // 设置进度值
+                element.progress('install-filter-progress', data.progress + '%'); // 设置 50% 的进度
+  
+            };
+
+            // 处理错误事件
+            eventSource.onerror = function(err) {
+                closeSSE();
+                popup.failure('服务器出错,程序终止');
+                layer.close(loading);
+            }
+        }
+
+        // 关闭SSE连接
+        function closeSSE() {
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
+            // isImporting = false;
+            // startBtn.disabled = false;
+            // startBtn.innerHTML = '▶ 开始导入';
+        }
+
+        
+
+
+    });
+</script>
+
+
+
+{/block}
