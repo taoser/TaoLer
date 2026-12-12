@@ -2,9 +2,9 @@
 /*
  * @Author: TaoLer <alipey_tao@qq.com>
  * @Date: 2022-04-20 10:45:41
- * @LastEditTime: 2026-12-03 19:12:31
+ * @LastEditTime: 2026-12-12 21:58:54
  * @LastEditors: TaoLer
- * @Description: 文章tag设置
+ * @Description: 文章tags实体类
  * @FilePath: \TaoLer\app\entity\Tag.php
  * Copyright (c) 2020~2022 http://www.aieok.com All rights reserved.
  */
@@ -47,13 +47,24 @@ class Tag extends BaseEntity
 
             $datas = [];
 
+            $articleIds = [];
+
             // 根据标签查询所有文章id
             $tag = $this->getTagByEname($tagEname);
-            $articleIds = $tag->articles()->column('article_id');
 
+            if($tag) {
+                $articleIds = $tag->articles()->column('article_id');
+            }
+            
             $count = count($articleIds);
             if($count === 0) {
-                return ['count' => 0, 'data' => []];
+                return [
+                    'total'         => 0,
+                    'per_page'      => $limit,
+                    'current_page'  => 1,
+                    'last_page'     => 1,
+                    'data'          => []
+                ];
             }
 
             if($count < $limit) {
@@ -132,7 +143,7 @@ class Tag extends BaseEntity
         if($count === 0) {
             return ['count' => 0, 'data' => []];
         }
-        $data = $query->field('id,name,ename')->select()->toArray();
+        $data = $this->field('id,name,ename')->select()->toArray();
 
         return ['count' => $count, 'data' => $data];
     }

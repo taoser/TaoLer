@@ -13,7 +13,7 @@ return [
 	// 应用名,此项不可更改
 	'app_name'	=> 'TaoLer',
     // 系统版本
-    'version'   => '2.0.0',
+    'version'   => '4.0.0',
 	// 分表单表数量 默认100W
 	'single_table_num' => 100 * 10000, 
 	// id加密字母表
@@ -25,7 +25,5 @@ return [
 	'config'	=>[
 		// 注册验证类型 1验证码2邮箱3手机短信
 		'regist_type'   => 1,
-		// 登录验证码
-		'login_captcha' => 0,
 	],
 ];

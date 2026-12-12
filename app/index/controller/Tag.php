@@ -2,9 +2,9 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2022-07-24 15:58:51
- * @LastEditTime: 2026-12-03 10:53:45
+ * @LastEditTime: 2026-12-12 21:37:33
  * @LastEditors: TaoLer
- * @Description: 标签
+ * @Description: 标签控制器
  * @FilePath: \TaoLer\app\index\controller\Tag.php
  * Copyright (c) 2020~2022 https://www.aieok.com All rights reserved.
  */
@@ -12,7 +12,7 @@ namespace app\index\controller;
 
 use think\Response;
 use think\facade\View;
-use app\facade\Tag as TagModel;
+use app\facade\Tag as TagEntity;
 
 class Tag extends IndexBaseController
 {
@@ -22,7 +22,7 @@ class Tag extends IndexBaseController
 
     }
 
-    //
+    // 标签视图
     public function index()
     {
         return View::fetch();
@@ -33,13 +33,13 @@ class Tag extends IndexBaseController
      *
      * @return void
      */
-    public function List()
+    public function list()
     {
         $tagEname = $this->request->param('ename');
         // $page = $this->request->param('page', 1);
         // $limit = $this->request->param('limit', 15);
 
-        $article = TagModel::getTagByEname($tagEname);
+        $article = TagEntity::getTagByEname($tagEname);
 
         View::assign('category', $article);
 
@@ -47,46 +47,20 @@ class Tag extends IndexBaseController
     }
 
     /**
-     * 所有tag标签
+     * 所有tag标签树
      *
      * @return Response
      */
     public function getTree(): Response
     {
-        $data = [];
-        $tags = TagModel::tree();
+        // $tags = TagEntity::tree();
 
-        if($tags['count'] === 0) {
-            return json(['code' => 0, 'data' => []]);
-        }
-
-        foreach($tags['data'] as $tag) {
-            $data[] = ['name'=> $tag['name'], 'value'=> $tag['id']]; 
-        }
+        return json(['code' => 0, 'msg' => 'tags', 'data'=>[], 'count' => 0]);
+    
         
-        return json(['code' => 0, 'data' => $data]);
+        // return json(['code' => 0, 'msg' => 'tags', ...$tags]);
     }
 
-    /**
-     * 所有tag标签
-     *
-     * @return void
-     */
-    public function getAllTag(): Json
-    {
-        $data = [];
-        $tags = TagModel::list();
-
-        if($tags['count'] === 0) {
-            return json(['code' => 0, 'data' => []]);
-        }
-
-        foreach($tags['data'] as $tag) {
-            $data[] = ['name'=> $tag['name'], 'value'=> $tag['id']]; 
-        }
-        
-        return json(['code' => 0, 'data' => $data]);
-    }
 
     /**
      * 文章tag
@@ -97,11 +71,11 @@ class Tag extends IndexBaseController
     public function getArticleTag($id): Json
     {
         $data = [];
-        $artTags = Taglist::where('article_id',$id)->select();
+        $artTags = Taglist::where('article_id', $id)->select();
         foreach($artTags as $v) {
-            $tag = TagModel::find($v['tag_id']);
+            $tag = TagEntity::find($v['tag_id']);
             if(!is_null($tag))
-            $data[] = ['name'=>$tag['name'],'value'=>$tag['id']];
+            $data[] = ['name'=>$tag['name'],'id'=>$tag['id']];
         }
         
         return json(['code'=>0,'data'=>$data]);

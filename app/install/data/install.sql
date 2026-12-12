@@ -2999,8 +2999,7 @@ CREATE TABLE `tao_page` (
   `delete_time` datetime DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_category_id` (`category_id`) USING BTREE COMMENT '栏目id'
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='栏目单页';
-INSERT INTO `tao_page` (`id`, `category_id`, `pv`, `title`, `keywords`, `description`, `content`, `create_time`, `update_time`, `delete_time`) VALUES (1, 1, 485, '公司介绍', '', '公司是这样的，我们的公司很棒。\n\n开发进行中，加紧推进框架的新特性应用，我们这研发路中越来越成功。\n\n请看我们的资料，非常的详细。祝您在孵化中成长成功。', '<p><span style="font-size: 18px;">公司是这样的，我们的公司很棒。</span></p>\n<p><span style="font-size: 18px;">开发进行中，加紧推进框架的新特性应用，我们这研发路中越来越成功。</span></p>\n<p><span style="font-size: 18px;">请看我们的资料，非常的详细。祝您在孵化中成长成功。</span></p>', '2026-09-05 17:34:51', '2026-12-12 17:19:55', NULL);
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC COMMENT='栏目单页';
 
 CREATE TABLE `tao_section` (
   `id` int unsigned NOT NULL AUTO_INCREMENT COMMENT '自增ID',

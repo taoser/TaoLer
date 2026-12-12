@@ -99,7 +99,7 @@ class DbInstaller
     private function checkDbVersion(): bool
     {
         try {
-            $version = $this->pdo->query("SELECT VERSION() as version")->fetchColumn('version');
+            $version = $this->pdo->query("SELECT VERSION() as version")->fetchColumn(0);
             $this->sendMsg('info', '数据库版本：'.$version);
             // 检查版本是否符合要求
             if (version_compare($version, '9.0.0', '<')) {
@@ -408,9 +408,10 @@ class DbInstaller
 
         // 更新系统信息（管理员账号、网站信息等）
         $this->sendMsg('progress', '更新系统信息（管理员账号、网站信息等）...');
+
         $this->updateSystemInfo();
 
         // ====================== 最终断开连接 ======================
-        $this->close();
+        // $this->close();
     }
 }

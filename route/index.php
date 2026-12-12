@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-12 16:16:15
+ * @LastEditTime: 2026-12-12 22:14:10
  * @LastEditors: TaoLer
  * @Description: index模块 前台路由
  * @Version: V4.0.0
@@ -21,6 +21,8 @@ Route::group('',function () {
 	Route::get('index/<page>$', 'index/index')->name('index_page');
 	// 登录状态
 	Route::get('login-status', 'auth/status')->name('login_status');
+	// 切换语言
+	Route::post('language$', 'index/language')->name('language');
 
 	// 文章单页
 	Route::get('<ename>-page$', function(Request $request) {
@@ -45,7 +47,6 @@ Route::group('',function () {
 	
 	// 文章
 	Route::group('article',function () {
-		Route::rule('tags', 'article/tags')->allowCrossDomain();
 		Route::get('catetree', 'category/getArticleSelectCategoryTree')->name('get_cate_tree');
 	});
 
@@ -112,7 +113,6 @@ Route::group('',function () {
 		// 我的评论列表
 		Route::get('comment-list$', 'user/myComments')->name('comment_list');
 		Route::get('favorite-list$', 'user/myFavorites')->name('favorite_list');
-		
 
 		Route::get('<id>$', 'user/home')->name('user_home')->pattern(['id'   => '\d+',]);
 
@@ -124,7 +124,6 @@ Route::group('',function () {
 		Route::get('active$', 'user/active');
 		Route::get('uploadHeadImg$', 'user/uploadHeadImg');
 		
-
 	});
 
 	// auth注册/登录/找回密码/发送验证码
@@ -153,24 +152,14 @@ Route::group('',function () {
 
 	});
 
-	Route::post('language$', 'index/language')->name('language');
 
 	// tag标签
-	Route::get('tag/<ename>$', 'tag/list')->name('tag_list');
-
-
-
 	Route::group('tag', function () {
-		Route::get('list$', 'tag/getTree')->name('tag_tree');
-	});
-
-	Route::group(function () {
-		Route::get('tag$', 'tag/getAllTag')->name('get_all_tag');
-		Route::get('arttag$', 'tag/getArticleTag')->name('get_art_tag');
+		// 一定要写在<ename>$之前
+		Route::get('tree$', 'tag/getTree')->name('tag_tree');
+		Route::get('<ename>$', 'tag/list')->name('tag_list');
 		
 	});
-
-	
 
 	// comment
 	Route::get('index/reply$', 'index/reply')->name('user_reply');

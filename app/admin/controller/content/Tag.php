@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2022-08-14 09:39:01
- * @LastEditTime: 2026-12-06 14:10:04
+ * @LastEditTime: 2026-12-12 21:07:30
  * @LastEditors: TaoLer
  * @Description: 标签控制器
  * @Version: V4.0.0
@@ -101,13 +101,8 @@ class Tag extends AdminBaseController
     public function tree(Request $request): Response
     {
         $result = TagModel::tree();
-        $data = [];
-        if($result['count'] > 0) {
-            foreach($result['data'] as  $v) {
-                $data[] = ['name' => $v['name'],'value' => $v['id']];
-            }
-        }
-        return json(['code' => 0, 'msg' => 'ok','data'=>$data]);
+
+        return json(['code' => 0, 'msg' => 'ok', ...$result]);
     }
 
 }

@@ -178,6 +178,8 @@ ENV;
         Session::clear();
 
         $installer->sendMsg('ok', "安装成功", ['url' => '/'.$modStr.'/index']);
+        // 关闭数据库连接
+        $installer->close();
         
         return;        
     }
