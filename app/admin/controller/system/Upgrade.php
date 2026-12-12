@@ -21,11 +21,9 @@
 namespace app\admin\controller\system;
 
 use Exception;
-use app\admin\controller\AdminBaseController;
 use think\Request;
 use think\Response;
 use think\facade\View;
-use think\facade\Db;
 use think\facade\Config;
 use think\facade\Log;
 use app\common\helper\SqlFile;
@@ -34,6 +32,8 @@ use app\common\facade\HttpHelper;
 use app\common\helper\StrHelper;
 use app\common\helper\FileHelper;
 use taoser\SetArr;
+
+use app\admin\controller\AdminBaseController;
 
 class Upgrade extends AdminBaseController
 {
@@ -44,24 +44,31 @@ class Upgrade extends AdminBaseController
 	public function initialize()
 	{
 		parent::initialize();
-        $this->root_dir = root_path();
-        $this->backup_dir = runtime_path()."update/backup_dir/";
-        $this->upload_dir = runtime_path()."update/upload_dir/";
+
+        $this->root_dir     = root_path();
+        $this->backup_dir   = runtime_path('update' . DIRECTORY_SEPARATOR . 'backup_dir');
+        $this->upload_dir   = runtime_path('update' . DIRECTORY_SEPARATOR . 'upload_dir');
 	}
     
 	
-	/** 升级界面 */
+	/** 升级 */
     public function index()
-    {	//字符隐藏
+    {    
         $systemKey = system_config('system_key');
-		$key = StrHelper::maskString($systemKey, 4, 4);        
+        // 中间字符隐藏，只显示前后各4个字符
+		$key = StrHelper::maskString($systemKey, 4, 4);
+
 		View::assign('key', $key);
-       return View::fetch(); 
+        return View::fetch(); 
     }
 
+    /**
+     * 升级过程
+     */
     public function process(Request $request)
     {
         $data = $request->get(['app_id','version','count','description']);
+
         View::assign('app', $data);
         return View::fetch();
     }
@@ -103,7 +110,7 @@ class Upgrade extends AdminBaseController
         //     Db::name('system')->cache('system')->update(['clevel'=>$cy->level,'id'=>1]);
         // }
         
-        if(empty(system_config('system_key'))){
+        if(empty(system_config('system_key'))) {
             return json(['code' => 2, 'msg' => '请检查key是否正确？']);
         }
 
@@ -116,45 +123,49 @@ class Upgrade extends AdminBaseController
 	}
 	
     /**
-     * 在线更新
+     * 在线SSE更新
      * 1.提交接口 2.下载数据包 3.备份 4.升级 5.升级失败回滚 6.清理缓存
      */
-    public function upload(Request $request)
+    public function start(Request $request)
     {
         // 清空所有输出缓冲区
         while (ob_get_level() > 0) {
             ob_end_clean();
         }
 
+        // 这行代码设置 HTTP 响应的 Content-Type 为 text/event-stream，这是服务器发送事件（SSE）的 MIME 类型。
         header('Content-Type: text/event-stream; charset=utf-8');
+        // 这行代码设置 HTTP 响应的 Cache-Control 为 no-cache，告诉浏览器不要缓存此响应。
         header('Cache-Control: no-cache, no-store');
+        // 这行代码设置 HTTP 响应的 Connection 为 keep-alive，保持长连接，以便服务器可以持续发送事件到客户端。
         header('Connection: keep-alive');
+        // 这行代码设置 HTTP 响应的自定义头部 X-Accel-Buffering 为 no，用于禁用某些代理或 Web 服务器（如 Nginx）的缓冲。这有助于确保服务器发送事件在传输过程中不会受到缓冲影响。
         header('X-Accel-Buffering: no'); // Nginx 关键
 
         // 防止超时（生产谨慎）
         set_time_limit(0);
         ignore_user_abort(true);
+
         // 初始化进度
         $progress = 0;
+        // 是否回滚备份
+        $isBackup = false;
 
-        // $appId = $request->post('app_id/d');
-        // $version = $request->post('version');
+        $appId = $request->get('app_id/d');
+        $version = $request->get('version');
+
         try {
 
-            $appId = $request->get('app_id/d');
-            $version = $request->get('version');
-   
             $this->sendSse('warning', '升级过程中不要关闭本页面！',['progress' => $progress]);
             $this->sendSse('info',  "V{$version}升级开始！",['progress' => $progress]);
 
             if(empty($appId) || empty($version)) {
                 throw new Exception('请填写正确的appid和version');
-                // return json(['code'=>-1,'msg'=>'请填写正确的appid和version']);
             }
             
-            Log::channel('update')->info('update:{type} {progress} {msg}', ['type' => 'check', 'progress'=>$progress . '%','msg'=>'===>升级检测开始===>']);
             $progress = 1;
             $this->sendSse('info',  "链接服务器！",['progress' => $progress]);
+
             $result = HttpHelper::withHost()->post('/v2/upgrade/api', [
                 'url'       => system_config('domain'),
                 'key'       => system_config('system_key'),
@@ -164,41 +175,40 @@ class Upgrade extends AdminBaseController
             // 判断服务请求状态
             if(!HttpHelper::ok()){
                 throw new Exception(HttpHelper::getLastError());
-                // return json(['code' => 1, 'msg' => HttpHelper::getLastError()]);
             }
+
             $progress = 2;
             $this->sendSse('info',  "服务器链接成功！",['progress' => $progress]);
 
             $app = $result->toJson();
             if($app->code != 0) {
                 throw new Exception($app->msg);
-                // return json(['code' => 1, 'msg' => $app->msg]);
             }
+
             $progress = 3;
             $this->sendSse('info',  "请求远程文件！",['progress' => $progress]);
+
             // 判断远程文件是否可用存在
-            if(!FileHelper::checkRemoteFile($app->data->src)){
-                throw new Exception('获取远程文件失败');
-                // return json(['code' => 1, 'msg' => '获取远程文件失败']);
+            if(!FileHelper::checkRemoteFile($app->data->src)) {
+                throw new Exception('远程文件不存在');
             }
+
             $progress = 4;
             $this->sendSse('info',  "远程文件可用，创建升级目录！",['progress' => $progress]);
-            Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'check ok','progress'=>$progress . '%','msg'=>'===>远程文件可用===>']);
 
             $upload_dir = FileHelper::getDirPath($this->upload_dir); // 拼接升级文件暂存路径
             FileHelper::mkdirs($upload_dir);
+
             $progress = 5;
-            $this->sendSse('info',  "升级目录创建成功，下载升级包！",['progress' => $progress]);
-            $progress = 50;
-            throw new Exception('升级包下载失败');
+            $this->sendSse('info',  "目录创建成功，下载升级包！",['progress' => $progress]);
 
             //把远程文件放入本地
             $package_file = $upload_dir . 'taoler_' . $app->data->version . '.zip';  //本地zip文件
         
             FileHelper::downloadFile($app->data->src, $package_file);
 
-            //记录下日志
-            Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'success','progress'=>'20%','msg'=>'下载升级包' . $app->data->version . '成功！']);
+            $progress = 10;
+            $this->sendSse('info',  "升级包下载成功,开始备份！",['progress' => $progress]);
 
             //  排除备份目录
             $ex = array('.git','.idea','runtime','data','addons','config','extend','mysql','public','vendor','view');  
@@ -206,82 +216,77 @@ class Upgrade extends AdminBaseController
             //升级前备份代码
             FileHelper::copyDir($this->root_dir, $this->backup_dir, $ex);
 
-            Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'success','progress'=>'30%','msg'=>'备份成功！']);
+            $progress = 15;
+            $this->sendSse('info',  "备份成功,解压升级包！",['progress' => $progress]);
 
             // 2.解压升级包
-            $zipDir = strstr($package_file, '.zip',true);   //返回文件名后缀前的字符串
-            $zipPath = FileHelper::getDirPath($zipDir);  //转换为带/的路径 压缩文件解压到的路径
+            $zipDir = strstr($package_file, '.zip',true); //返回文件名后缀前的字符串
+            $zipPath = FileHelper::getDirPath($zipDir);  // 转换为带/的路径 压缩文件解压到的路径
             
             FileHelper::unZip($package_file, $zipPath, true);
 
-            Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'success','progress'=>'40%','msg'=>'升级包解压成功！']);
+            $progress = 30;
+            $this->sendSse('info',  "解压升级包成功,开始升级sql！",['progress' => $progress]);
+   
 
             // 2.升级sql操作
-            $upSql = $zipPath . "data/update/{$version}.sql";
-            if(file_exists($upSql)) {
-                SqlFile::dbExecute($upSql);
+            $updataSqlFile = $zipPath . "data/update/{$version}.sql";
+            if(file_exists($updataSqlFile)) {
+                SqlFile::dbExecute($updataSqlFile);
                 //删除sql语句
-                unlink($upSql);
+                unlink($updataSqlFile);
             }
 
-            //升级前的写入文件权限检查
+            $progress = 50;
+            $this->sendSse('info',  "升级sql执行成功,进行代码写入校验！",['progress' => $progress]);
+
+            // 升级前的写入文件权限检查
 			$allUpdateFiles = FileHelper::getDirAllFiles($zipPath);
 			if (empty($allUpdateFiles)) {
                 throw new Exception('无可更新文件。');
             }
-            
-			foreach ($allUpdateFiles as $updateFile) {
-				$coverFile  = ltrim(str_replace($zipPath, '', $updateFile), DIRECTORY_SEPARATOR);
-				$dirPath    = dirname('../'.$coverFile);
-				if (file_exists('../'.$coverFile)) {
-					if (!is_writable('../'.$coverFile)) {
-                        throw new Exception($coverFile . '无写入权限');
-                    }
-				} else {
-					if (!is_dir($dirPath)) @mkdir($dirPath, 0777, true);
-					if (!is_writable($dirPath)) {
-                        throw new Exception($dirPath . '无写入权限');
-                    }
-				}
-			}
+            // 升级中设置的中间路径
+            $midpath = FileHelper::getDirPath('runtime/update/upload_dir/taoler_' . $version);
+			foreach ($allUpdateFiles as $file) {
+                // 替换中间路径为空字符串，得到目标文件路径
+				$targetFile  = ltrim(str_replace($midpath, '', $file), DIRECTORY_SEPARATOR);
+                $targetDir = dirname($targetFile);
 
-            $copyResult = FileHelper::copyDir($zipPath, $this->root_dir);
-
-            if (!$copyResult) {
-                // 回滚备份
-                //php代码回滚 升级前备份的代码
-                FileHelper::copyDir($this->backup_dir, $this->root_dir);
-
-                return json(['code' => -1, 'msg' => '代码更新失败']);
-            }
-
-            Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'success','progress'=>'70%','msg'=>'升级文件执行成功！']);
-
-
-            //清除
-            FileHelper::deleteDir($this->upload_dir);
-            FileHelper::deleteDir($this->backup_dir);
-
-
-            //清除废弃目录和文件
-            $delFiles = '../runtime/remove.txt';
-            if(file_exists($delFiles)){
-                $str = file_get_contents($delFiles); //将整个文件内容读入到一个字符串中
-                $str = str_replace("\r\n",",",$str);
-                $delArr = explode(',',$str);
-                foreach($delArr as $v){
-                    if(is_dir($v)){
-                        //删除文件夹
-                        FileHelper::deleteDir($v.'/',true);
-                    } else {
-                        //删除文件
-                        if(file_exists($v)){
-                            unlink($v);
-                        }
+				// 先保证目标目录存在
+                if (!is_dir($targetDir)) {
+                    if (!mkdir($targetDir, 0755, true)) {
+                        throw new Exception("目录 {$targetDir} 创建失败");
                     }
                 }
-                unlink($delFiles);
-            }
+
+                // 目录必须可写
+                if (!is_writable($targetDir)) {
+                    throw new Exception("目录 {$targetDir} 无写入权限");
+                }
+
+                // 文件已存在：校验文件可写（覆盖）
+                if (file_exists($targetFile)) {
+                    if (!is_writable($targetFile)) {
+                        throw new Exception("文件 {$targetFile} 无写入权限");
+                    }
+                }
+			}
+
+            $progress = 70;
+            $this->sendSse('info',  "代码写入校验成功，开始更新代码！",['progress' => $progress]);
+
+            // throw new Exception('程序以为终止');
+            // 打开备份回滚，升级失败时回滚备份
+            $isBackup = true;
+            FileHelper::copyDir($zipPath, $this->root_dir);
+            // 关闭备份回滚，升级成功后删除备份（走到这里说明升级文件成功）
+            $isBackup = false;
+
+            $progress = 90;
+            $this->sendSse('info',  "代码更新成功,开始清理旧文件！",['progress' => $progress]);
+
+            //清除
+            FileHelper::deleteDir($this->backup_dir);
 
             //更新系统的版本号了
             //更新php的版本号了(应该跟svn／git的版本号一致)
@@ -290,17 +295,24 @@ class Upgrade extends AdminBaseController
                 'version'    => $version
             ]);
 
+            $progress = 100;
+            $this->sendSse('info',  "升级成功！",['progress' => $progress]);
+
             Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'success','progress'=>'100%','msg'=>'升级成功！']);
             
-            //清理缓存
-            return json(['code'=>0,'msg'=>'升级成功']);
-
 
         } catch (Exception $e) {
-
+            // 回滚备份
+            if($isBackup){
+                FileHelper::copyDir($this->backup_dir, $this->root_dir);
+            }
+            
             $this->sendSse('error', '进程终止：'.$e->getMessage(), ['progress' => $progress]);
+            Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'error','progress' => $progress . '%','msg' => '进程终止：'.$e->getMessage()]);
 
-            // return json(['code' => 1, 'msg' => $e->getMessage()]);
+        } finally {
+            // 清除临时升级包目录
+            FileHelper::deleteDir($this->upload_dir);
         }
 		
     }
@@ -358,18 +370,51 @@ class Upgrade extends AdminBaseController
         return json(['code'=>0,'msg'=>'升级成功']);
     }
 
-    protected function sendSse(string $type, string $msg, array $extra = [])
+    /**
+     * 发送sse消息
+     *
+     * @param string $type 消息类型
+     * @param string $msg 消息内容
+     * @param array $extra 额外参数
+     * @return void
+     */
+    protected function sendSse(string $type, string $msg, array $extra = []): void
     {
         $data = array_merge(['type' => $type, 'msg' => $msg], $extra);
         $data['datetime'] = date('Y-m-d H:i:s');
 
         echo "data: " . json_encode($data, JSON_UNESCAPED_UNICODE) . "\n\n";
+        // 刷新缓冲区
         if (ob_get_level() > 0) {
             ob_flush();
         }
+        // 将输出缓冲区的内容立即发送到客户端
         flush();
-
-        usleep(10000); // 轻微延迟，看得清进度（可删除）
+        // 休眠 10 毫秒（ms）, 轻微延迟0.01秒，看得清进度（可删除）
+        usleep(10000);
     }
+
+    // 清除废弃目录和文件
+    public function clearRemoveFiles() {
+        $delFiles = '../runtime/remove.txt';
+        if(file_exists($delFiles)){
+            $str = file_get_contents($delFiles); //将整个文件内容读入到一个字符串中
+            $str = str_replace("\r\n",",",$str);
+            $delArr = explode(',',$str);
+            foreach($delArr as $v){
+                if(is_dir($v)){
+                    //删除文件夹
+                    FileHelper::deleteDir($v.'/');
+                } else {
+                    //删除文件
+                    if(file_exists($v)){
+                        unlink($v);
+                    }
+                }
+            }
+            unlink($delFiles);
+        }
+    }
+
 
 }

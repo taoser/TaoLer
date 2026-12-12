@@ -91,21 +91,16 @@
 <script>
 
 	const PROCESS_URL = MODULE_NAME + '/system/upgrade/process';
-
-	const SAVE_KEY = MODULE_NAME + '/system/upgrade/saveKey';
-
 	const UPGRADE_CHECK = MODULE_NAME + '/system/upgrade/check';
-	const UPGRADE_UPLOAD = MODULE_NAME + '/system/upgrade/upload';
-	const UPGRADE_KEY = MODULE_NAME + '/system/upgrade/key';
-	
+	const UPGRADE_START = MODULE_NAME + '/system/upgrade/start';
+	const SAVE_KEY = MODULE_NAME + '/system/upgrade/saveKey';
 	const UPGRADE_ZIP = MODULE_NAME + '/system/upgrade/uploadzip';
 
-	layui.use(['toast','notify','popup'], function(){
+	layui.use(['toast','popup'], function(){
 		var $ = layui.jquery
 		,layer = layui.layer
 		,form = layui.form
 		,upload = layui.upload;
-		var notify = layui.notify;
 		var toast = layui.toast;
 		let popup = layui.popup;
 		var util = layui.util;
@@ -116,7 +111,6 @@
 			$.get(UPGRADE_CHECK, function (res) {
 				// layer.close(loading);
 				if (res.code === 0) {
-
 					// 跳转升级页面
 					layer.open({
 						type: 2,
@@ -124,22 +118,6 @@
 						area: ['600px', '700px'],
 						content: PROCESS_URL + '?app_id=' + res.data.app_id + '&version=' + res.data.version +'&count='+res.data.count +'&description=' + res.data.description,
 					})
-
-
-					// 更新系统
-					// layer.confirm('<span style="color:red">'+ res.data.count +'</span>个版本可更新，当前<span style="color:red">v' + res.data.version + '</span>升级说明：<span style="color:red">[' + res.data.description + ']</span>',
-					// 	{icon: 3, title:'升级系统', btn: ['确定升级', '取消'], area: ['550px', '300px'] },
-					// 	function(index) {
-					// 		// 更新系统
-					// 		// uploads(res.data.app_id, res.data.version);
-
-							
-					// 	},
-					// 	function(index){
-					// 		// 取消升级
-					// 		layer.close(index);
-					// 	}
-					// )
 
 				} else if (res.code === 1) { // 已件最新版本
 					toast.info({title:"通知消息", message: res.msg, position: 'topCenter'})
@@ -155,18 +133,18 @@
 		});
 
 		//更新
-		function uploads(app_id, version) {
-			var load = layer.load();
-			$.post(UPGRADE_UPLOAD, {app_id: app_id, version: version}, function (res){
-				layer.close(load);
-				if (res.code) {
-					return popup.failure(res.msg);
-				}
-				return popup.success(res.msg, function() {
-					location.reload()
-				});
-			});
-		}
+		// function uploads(app_id, version) {
+		// 	var load = layer.load();
+		// 	$.post(UPGRADE_START, {app_id: app_id, version: version}, function (res){
+		// 		layer.close(load);
+		// 		if (res.code) {
+		// 			return popup.failure(res.msg);
+		// 		}
+		// 		return popup.success(res.msg, function() {
+		// 			location.reload()
+		// 		});
+		// 	});
+		// }
 
 
 		// 保存key

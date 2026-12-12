@@ -4,28 +4,28 @@
 
 {block name="body"}
 
+<div class="mainBox" id="main-box">
+    <div style="box-sizing: border-box; padding: 20px; position: fixed; background-color: #fcfbfb; width: 100%;">
+        <div id="app_id">共计<span style="color: red;">{$app.count}</span>个版本可更新，当前可升级至<span style="color: red;"> v{$app.version}, 升级过程中不要关闭本页面！</span></div>
+        <div id="description">升级说明：[{$app.description}]</div>
+        <div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="install-filter-progress">
+            <div class="layui-progress-bar" lay-percent="0%"></div>
+        </div>
+    </div>
+    <div class="main-container" style="background-color: #050505;color:#fff; min-height: calc(100vh - 120px); padding: 20px; margin-top: 100px;">
+        <div id="log"></div>
+    </div>
+</div>
+
 <div class="layui-form" lay-filter="form">
-	<div class="mainBox">
-		<div class="main-container" style="background-color: #050505;color:#fff;height: 100%; padding: 20px;">
-             <div id="app_id">共计<span style="color: red;">{$app.count}</span>个版本可更新，当前可升级至<span style="color: red;">v{$app.version}</span></div>
-            <div id="description">升级说明：[{$app.description}]</div>
-
-			<div class="layui-progress layui-progress-big" lay-showpercent="true" lay-filter="install-filter-progress">
-                <div class="layui-progress-bar" lay-percent="0%"></div>
-            </div>
-           
-            <div id="log"></div>
-		</div>
-	</div>
-
 	<div class="bottom">
 		<div class="button-container">
-			<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit=""
+			<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit="" id="upgrade-btn"
 				lay-filter="install">
 				<i class="layui-icon layui-icon-ok"></i>
-				确定升级
+				开始升级
 			</button>
-			<button type="reset" class="pear-btn pear-btn-sm">
+			<button type="submit" class="pear-btn pear-btn-sm" lay-submit="" lay-filter="install-cancel">
 				<i class="layui-icon layui-icon-refresh"></i>
 				取消
 			</button>
@@ -37,9 +37,11 @@
 
 <script>
 
-    const UPLOAD_URL = MODULE_NAME + '/system/upgrade/upload';
-
     const logEl = document.getElementById('log');
+    const upgradeBtn = document.getElementById('upgrade-btn');
+    const mainBox = document.getElementById('main-box');
+
+    const START_URL = MODULE_NAME + '/system/upgrade/start';
 
     layui.use(['form', 'popup'], function(){
         var form = layui.form;
@@ -48,10 +50,20 @@
         let layer = layui.layer;
         let element = layui.element;
 
+        // 开始升级
         form.on('submit(install)', function(data) {
             // 重置日志区域
             logEl.innerHTML = '';
             run();
+            return false;
+        });
+
+        // 取消升级
+        form.on('submit(install-cancel)', function(data) {
+            closeSSE();
+            //关闭当前页
+            parent.layer.close(parent.layer.getFrameIndex(window.name)); 
+            popup.success('升级已取消');
             return false;
         });
 
@@ -67,9 +79,10 @@
                 eventSource = null;
             }
 
+            // 获取当前页面URL参数
             const params = location.search;
 
-            eventSource = new EventSource(UPLOAD_URL + params);
+            eventSource = new EventSource(START_URL + params);
 
             eventSource.onmessage = function (event) {
 
@@ -82,12 +95,18 @@
                     html = '<div>[' + data.datetime + '] ['+ data.type +  ']' + ' ' + data.msg + '</div>';
                 }
 
-                
                 logEl.innerHTML += html;
+                // 自动滚动到最底部
+                mainBox.scrollTop = mainBox.scrollHeight;
 
                 // 设置进度值
                 element.progress('install-filter-progress', data.progress + '%'); // 设置 50% 的进度
   
+            };
+
+            // 关闭事件
+            eventSource.onclose = function(event) {
+                console.log('连接关闭');
             };
 
             // 处理错误事件
@@ -104,9 +123,9 @@
                 eventSource.close();
                 eventSource = null;
             }
-            // isImporting = false;
-            // startBtn.disabled = false;
-            // startBtn.innerHTML = '▶ 开始导入';
+
+            upgradeBtn.disabled = false;
+            upgradeBtn.innerHTML = '▶ 开始升级';
         }
 
         
