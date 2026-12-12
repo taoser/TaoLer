@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-03 10:24:39
+ * @LastEditTime: 2026-12-12 16:16:15
  * @LastEditors: TaoLer
  * @Description: index模块 前台路由
  * @Version: V4.0.0
@@ -143,7 +143,7 @@ Route::group('',function () {
 		})->name('forget_page');
 		
 		Route::post('login$', 'auth/login')->name('user_login');
-		Route::post('register$', 'auth/register')->name('user_register_post');
+		Route::post('register$', 'auth/register')->name('user_register');
 
 		Route::post('forget$', 'auth/forget')->name('user_forget');
 		

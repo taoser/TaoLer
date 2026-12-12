@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2021-12-06 16:04:50
- * @LastEditTime: 2026-12-08 21:58:12
+ * @LastEditTime: 2026-12-12 15:45:39
  * @LastEditors: TaoLer
  * @Description: 网站公共配置
  * @FilePath: \TaoLer\config\taoler.php
@@ -26,19 +26,6 @@ return [
 		// 注册验证类型 1验证码2邮箱3手机短信
 		'regist_type'   => 1,
 		// 登录验证码
-		'login_captcha'   => 0,
-		// 发帖验证码
-		'post_captcha'   => 1,
-		// 显示分类
-        'cate_show'   => 0,
-		// 显示用户归属地简称
-        'area_show'   => 0,
-		// 邮件通知
-        'email_notice'   => 0,
-        // 菜单位置
-        'nav_top'   => 1,
-        // 置顶文章显示方式1列表0滑动
-        'top_show'   => 1,
-
+		'login_captcha' => 0,
 	],
 ];

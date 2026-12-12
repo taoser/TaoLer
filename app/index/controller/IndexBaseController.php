@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <alipay_tao@qq.com>
  * @Date: 2021-12-06 16:04:50
- * @LastEditTime: 2026-09-18 15:26:12
+ * @LastEditTime: 2026-12-12 17:10:56
  * @LastEditors: TaoLer
  * @Description: 前端基础控制器设置
  * @FilePath: \TaoLer\app\index\controller\IndexBaseController.php
@@ -67,8 +67,8 @@ class IndexBaseController extends \app\BaseController
 
 		$user = Db::name('user')
 			->alias('u')
-			->join('user_viprule v', 'v.vip = u.vip')
-			->field('u.id as id,v.id as vid,name,nickname,avatar,sex,area_id,auth,city,phone,email,active,sign,point,u.vip as vip,nick,u.create_time as create_time')
+			->join('user_level l', 'l.id = u.user_level_id')
+			->field('u.id as id,u.name,l.name as level_name,nickname,avatar,sex,area_id,auth,city,phone,email,active,sign,point,u.create_time as create_time')
 			->cache(true)
 			->findOrEmpty($this->uid);
 

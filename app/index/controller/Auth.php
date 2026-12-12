@@ -54,13 +54,13 @@ class Auth extends IndexBaseController
 	 */	
 	public function register(Request $request): Response
     {
-		$data = $request->post(['name','email','password','confirm_password','email_code','captcha']);
+		$data = $request->post(['name','nickname','phone','email','password','confirm_password','email_code','captcha','agreement']);
 		$this->userModel::add($data);
 
 		return json([
 			'code'	=> 0,
 			'msg'	=> '注册成功',
-			'url'	=> (string) url('login_index')
+			'url'	=> (string) url('user_login')
 		]);
     }
 	

@@ -97,7 +97,6 @@ class User extends BaseEntity
         return true;
     }
 
-
     /**
      * 根据标识符查询用户
      *
@@ -273,7 +272,7 @@ class User extends BaseEntity
         }
 
         $data['password'] = PasswordHash::make($data['password']);
-        $data['status'] = Config::get('taoler.config.regist_check');
+        $data['status'] = system_config('register_review');
         $data['nickname'] = $data['name'];
 
         // public/static/avatar的所有图片

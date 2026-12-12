@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <alipay_tao@qq.com>
  * @Date: 2021-12-06 16:04:50
- * @LastEditTime: 2022-06-22 16:19:38
+ * @LastEditTime: 2026-12-12 17:15:02
  * @LastEditors: TaoLer
  * @Description: 搜索引擎SEO优化设置
  * @FilePath: \TaoLer\app\validate\User.php
@@ -59,7 +59,7 @@ class User extends Validate
     //注册验证场景
     public function sceneReg()
     {
-        return $this->only(['name','email','password','confirm_password']);
+        return $this->only(['name','email','password','confirm_password'])->remove('email', 'require');
     }
 
     //后台注册验证场景
