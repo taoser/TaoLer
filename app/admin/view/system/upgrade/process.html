@@ -100,8 +100,17 @@
                 mainBox.scrollTop = mainBox.scrollHeight;
 
                 // 设置进度值
-                element.progress('install-filter-progress', data.progress + '%'); // 设置 50% 的进度
-  
+                element.progress('install-filter-progress', data.progress + '%');
+
+                if(data.type === 'success') {
+                    closeSSE();
+                    layer.close(loading);
+                    popup.success('升级完成', function() {
+                        parent.layer.close(parent.layer.getFrameIndex(window.name));
+                        parent.location.reload();
+                    });
+                }
+                 
             };
 
             // 关闭事件

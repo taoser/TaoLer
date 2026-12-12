@@ -204,6 +204,11 @@ class Upgrade extends AdminBaseController
 
             //把远程文件放入本地
             $package_file = $upload_dir . 'taoler_' . $app->data->version . '.zip';  //本地zip文件
+
+        // 模拟升级完成
+        // $progress = 100;
+        // $this->sendSse('success',  "升级完成！",['progress' => $progress]);
+        // throw new Exception('升级完成');
         
             FileHelper::downloadFile($app->data->src, $package_file);
 
@@ -211,7 +216,7 @@ class Upgrade extends AdminBaseController
             $this->sendSse('info',  "升级包下载成功,开始备份！",['progress' => $progress]);
 
             //  排除备份目录
-            $ex = array('.git','.idea','runtime','data','addons','config','extend','mysql','public','vendor','view');  
+            $ex = ['.git','.idea','runtime','data','addons','config','extend','mysql','public','vendor','view'];
 
             //升级前备份代码
             FileHelper::copyDir($this->root_dir, $this->backup_dir, $ex);
@@ -285,9 +290,6 @@ class Upgrade extends AdminBaseController
             $progress = 90;
             $this->sendSse('info',  "代码更新成功,开始清理旧文件！",['progress' => $progress]);
 
-            //清除
-            FileHelper::deleteDir($this->backup_dir);
-
             //更新系统的版本号了
             //更新php的版本号了(应该跟svn／git的版本号一致)
             //更新数据库的版本号了(应该跟svn／git的版本号一致)
@@ -296,10 +298,11 @@ class Upgrade extends AdminBaseController
             ]);
 
             $progress = 100;
-            $this->sendSse('info',  "升级成功！",['progress' => $progress]);
+            $this->sendSse('success',  "升级完成！",['progress' => $progress]);
 
-            Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'success','progress'=>'100%','msg'=>'升级成功！']);
-            
+            Log::channel('update')->info('update:{type} {progress} {msg}',['type'=>'success','progress'=>'100%','msg'=>'升级完成！']);
+            // 清除备份目录文件
+            FileHelper::deleteDir($this->backup_dir);
 
         } catch (Exception $e) {
             // 回滚备份
