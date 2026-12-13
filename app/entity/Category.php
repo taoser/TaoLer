@@ -4,7 +4,7 @@
  * @Date: 2026-09-05 08:12:25
  * @LastEditTime: 2026-12-02 20:33:19
  * @LastEditors: TaoLer
- * @Description: 分类实体类
+ * @Description: 类别实体类
  * @Version: V4.0.0
  * @FilePath: \TaoLer\app\entity\Category.php
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.

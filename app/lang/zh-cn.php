@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-13 17:38:34
+ * @LastEditTime: 2026-12-13 18:46:27
  * @LastEditors: TaoLer
  * @Description: 中文语音包
  * @Version: V4.0.0
@@ -66,6 +66,8 @@ return [
 	'disable'			=> '禁用',
 	'refresh'			=> '刷新',
 	'add group'			=> '添加分组',
+	'remember'			=> '记住密码',
+	'agreement'			=> '同意',
 	
 	'permission'		=> '权限',
 	'expand'			=> '展开',
