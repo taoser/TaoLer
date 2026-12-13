@@ -13,7 +13,7 @@ return [
 	'control panel'		=> 'Control panel',
 	 
     //message
-	'add'				=> 'add',
+	'add'				=> 'Add',
 	'delete'			=> 'delete',
 	'edit'				=> 'edit',
     'uploads'            => 'Upload',

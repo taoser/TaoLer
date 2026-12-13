@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-03 21:19:51
+ * @LastEditTime: 2026-12-13 08:58:01
  * @LastEditors: TaoLer
  * @Description: 
  * @Version: V4.0.0
@@ -76,7 +76,7 @@ class Category extends BaseModel
 
         return match($lang) {
             'zh-cn', 'zh-tw' => $data['name'],
-            default => $data['ename'],
+            default => ucfirst($data['ename']),
         };
     }
 
