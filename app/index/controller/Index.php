@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-07 22:07:08
+ * @LastEditTime: 2026-12-13 18:20:09
  * @TaoLer: TaoLer
  * @Description: 首页优化版
  * @Version: V4.0.0
@@ -48,6 +48,10 @@ class Index extends IndexBaseController
      */
     public function index(Request $request)
     {
+
+
+
+
 
 		// $t = new \app\entity\Tag();
 		// $data = $t->getArticleList('go', 1, 15);

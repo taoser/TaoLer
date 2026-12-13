@@ -5,6 +5,39 @@ use think\Request;
 use think\facade\Db;
 use think\facade\Session;
 
+
+if(!function_exists('has_table'))
+{
+    /**
+     * 检查数据库表是否存在
+     * @param string $table 表名
+     * @param int $mode 模式，1：第一种方法（适合少数表），2：第二种方法（适合大量表）
+     * @return bool
+     * @throws \think\exception\ValidateException2：第二种方法（适合大量表）
+     */
+    function has_table(string $table, int $mode = 1): bool
+    {
+        // 1. 第一种方法，适合少数表（50个表内） 检查数据库是否存在
+        if($mode == 1) {
+            $tables = Db::connect()->getTables();
+            $exists = in_array($table, $tables);
+        } else{
+            // 2. 第二种方法，适合大量表（50个表以上） 检查数据库是否存在
+            $conn = Db::connect();
+            $cfg = $conn->getConfig();
+            $dbName = $cfg['database'];
+
+            $result = Db::query(
+                "SELECT 1 FROM information_schema.tables WHERE table_schema = ? AND table_name = ? LIMIT 1",
+                [$dbName, $table]
+            );
+            $exists = !empty($result);
+        }
+                
+        return $exists;
+    }
+}
+
 if(!function_exists('system_config'))
 {
     /**

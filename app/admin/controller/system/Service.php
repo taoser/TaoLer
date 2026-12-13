@@ -5,6 +5,7 @@ use think\Request;
 use think\Response;
 use think\facade\Session;
 use think\facade\Lang;
+use think\facade\Db;
 use app\entity\Admin;
 use app\admin\controller\AdminBaseController;
 
@@ -154,25 +155,29 @@ class Service extends AdminBaseController
         $rules = request()->admin->getMenu();
         $menu = array_merge($menu, $rules);
 
-        $menu[] = Session::has('ruleTable') ? [
-            'id'    => 999,
-            'pid'   => 0,
-            'title' => '用户后台',
-            'icon'  => 'layui-icon layui-icon-console',
-            'href'  => (string) url("{$this->adminModuleName}/apps/delete"),
-            'sort'  => 999,
-            'type'  => 1,
-            "openType"  => "_blank",
-        ] : [
-            'id'    => 999,
-            'pid'   => 0,
-            'title' => '管理后台',
-            'icon'  => 'layui-icon layui-icon-console',
-            'href'  => (string) url($this->adminModuleName . "/apps/index"),
-            'sort'  => 999,
-            'type'  => 1,
-            "openType"  => "_blank",
-        ];
+        // 管理菜单
+        $exist = has_table('tao_auth_rule_server');
+        if($exist) {
+            $menu[] = Session::has('ruleTable') ? [
+                'id'    => 999,
+                'pid'   => 0,
+                'title' => '用户后台',
+                'icon'  => 'layui-icon layui-icon-console',
+                'href'  => (string) url("{$this->adminModuleName}/apps/delete"),
+                'sort'  => 999,
+                'type'  => 1,
+                "openType"  => "_blank",
+            ] : [
+                'id'    => 999,
+                'pid'   => 0,
+                'title' => '管理后台',
+                'icon'  => 'layui-icon layui-icon-console',
+                'href'  => (string) url($this->adminModuleName . "/apps/index"),
+                'sort'  => 999,
+                'type'  => 1,
+                "openType"  => "_blank",
+            ];
+        }
 
         $menu[] = [
             'id'    => 1000,
@@ -189,5 +194,8 @@ class Service extends AdminBaseController
         
         return json($menu);
     }
+
+
+    
 
 }
