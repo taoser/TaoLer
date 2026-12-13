@@ -44,9 +44,9 @@
 	<div class="layui-card" style="position: fixed; top: 0px;left: 0px;z-index: 1000;">
 		<div class="layui-card-body">
 			<div class="layui-btn-group">
-				<button class="layui-btn layui-btn-sm" id="saveAuth">保存权限</button>
-				<button class="layui-btn layui-btn-sm layui-btn-primary" id="expandAll">全部展开</button>
-				<button class="layui-btn layui-btn-sm layui-btn-primary" id="collapseAll">全部收起</button>
+				<button class="layui-btn layui-btn-sm" id="saveAuth">{:lang('save')}</button>
+				<button class="layui-btn layui-btn-sm layui-btn-primary" id="expandAll">{:lang('expand all')}</button>
+				<button class="layui-btn layui-btn-sm layui-btn-primary" id="collapseAll">{:lang('collapse all')}</button>
 			</div>
 		</div>
 	</div>
@@ -61,11 +61,11 @@
 			<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit="" id="save"
 				lay-filter="user-save">
 				<i class="layui-icon layui-icon-ok"></i>
-				提交
+				{:lang('submit')}
 			</button>
 			<button type="reset" class="pear-btn pear-btn-sm">
 				<i class="layui-icon layui-icon-refresh"></i>
-				重置
+				{:lang('reset')}
 			</button>
 		</div>
 	</div>

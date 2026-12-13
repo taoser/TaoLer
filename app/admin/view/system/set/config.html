@@ -71,7 +71,7 @@ layui.use(['form','jquery','layer','laydate','upload'],function(){
                 // 开关：1开启 0关闭；兼容value为null
                 const chk = String(item.value ?? '0') === '1' ? 'checked' : '';
                 var isHidden = item.is_hidden ? 'disabled':'';
-                html += `<input type="checkbox" name="${item.name}" lay-skin="switch" ${chk} ${isHidden} lay-text="开启|关闭">`;
+                html += `<input type="checkbox" name="${item.name}" lay-skin="switch" ${chk} ${isHidden} lay-text="{:lang("enable")}|{:lang("disable")}">`;
                 break;
             case 'radio':
                 for(var i=0;i<opts.length;i++){
@@ -100,23 +100,23 @@ layui.use(['form','jquery','layer','laydate','upload'],function(){
                 break;
             case 'year':
                 // 日期：value存日期字符串，laydate渲染
-                html += `<input class="layui-input cfg-layyear" name="${item.name}" value="${item.value||''}" readonly placeholder="请选择年份">`;
+                html += `<input class="layui-input cfg-layyear" name="${item.name}" value="${item.value||''}" readonly placeholder="{:lang('select year')}">`;
                 break;
             case 'month':
                 // 日期：value存日期字符串，laydate渲染
-                html += `<input class="layui-input cfg-laymonth" name="${item.name}" value="${item.value||''}" readonly placeholder="请选择月份">`;
+                html += `<input class="layui-input cfg-laymonth" name="${item.name}" value="${item.value||''}" readonly placeholder="{:lang('select month')}">`;
                 break;
             case 'date':
                 // 日期：value存日期字符串，laydate渲染
-                html += `<input class="layui-input cfg-laydate" name="${item.name}" value="${item.value||''}" readonly placeholder="请选择日期">`;
+                html += `<input class="layui-input cfg-laydate" name="${item.name}" value="${item.value||''}" readonly placeholder="{:lang('select day')}">`;
                 break;
             case 'time':
                 // 日期：value存日期字符串，laydate渲染
-                html += `<input class="layui-input cfg-laytime" name="${item.name}" value="${item.value||''}" readonly placeholder="请选择时间">`;
+                html += `<input class="layui-input cfg-laytime" name="${item.name}" value="${item.value||''}" readonly placeholder="{:lang('select time')}">`;
                 break;
             case 'datetime':
                 // 日期：value存日期字符串，laydate渲染
-                html += `<input class="layui-input cfg-laydatetime" name="${item.name}" value="${item.value||''}" readonly placeholder="请选择日期时间">`;
+                html += `<input class="layui-input cfg-laydatetime" name="${item.name}" value="${item.value||''}" readonly placeholder="{:lang('select datetime')}">`;
                 break;
             case 'phone':
                 html += `<input type="text" name="${item.name}" value="${item.value||''}" lay-verify="required|phone" class="layui-input">`;
@@ -140,7 +140,7 @@ layui.use(['form','jquery','layer','laydate','upload'],function(){
                     html += '<div class="kv-row">' +
                         '<input type="text" class="layui-input kv-key" placeholder="键(Key)" value="" style="flex:1;">' +
                         '<input type="text" class="layui-input kv-value" placeholder="值(Value)" value="" style="flex:1;">' +
-                        '<button type="button" class="layui-btn layui-btn-sm layui-btn-danger kv-del">删除</button>' +
+                        '<button type="button" class="layui-btn layui-btn-sm layui-btn-danger kv-del">{:lang("delete")}</button>' +
                         '</div>';
                 } else {
                     obj.forEach(function(v){
@@ -148,7 +148,7 @@ layui.use(['form','jquery','layer','laydate','upload'],function(){
                         html += '<div class="kv-row">' +
                             '<input type="text" class="layui-input kv-key" placeholder="键(Key)" value="' + k + '" style="flex:1;">' +
                             '<input type="text" class="layui-input kv-value" placeholder="值(Value)" value="' + v[k] + '" style="flex:1;">' +
-                            '<button type="button" class="layui-btn layui-btn-sm layui-btn-danger kv-del">删除</button>' +
+                            '<button type="button" class="layui-btn layui-btn-sm layui-btn-danger kv-del">{:lang("delete")}</button>' +
                             '</div>';
                         }
                     });

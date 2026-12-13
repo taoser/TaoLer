@@ -5,9 +5,9 @@
 		<div class="mainBox">
 			<div class="main-container">
 			<div class="layui-form-item  layui-form-text">
-			<label class="layui-form-label">压缩包</label>
+			<label class="layui-form-label">zip</label>
 			<div class="layui-input-inline">
-				<input type="text" name="addons_src" lay-verify="required" placeholder="请上传zip包" autocomplete="off" class="layui-input" >
+				<input type="text" name="addons_src" lay-verify="required" placeholder="zip" autocomplete="off" class="layui-input" >
 			</div>
 			</div>
 			<div class="layui-form-item  layui-form-text">
@@ -22,11 +22,11 @@
 			<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit=""
 					lay-filter="addon-save">
 				<i class="layui-icon layui-icon-ok"></i>
-				提交
+				{:lang('submit')}
 			</button>
 			<button type="reset" class="pear-btn pear-btn-sm">
 				<i class="layui-icon layui-icon-refresh"></i>
-				重置
+				{:lang('reset')}
 			</button>
 			</div>
 		</div>

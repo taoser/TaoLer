@@ -9,19 +9,19 @@
 		<form class="layui-form">
 			<div class="layui-row layui-col-space15">
 				<div class="layui-col-md3">
-					<label class="layui-form-label">账号</label>
+					<label class="layui-form-label">{:lang('account')}</label>
 					<div class="layui-input-block">
-						<input type="text" name="account" placeholder="请输入用户名/手机号/邮箱" class="layui-input">
+						<input type="text" name="account" placeholder="{:lang('username/phone/email')}" class="layui-input">
 					</div>
 				</div>
 				<div class="layui-col-md2">
 					<button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="user-query">
 						<i class="layui-icon layui-icon-search"></i>
-						查询
+						{:lang('query')}
 					</button>
 					<button type="reset" class="pear-btn pear-btn-md">
 						<i class="layui-icon layui-icon-refresh"></i>
-						重置
+						{:lang('refresh')}
 					</button>
 				</div>
 			</div>
@@ -38,7 +38,7 @@
 <script type="text/html" id="user-toolbar">
 	<button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add" permission="system.admin.add">
 		<i class="layui-icon layui-icon-add-1"></i>
-		新增
+		{:lang('add')}
 	</button>
 </script>
 
@@ -100,25 +100,25 @@
 					width: 60
 				},
 				{
-					title: '头像',
+					title: "{:lang('avatar')}",
 					field: 'avatar',
 					align: 'center',
 					width: 80,
 					templet: '#imgTpl'
 				},
 				{
-					title: '账号',
+					title: "{:lang('account')}",
 					field: 'username',
 					width: 100
 				},
 				{
-					title: '电话',
+					title: "{:lang('mobile')}",
 					field: 'mobile',
 					align: 'center',
 					width: 120
 				},
 				{
-					title: '邮箱',
+					title: "{:lang('email')}",
 					field: 'email'
 				},
 				{
@@ -127,29 +127,29 @@
 					align: 'center'
 				},
 				{
-					title: '注册',
+					title: "{:lang('create time')}",
 					field: 'create_time',
 					align: 'center'
 				},
 				{
-					title: '登录时间',
+					title: "{:lang('last login time')}",
 					field: 'last_login_time',
 					align: 'center'
 				},
 				{
-					title: '备注',
+					title: "{:lang('remarks')}",
 					field: 'remarks',
 					align: 'center'
 				},
 				{
-					title: '状态',
+					title: "{:lang('status')}",
 					field: 'check',
 					align: 'center',
 					width: 95,
 					templet: '#user-enable'
 				},
 				{
-					title: '操作',
+					title: "{:lang('operation')}",
 					align: 'center',
 					width: 130,
 					templet: '#user-bar-template'
@@ -165,7 +165,7 @@
 			skin: 'line',
 			toolbar: '#user-toolbar',
 			defaultToolbar: [{
-				title: '刷新',
+				title: "{:lang('refresh')}",
 				layEvent: 'refresh',
 				icon: 'layui-icon-refresh',
 			}, 'filter', 'print', 'exports'],
@@ -224,7 +224,7 @@
 		let add = function() {
 			layer.open({
 				type: 2,
-				title: '新增',
+				title: "{:lang('add')}",
 				shade: 0.1,
 				area: ['500px', '550px'],
 				content: ADMIN_ADD
@@ -234,7 +234,7 @@
 		let edit = function(obj) {
 			layer.open({
 				type: 2,
-				title: '修改',
+				title: "{:lang('edit')}",
 				shade: 0.1,
 				area: ['500px', '550px'],
 				content: ADMIN_EDIT + '?id=' + obj.data.id
@@ -242,7 +242,7 @@
 		}
 
 		window.remove = function(obj) {
-			layer.confirm('确定要删除该用户', {
+			layer.confirm("{:lang('confirm delete')}", {
 				icon: 3,
 				title: '提示'
 			}, function(index) {

@@ -1,7 +1,7 @@
 <!--
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-05 12:59:10
+ * @LastEditTime: 2026-12-13 15:42:38
  * @LastEditors: TaoLer
  * @Description: 
  * @Version: V4.0.0
@@ -18,33 +18,33 @@
 		<div class="main-container">
 
 			<div class="layui-form-item">
-				<label class="layui-form-label">账号</label>
+				<label class="layui-form-label">{:lang('username')}</label>
 				<div class="layui-input-block">
 					<input type="text" name="username" disabled lay-verify="required|username" class="layui-input layui-disabled" >
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">电话</label>
+				<label class="layui-form-label">{:lang('mobile')}</label>
 				<div class="layui-input-block">
 					<input type="text" name="mobile" lay-verify="required|phone" autocomplete="off" placeholder="请输入电话" class="layui-input">
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">邮箱</label>
+				<label class="layui-form-label">{:lang('email')}</label>
 				<div class="layui-input-block">
 					<input type="text" name="email" lay-verify="required|email" autocomplete="off" class="layui-input">
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">密码</label>
+				<label class="layui-form-label">{:lang('password')}</label>
 				<div class="layui-input-block">
 					<input type="password" name="password" lay-verify="" autocomplete="off" class="layui-input">
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">备注</label>
+				<label class="layui-form-label">{:lang('remarks')}</label>
 				<div class="layui-input-block">
-					<textarea name="remarks" placeholder="请输入内容" class="layui-textarea"></textarea>
+					<textarea name="remarks" placeholder="{:lang('remarks')}" class="layui-textarea"></textarea>
 				</div>
 			</div>
 		</div>
@@ -55,11 +55,11 @@
 			<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit=""
 				lay-filter="user-save">
 				<i class="layui-icon layui-icon-ok"></i>
-				提交
+				{:lang('submit')}
 			</button>
 			<button type="reset" class="pear-btn pear-btn-sm">
 				<i class="layui-icon layui-icon-refresh"></i>
-				重置
+				{:lang('reset')}
 			</button>
 		</div>
 	</div>

@@ -70,7 +70,7 @@
                     {/case}
 
                     {case bool}
-                    <input type="checkbox" name="{$name}" lay-skin="switch" lay-text="开启|关闭" lay-verify="{$item.layui_rule}" {if $item.value}checked{/if}>
+                    <input type="checkbox" name="{$name}" lay-skin="switch" lay-text="{:lang('enable')}|{:lang('disable')}" lay-verify="{$item.layui_rule}" {if $item.value}checked{/if}>
                     {/case}
                     
                     {case text}

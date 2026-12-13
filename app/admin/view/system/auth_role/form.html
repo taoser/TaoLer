@@ -18,21 +18,21 @@
 			<!-- 隐藏id，编辑时有值，新增为空 -->
     		<input type="hidden" name="id" value="">
 			<div class="layui-form-item">
-				<label class="layui-form-label">名称</label>
+				<label class="layui-form-label">{:lang('name')}</label>
 				<div class="layui-input-block">
-					<input type="text" name="name" lay-verify="required" autocomplete="off" placeholder="请输入名称" class="layui-input">
+					<input type="text" name="name" lay-verify="required" autocomplete="off" placeholder="{:lang('name')}" class="layui-input">
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">序号</label>
+				<label class="layui-form-label">{:lang('sort')}</label>
 				<div class="layui-input-block">
-					<input type="text" name="sort" lay-verify="required|number" autocomplete="off" placeholder="请输入序号" class="layui-input">
+					<input type="text" name="sort" lay-verify="required|number" autocomplete="off" placeholder="{:lang('sort')}" class="layui-input">
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">备注</label>
+				<label class="layui-form-label">{:lang('remarks')}</label>
 				<div class="layui-input-block">
-					<textarea name="remark" lay-verify="required" autocomplete="off" placeholder="请输入备注" class="layui-textarea"></textarea>
+					<textarea name="remark" lay-verify="required" autocomplete="off" placeholder="{:lang('remarks')}" class="layui-textarea"></textarea>
 				</div>
 			</div>
 
@@ -44,11 +44,11 @@
 			<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit=""
 				lay-filter="user-save">
 				<i class="layui-icon layui-icon-ok"></i>
-				提交
+				{:lang('submit')}
 			</button>
 			<button type="reset" class="pear-btn pear-btn-sm">
 				<i class="layui-icon layui-icon-refresh"></i>
-				重置
+				{:lang('reset')}
 			</button>
 		</div>
 	</div>

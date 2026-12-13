@@ -9,9 +9,9 @@
 		<form class="layui-form">
 			<div class="layui-form-item">
 				<div class="layui-form-item layui-inline">
-					<label class="layui-form-label">名称</label>
+					<label class="layui-form-label">{:lang("name")}</label>
 					<div class="layui-input-inline">
-						<input type="text" name="app_name" placeholder="插件/标题/描述/作者" class="layui-input">
+						<input type="text" name="app_name" placeholder="{:lang('plugin/title/description/author')}" class="layui-input">
 					</div>
 				</div>
 				<div class="layui-form-item layui-inline">
@@ -37,9 +37,9 @@
 
 <script type="text/html" id="toolbar">
 	<div class="pear-btn-group">
-		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'all'){ }} pear-btn-primary {{# } }}" lay-event="all">全部</button>
-		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'free'){ }} pear-btn-primary {{# } }}" lay-event="free">免费</button>
-		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'installed'){ }} pear-btn-primary {{# } }}" lay-event="installed">已安装</button>
+		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'all'){ }} pear-btn-primary {{# } }}" lay-event="all">{:lang("all")}</button>
+		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'free'){ }} pear-btn-primary {{# } }}" lay-event="free">{:lang("free")}</button>
+		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'installed'){ }} pear-btn-primary {{# } }}" lay-event="installed">{:lang("installed")}</button>
 		<button class="pear-btn pear-btn-sm pear-btn-danger " lay-event="add">离线安装</button>
 	</div>
 </script>
@@ -49,7 +49,7 @@
 </script>
 
 <script type="text/html" id="plgin-status">
-	<input type="checkbox" name="{{d.name}}" lay-skin="switch" lay-filter="enable" lay-text="启动|禁用" {{#  if(d.status == 1){ }} checked {{#  } }}>
+	<input type="checkbox" name="{{d.name}}" lay-skin="switch" lay-filter="enable" lay-text="{:lang("enable")}|{:lang("disable")}" {{#  if(d.status == 1){ }} checked {{#  } }}>
 </script>
 
 <script type="text/html" id="online-tool">
@@ -57,16 +57,16 @@
 	{{#  if(d.isInstalled === 1){ }}
 	
 		{{#  if(d.has_new_version === 1){ }}
-		<button class="pear-btn pear-btn-sm pear-btn-primary" lay-event="upgrade" title="升级">
+		<button class="pear-btn pear-btn-sm pear-btn-primary" lay-event="upgrade" title="{:lang('upgrade')}">
 			<i class="pear-icon pear-icon-upload"></i>
 		</button>
 		{{# } }}
-		<button class="pear-btn pear-btn-sm pear-btn" lay-event="config" title="配置">
+		<button class="pear-btn pear-btn-sm pear-btn" lay-event="config" title="{:lang('config')}">
 			<i class="pear-icon pear-icon-setting"></i>
 		</button>
 		
 	{{# } else { }}
-		<button class="pear-btn pear-btn-sm pear-btn-danger" lay-event="install" title="安装">
+		<button class="pear-btn pear-btn-sm pear-btn-danger" lay-event="install" title="{:lang('install')}">
 			<i class="pear-icon pear-icon-download"></i>
 		</button>
 	{{# } }}
@@ -74,10 +74,10 @@
 </script>
 
 <script type="text/html" id="installed-tool">
-	<button class="pear-btn pear-btn-sm pear-btn-normal" lay-event="config" title="配置">
+	<button class="pear-btn pear-btn-sm pear-btn-normal" lay-event="config" title="{:lang('config')}">
 		<i class="layui-icon layui-icon-set"></i>
 	</button>
-	<button class="pear-btn pear-btn-sm pear-btn-danger" lay-event="uninstall" title="卸载">
+	<button class="pear-btn pear-btn-sm pear-btn-danger" lay-event="uninstall" title="{:lang('uninstall')}">
 		<i class="layui-icon layui-icon-delete"></i>
 	</button>
 </script>

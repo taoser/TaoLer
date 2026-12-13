@@ -13,19 +13,19 @@
 <script type="text/html" id="role-toolbar">
 	<button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add">
 		<i class="layui-icon layui-icon-add-1"></i>
-		新增
+		{:lang('add')}
 	</button>
 </script>
 
 <script type="text/html" id="bar">
-	<button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="edit" title="编辑"><i class="layui-icon layui-icon-edit"></i></button>
-	<button class="pear-btn pear-btn-warming pear-btn-sm" lay-event="rule" title="权限"><i class="layui-icon layui-icon-vercode"></i></button>
-	<button class="layui-btn layui-btn-normal pear-btn-sm" lay-event="auth" title="授权"><i class="layui-icon layui-icon-user"></i></button>
-	<button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="remove" title="删除"><i class="layui-icon layui-icon-delete"></i></button>
+	<button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="edit" title="{:lang('edit')}"><i class="layui-icon layui-icon-edit"></i></button>
+	<button class="pear-btn pear-btn-warming pear-btn-sm" lay-event="rule" title="{:lang('permission')}"><i class="layui-icon layui-icon-vercode"></i></button>
+	<button class="layui-btn layui-btn-normal pear-btn-sm" lay-event="auth" title="{:lang('auth')}"><i class="layui-icon layui-icon-user"></i></button>
+	<button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="remove" title="{:lang('delete')}"><i class="layui-icon layui-icon-delete"></i></button>
 </script>
 
 <script type="text/html" id="enable">
-	<input type="checkbox" name="enable" value="{{d.id}}" lay-skin="switch" lay-text="启用|禁用" lay-filter="enable"  {{ d.check== 1 ? 'checked' : '' }} />
+	<input type="checkbox" name="enable" value="{{d.id}}" lay-skin="switch" lay-text="{:lang('enable')}|{:lang('disable')}" lay-filter="enable"  {{ d.check== 1 ? 'checked' : '' }} />
 </script>
 
 {__block__}
@@ -53,10 +53,10 @@
 			cols: [
 				[
 					{title: 'id', field: 'id', align:'center', width:80},
-					{title: '名称', field: 'name', width:200},
-					{title: '备注', field: 'remark'},
-					{title: '状态', field: 'status', align:'center', templet:'#role-status'},
-					{title: '操作', toolbar: '#bar', align:'center', width:200}
+					{title: '{:lang("name")}', field: 'name', width:200},
+					{title: '{:lang("remarks")}', field: 'remark'},
+					{title: '{:lang("status")}', field: 'status', align:'center', templet:'#role-status'},
+					{title: '{:lang("operation")}', toolbar: '#bar', align:'center', width:200}
 				]
 			] ,
 			skin: 'line',
@@ -115,7 +115,7 @@
 		window.add = function(){
 			layer.open({
 				type: 2,
-				title: '新增',
+				title: "{:lang('add')}",
 				shade: 0.1,
 				area: ['400px', '350px'],
 				content: SAVE_FORM
@@ -125,7 +125,7 @@
 		window.edit = function(obj){
 			layer.open({
 				type: 2,
-				title: obj.data.name + ' - 修改',
+				title: obj.data.name + ' - {:lang("edit")}',
 				shade: 0.1,
 				area: ['400px', '350px'],
 				content: SAVE_FORM + '?id=' + obj.data.id

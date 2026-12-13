@@ -12,11 +12,11 @@
 			<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit="" id="save"
 				lay-filter="user-save">
 				<i class="layui-icon layui-icon-ok"></i>
-				提交
+				{:lang('submit')}
 			</button>
 			<button type="reset" class="pear-btn pear-btn-sm">
 				<i class="layui-icon layui-icon-refresh"></i>
-				重置
+				{:lang('reset')}
 			</button>
 		</div>
 	</div>
@@ -72,7 +72,7 @@
 			$.post(SAVE_AUTH, {
 				role_id: roleId,
 				admin_ids: selectedIds
-			}, res =>{
+			}, res => {
 				layer.msg(res.msg, {
 					icon: 1,
 					time: 1000
@@ -80,19 +80,6 @@
 					parent.layer.close(parent.layer.getFrameIndex(window.name)); //关闭当前页
 				});
 			},'json');
-
-			// $.ajax({
-			// 	url: SAVE_AUTH,
-			// 	method: 'POST',
-			// 	data: { role_id: roleId, admin_ids: selectedIds },
-			// 	success(res) {
-			// 		if (res.code === 200) {
-			// 			layer.msg('保存成功');
-			// 		} else {
-			// 			layer.msg(res.msg || '保存失败');
-			// 		}
-			// 	}
-			// })
 		})
 
 	});

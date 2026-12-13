@@ -9,7 +9,7 @@
 		<form class="layui-form" action="">
 			<div class="layui-row layui-col-space15 ">
 				<div class="layui-col-md2">
-					<label class="layui-form-label">选择类目</label>
+					<label class="layui-form-label">{:lang('select category')}</label>
 					<div class="layui-input-block">
 						<div id="CateId" class="xm-select-demo"></div>
 					</div>
@@ -27,20 +27,20 @@
 					</div>
 				</div>
 				<div class="layui-col-md2">
-					<label class="layui-form-label">标题</label>
+					<label class="layui-form-label">{:lang('title')}</label>
 					<div class="layui-input-block">
 						<input type="text" name="title" placeholder="请输入" autocomplete="off" class="layui-input">
 					</div>
 				</div>
 				<div class="layui-col-md2">
-					<label class="layui-form-label">状态</label>
+					<label class="layui-form-label">{:lang('status')}</label>
 					<div class="layui-input-block">
 						<select name="sec">
-							<option value="">选择状态</option>
-							<option value="1">正常</option>
-							<option value="5">禁止</option>
-							<option value="6">待审</option>
-							<option value="2">置顶</option>
+							<option value="">{:lang('select status')}</option>
+							<option value="1">{:lang('normal')}</option>
+							<option value="5">{:lang('disabled')}</option>
+							<option value="6">{:lang('pending')}</option>
+							<option value="2">{:lang('top')}</optionoption>
 							<option value="3">加精</option>
 							<option value="4">禁评</option>
 						</select>
@@ -49,11 +49,11 @@
 				<div class="layui-col-md2">
 					<button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="article-query">
 						<i class="layui-icon layui-icon-search"></i>
-						查询
+						{:lang('query')}
 					</button>
 					<button type="reset" class="pear-btn pear-btn-md">
 						<i class="layui-icon layui-icon-refresh"></i>
-						重置
+						{:lang('reset')}
 					</button>
 				</div>
 			</div>
@@ -70,21 +70,21 @@
 <script type="text/html" id="article-toolbar">
 	<button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add">
 	<i class="layui-icon layui-icon-add-1"></i>
-	新增
+	{:lang('add')}
 	</button>
 	<button class="pear-btn pear-btn-danger pear-btn-md" lay-event="batchRemove">
 	<i class="layui-icon layui-icon-delete"></i>
-	删除
+	{:lang('delete')}
 	</button>
 	<button class="pear-btn layui-bg-orange pear-btn-md" lay-event="checkSelect">
-	批量审核
+	{:lang('check')}
 	</button>
 </script>
 
 <script type="text/html" id="titleTpl">
 	<ul>
 		<li><a href="{{- d.url }}" target="_blank"><strong>{{- d.title }}</strong></a></li>
-		<li>类别：{{ d.category.name }}</li>
+		<li>{:lang('category')}：{{ d.category.name }}</li>
 		<li>{{ d.user.name }} - {{ d.create_time }}</li>
 	</ul>
 </script>
@@ -94,23 +94,23 @@
 </script>
 
 <script type="text/html" id="buttonIstop">
-	<input type="checkbox" name="is_top" id="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="set-flag" {{ d.flags.is_top == 1 ? 'checked' : '' }}>
+	<input type="checkbox" name="is_top" id="{{d.id}}" lay-skin="switch" lay-text="{:lang('yes')}|{:lang('no')}" lay-filter="set-flag" {{ d.flags.is_top == 1 ? 'checked' : '' }}>
 </script>
 
 <script type="text/html" id="buttonIndex">
-	<input type="checkbox" name="is_index" id="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="set-flag" {{ d.flags.is_index == 1 ? 'checked' : '' }}>
+	<input type="checkbox" name="is_index" id="{{d.id}}" lay-skin="switch" lay-text="{:lang('yes')}|{:lang('no')}" lay-filter="set-flag" {{ d.flags.is_index == 1 ? 'checked' : '' }}>
 </script>
 
 <script type="text/html" id="buttonHot">
-	<input type="checkbox" name="is_good" id="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="set-flag" {{ d.flags.is_good == 1 ? 'checked' : '' }}>
+	<input type="checkbox" name="is_good" id="{{d.id}}" lay-skin="switch" lay-text="{:lang('yes')}|{:lang('no')}" lay-filter="set-flag" {{ d.flags.is_good == 1 ? 'checked' : '' }}>
 </script>
 
 <script type="text/html" id="buttonReply">
-	<input type="checkbox" name="forbid_comment" id="{{d.id}}" lay-skin="switch" lay-text="是|否" lay-filter="forbid-comment" {{ d.forbid_comment == 1 ? 'checked' : '' }}>
+	<input type="checkbox" name="forbid_comment" id="{{d.id}}" lay-skin="switch" lay-text="{:lang('yes')}|{:lang('no')}" lay-filter="forbid-comment" {{ d.forbid_comment == 1 ? 'checked' : '' }}>
 </script>
 
 <script type="text/html" id="buttonCheck">
-	<input type="checkbox" name="status" id="{{d.id}}" lay-skin="switch" lay-filter="artStatus" lay-text="通过|{{ d.status === 0 ? '待审' : '禁止' }}" {{ d.status === 1 ? 'checked' : '' }}>
+	<input type="checkbox" name="status" id="{{d.id}}" lay-skin="switch" lay-filter="artStatus" lay-text="{:lang('normal')}|{{ d.status === 0 ? '{:lang("pending")}' : '{:lang("disabled")}' }}" {{ d.status === 1 ? 'checked' : '' }}>
 </script>
 
 <script type="text/html" id="table-bar">
@@ -149,14 +149,14 @@
 				[
 					{type: 'checkbox'}
 					,{field: 'id', width: 80, title: 'ID', sort: true}
-					,{title: '头像', width: 80, templet: '#avatarTpl'}
-					,{title: '详情', minWidth: 200, templet: '#titleTpl'}
-					,{title: '置顶', templet: '#buttonIstop', width: 100, align: 'center'}
+					,{title: '{:lang("avatar")}', width: 80, templet: '#avatarTpl'}
+					,{title: '{:lang("detail")}', minWidth: 200, templet: '#titleTpl'}
+					,{title: '{:lang("top")}', templet: '#buttonIstop', width: 100, align: 'center'}
 					,{title: '推荐', templet: '#buttonIndex', width: 100, align: 'center'}
 					,{title: '加精', templet: '#buttonHot', width: 100, align: 'center'}
 					,{title: '禁评', templet: '#buttonReply', width: 100, align: 'center'}
-					,{title: '状态', templet: '#buttonCheck', width: 100, align: 'center'}
-					,{title: '操作', width: 110, align: 'center', toolbar: '#table-bar'}
+					,{title: '{:lang("status")}', templet: '#buttonCheck', width: 100, align: 'center'}
+					,{title: '{:lang("operation")}', width: 110, align: 'center', toolbar: '#table-bar'}
 				]
 			],
 			height: function(){
@@ -204,7 +204,7 @@
 					return data.change.slice(0, 1)
 				}
 			},
-			tips: '请选择'
+			tips: '{:lang("select category")}'
 		});
 	});
 

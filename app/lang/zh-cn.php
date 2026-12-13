@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-13 09:12:04
+ * @LastEditTime: 2026-12-13 17:38:34
  * @LastEditors: TaoLer
  * @Description: 中文语音包
  * @Version: V4.0.0
@@ -28,6 +28,7 @@ return [
 	// 菜单
 	'control panel'		=> '控制面板',
 	'menu'				=> '菜单',
+	'directory'			=> '目录',
 	'category'			=> '分类',
 	'index'				=> 'index',
 	'home'              => '首页',
@@ -35,7 +36,9 @@ return [
 	'user center'		=> '用户中心',
 	'set info'			=> '个人设置',
 	'login'				=> '登录',
+	'log in'			=> '登录',
 	'logout'			=> '退出',
+	'sign out'			=> '退出',
 	'sign in'			=> '签到',
 	'sign up'			=> '注册',
 	'register'			=> '注册',
@@ -43,7 +46,7 @@ return [
 	'case'				=> '案例',
 	'timeline'			=> '框架日志',
 
-	// 动作按钮
+	// action button
     'add'				=> '添加',
 	'delete'			=> '删除',
     'edit'				=> '编辑',
@@ -56,6 +59,22 @@ return [
     'uploads'           => '上传',
 	'upgrade'			=> '升级',
 	'submit'			=> '提交',
+	'query'				=> '查询',
+	'reset'				=> '重置',
+	'clear'				=> '清空',
+	'enable'			=> '启用',
+	'disable'			=> '禁用',
+	'refresh'			=> '刷新',
+	'add group'			=> '添加分组',
+	
+	'permission'		=> '权限',
+	'expand'			=> '展开',
+	'collapse'			=> '折叠',
+	'expand all'		=> '全部展开',
+	'collapse all'		=> '全部收起',
+	'parent menu'		=> '父菜单',
+	'child menu'		=> '子菜单',
+	'root menu'			=> '根菜单',
 
 	// 消息提示
 	'success'			=> '成功',
@@ -69,11 +88,18 @@ return [
 	'disable'			=> '禁用',
 
 	// status
+	'yes'				=> '是',
+	'no'				=> '否',
 	'status'			=> '状态',
 	'normal'			=> '正常',
 	'disabled'			=> '禁用',
 	'secret'			=> '保密',
 	'draft'				=> '草稿',
+	'pending'			=> '待审',
+	'forbid'			=> '禁止',
+	'remarks'			=> '备注',
+	'logged in'			=> '已登录',
+	'logged out'		=> '已退出',
 
 	// time
 	'time'				=> '时间',
@@ -89,29 +115,56 @@ return [
 	'last login ip'		=> '最后登录IP',
 	
 	// 动作消息
-	'add success'		=> '添加成功!',
-	'add error'			=> '添加失败',
-	'delete success'	=> '删除成功',
-	'delete error'		=> '删除失败',
-	'edit success'		=> '修改成功',
-	'edit error'		=> '修改失败',
-	'save success'		=> '保存成功',
-	'save error'		=> '保存失败',
-	'update success'	=> '更新成功',
-	'update error'		=> '更新失败',
-	'confirm success'	=> '确认成功',
-	'confirm error'		=> '确认失败',
-	'cancel success'	=> '取消成功',
-	'cancel error'		=> '取消失败',
-	'verify success'	=> '验证成功',
-	'verify error'		=> '验证失败',
-	'destroy success'	=> '销毁成功',
-	'destroy error'		=> '销毁失败',
-	'upload success'	=> '上传成功',
-	'upload error'		=> '上传失败',
-	'upgrade success'	=> '升级成功',
-	'upgrade error'		=> '升级失败',
+	'add succeeded'		=> '添加成功!',
+	'add failed'		=> '添加失败',
+	'delete succeeded'	=> '删除成功',
+	'delete failed'		=> '删除失败',
+	'edit succeeded'	=> '修改成功',
+	'edit failed'		=> '修改失败',
+	'save succeeded'	=> '保存成功',
+	'save failed'		=> '保存失败',
+	'update succeeded'	=> '更新成功',
+	'update failed'		=> '更新失败',
+	'confirm succeeded'	=> '确认成功',
+	'confirm failed'	=> '确认失败',
+	'cancel succeeded'	=> '取消成功',
+	'cancel failed'		=> '取消失败',
+	'verify succeeded'	=> '验证成功',
+	'verify failed'		=> '验证失败',
+	'destroy succeeded'	=> '销毁成功',
+	'destroy failed'	=> '销毁失败',
+	'upload succeeded'	=> '上传成功',
+	'upload failed'		=> '上传失败',
+	'upgrade succeeded'	=> '升级成功',
+	'upgrade failed'	=> '升级失败',
 	'illegal request'	=> '非法请求',
+	'only number' 		=> '只能输入数字',
+	'code name' 		=> '标识名称',
+	'value cannot be empty' => '值不能为空',
+
+	// group
+	'group'				=> '分组',
+	'username/phone/email'	=> '用户名/手机号/邮箱',
+	'plugin/title/description/author'	=> '插件/标题/描述/作者',
+
+	// field
+	'type'				=> '类型',
+	'config value'		=> '配置值',
+	'option'			=> '选项',
+	'operation'			=> '操作',
+	'default value'		=> '默认值',
+	'sort'				=> '排序',
+	'point'				=> '积分',
+	'note'				=> '备注',
+	'level'				=> '等级',
+	'free'				=> '免费',
+	'paid'				=> '付费',
+	'price'				=> '价格',
+	'unit'				=> '单位',
+	'installed'			=> '已安装',
+	'list'				=> '列表',
+	'single page'		=> '单页',
+	'link'				=> '链接',
 
 
 	// input
@@ -124,12 +177,23 @@ return [
 	'please input the email'	=> '请输入邮箱',
 	'please input the phone'	=> '请输入手机号',
 	'please input the captcha'	=> '请输入验证码',
-
+	'please input the description' 	=> '请输入SEO描述',
 	// form
 	'please select' 				=> '请选择',
 	'please select a category' 		=> '请选择分类',
+	'select category' 				=> '选择分类',
 	'please select a tag' 			=> '请选择标签',
-	'please input the description' 	=> '请输入SEO描述',
+	'please select a parent menu' 	=> '请选择父菜单',
+	'please select a child menu' 	=> '请选择子菜单',
+	'select year' 					=> '选择年份',
+	'select month' 					=> '选择月份',
+	'select day' 					=> '选择日期',
+	'select hour' 					=> '选择小时',
+	'select minute' 				=> '选择分钟',
+	'select second' 				=> '选择秒',
+	'select time' 					=> '选择时间',
+	'select datetime' 				=> '选择日期时间',
+	
 
 	'sorry, the registration is closed' => '抱歉,注册暂时未开放',
 	'sorry, the username is disabled' => '抱歉,用户名{:name}已被禁用',
@@ -138,8 +202,6 @@ return [
 	'The user name or password is incorrect' => '用户名或密码错误',
 	'Login error 3, Please log in 10 minutes later' => '失败3次，请10分钟后重试',
 
-	'already logged in' => '已登录',
-	'no login in'		=> '未登录',
 
 	// article
 	'content'			=> '内容',
@@ -153,7 +215,7 @@ return [
     
 	'collection'		=> '收藏',
     'cancel collection'	=> '收藏-',
-    'all'				=> '综合',
+    'all'				=> '全部',
     'finished'			=> '已结',
     'end'				=> '已结',
     'no finished'		=> '未结',
@@ -196,7 +258,6 @@ return [
 	'pv'				=> '访问量',
 	'create time'		=> '创建时间',
 	'nickname'			=> '昵称',
-	'sgender'			=> '性别',
 	'gender'			=> '性别',
 	'male'				=> '男',
 	'female'			=> '女',

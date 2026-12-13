@@ -7,41 +7,41 @@
 		<div class="main-container">
 			<input type="hidden" name="id" value="">
 			<div class="layui-form-item">
-				<label class="layui-form-label">上级菜单</label>
+				<label class="layui-form-label">{:lang('parent menu')}</label>
 				<div class="layui-input-block">
 					<div id="menuSelectBox" class="ew-xmselect-tree"></div>
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">标题</label>
+				<label class="layui-form-label">{:lang('title')}</label>
 				<div class="layui-input-inline">
-					<input type="text" name="title" lay-verify="required" placeholder="标题即权限名称" autocomplete="off" class="layui-input">
+					<input type="text" name="title" lay-verify="required" placeholder="{:lang('title')}" autocomplete="off" class="layui-input">
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">标识</label>
+				<label class="layui-form-label">{:lang('code name')}</label>
 				<div class="layui-input-inline">
 					<input type="text" name="name" lay-verify="required" placeholder="controller/action" autocomplete="off" class="layui-input">
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">图标</label>
+				<label class="layui-form-label">{:lang('icon')}</label>
 				<div class="layui-input-inline">
 					<input type="text" name="icon" id="iconPicker" lay-filter="iconPicker" style="display:none;">
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">排序</label>
+				<label class="layui-form-label">{:lang('sort')}</label>
 				<div class="layui-input-inline">
-					<input type="text" name="sort" lay-verify="required" placeholder="排序序号" autocomplete="off" class="layui-input">
+					<input type="text" name="sort" lay-verify="required" placeholder="{:lang('sort')}" autocomplete="off" class="layui-input">
 				</div>
 			</div>
 			<div class="layui-form-item">
-				<label class="layui-form-label">类型</label>
+				<label class="layui-form-label">{:lang('type')}</label>
 				<div class="layui-input-block">
-					<input type="radio" name="type" lay-skin="primary" title="目录" value="0" checked>
-					<input type="radio" name="type" lay-skin="primary" title="菜单" value="1" checked>
-					<input type="radio" name="type" lay-skin="primary" title="权限" value="2" checked>
+					<input type="radio" name="type" lay-skin="primary" title="{:lang('directory')}" value="0" checked>
+					<input type="radio" name="type" lay-skin="primary" title="{:lang('menu')}" value="1" checked>
+					<input type="radio" name="type" lay-skin="primary" title="{:lang('permission')}" value="2" checked>
 				</div>
 			</div>
 		</div>
@@ -50,11 +50,11 @@
 		<div class="button-container">
 			<button type="submit" class="pear-btn pear-btn-primary pear-btn-sm" lay-submit="" lay-filter="save">
 			<i class="layui-icon layui-icon-ok"></i>
-			提交
+			{:lang('submit')}
 			</button>
 			<button type="reset" class="pear-btn pear-btn-sm">
 			<i class="layui-icon layui-icon-refresh"></i>
-			重置
+			{:lang('reset')}
 			</button>
 		</div>
 	</div>
@@ -118,7 +118,7 @@
 							return data.change.slice(0, 1)
 						}
 					},
-					tips: '请选择上级菜单'
+					tips: "{:lang('please select a parent menu')}"
 				});
 				
 				form.render();

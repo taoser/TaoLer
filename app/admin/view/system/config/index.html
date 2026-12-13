@@ -19,23 +19,23 @@
     <div class="layui-card-body">
         <form class="layui-form search-wrap">
             <input type="text" name="search-word" placeholder="搜索分组 / 配置键名" style="width:240px;" class="layui-input">
-            <button class="layui-btn layui-btn-primary" lay-submit="table-search" lay-filter="table-search">搜索</button>
-            <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+            <button class="layui-btn layui-btn-primary" lay-submit="table-search" lay-filter="table-search">{:lang("search")}</button>
+            <button type="reset" class="layui-btn layui-btn-primary">{:lang("reset")}</button>
         </form>
-        <button class="pear-btn  pear-btn-primary" id="addBtn">新增配置项</button>
-        <button class="pear-btn  pear-btn-danger" id="addGroupBtn">新增配置组</button>
+        <button class="pear-btn  pear-btn-primary" id="addBtn">{:lang("add")}</button>
+        <button class="pear-btn  pear-btn-danger" id="addGroupBtn">{:lang("add group")}</button>
     </div>
     <table id="itemTable" lay-filter="itemTable"></table>
 </div>
 
 <script type="text/html" id="tableBar">
-    <button class="pear-btn pear-btn-xs pear-btn-primary" lay-event="edit">编辑</button>
-    <button class="layui-btn pear-btn-xs pear-btn-danger" lay-event="del">删除</button>
+    <button class="pear-btn pear-btn-xs pear-btn-primary" lay-event="edit">{:lang("edit")}</button>
+    <button class="layui-btn pear-btn-xs pear-btn-danger" lay-event="del">{:lang("delete")}</button>
 </script>
 
 <!-- 状态开关模板 -->
 <script type="text/html" id="statusTpl">
-    <input type="checkbox" lay-skin="switch" lay-text="启用|禁用" lay-filter="tableStatusSwitch" data-id="{{d.id}}" {{d.status===1?'checked':''}} >
+    <input type="checkbox" lay-skin="switch" lay-text="{:lang('enable')}|{:lang('disable')}" lay-filter="tableStatusSwitch" data-id="{{d.id}}" {{d.status===1?'checked':''}} >
 </script>
 
 <script type="text/html" id="config-value-tpl">
@@ -74,17 +74,17 @@
             edit:'text', 
             cols:[[
                 {field:'id',title:'ID',width:70},
-                {title:'分组',width:80,templet:'<div>{{d.group.group_name}}</div>'},
-                {field:'name',title:'键名',minWidth:120},
-                {field:'title',title:'名称',minWidth:150},
-                {field:'type',title:'表单类型',width:100,align:'center'},
-                {field:'value',title:'配置值',minWidth:150, templet:'#config-value-tpl'},
-                {field:'options',title:'选项',minWidth:200, templet:'<div>{{JSON.stringify(d.options)}}</div>'},
-                {field:'default_value',title:'默认值',minWidth:100},
-                {field:'tip',title:'提示',minWidth:200},
-                {field:'sort',title:'排序',width:80,edit:'text',align:'center'},
-                {field:'status',title:'状态',width:90,templet:'#statusTpl',align:'center'},
-                {title:'操作',toolbar:'#tableBar',width:150}
+                {title:'{:lang("group")}',width:80,templet:'<div>{{d.group.group_name}}</div>'},
+                {field:'name',title:'{:lang("name")}',minWidth:120},
+                {field:'title',title:'{:lang("title")}',minWidth:150},
+                {field:'type',title:'{:lang("type")}',width:100,align:'center'},
+                {field:'value',title:'{:lang("config value")}',minWidth:150, templet:'#config-value-tpl'},
+                {field:'options',title:'{:lang("options")}',minWidth:200, templet:'<div>{{JSON.stringify(d.options)}}</div>'},
+                {field:'default_value',title:'{:lang("default value")}',minWidth:100},
+                {field:'tip',title:'{:lang("tip")}',minWidth:200},
+                {field:'sort',title:'{:lang("sort")}',width:80,edit:'text',align:'center'},
+                {field:'status',title:'{:lang("status")}',width:90,templet:'#statusTpl',align:'center'},
+                {title:'{:lang("operation")}',toolbar:'#tableBar',width:150}
             ]],
             page:true,
             request:{
@@ -199,10 +199,10 @@
 
             layer.open({
                 type: 1,
-                title: '新增配置组',
+                title: "{:lang('add group')}",
                 area: ['360px', '260px'],
                 content: groupHtml,
-                btn: ['确定', '取消'],
+                btn: ['{:lang("confirm")}','{:lang("cancel")}'],
                 yes: function(index, layero) {
 
                     // 提交表单
@@ -311,7 +311,7 @@
                     return html;
                 case 'select':
                     html += `<select name="value">`;
-                    html += `<option value="">请选择</option>`;
+                    html += `<option value="">{:lang("select")}</option>`;
                     options.forEach(opt=>{
                         let sel = String(opt.value) === String(val) ? 'selected' : '';
                         html += `<option value="${opt.value}" ${sel}>${opt.label}</option>`;

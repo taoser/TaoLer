@@ -13,15 +13,15 @@
 <script type="text/html" id="toolbar">
     <button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add">
         <i class="layui-icon layui-icon-add-1"></i>
-        新增
+        {:lang('add')}
     </button>
     <button class="pear-btn pear-btn-danger pear-btn-md" lay-event="batchRemove">
         <i class="layui-icon layui-icon-delete"></i>
-        删除
+        {:lang('delete')}
     </button>
     <button class="pear-btn pear-btn-success pear-btn-md" lay-event="expandAll">
         <i class="layui-icon layui-icon-spread-left"></i>
-        展开/折叠
+        {:lang('expand')}/{:lang('collapse')}
     </button>
 </script>
 
@@ -32,28 +32,26 @@
 
 <script type="text/html" id="power-type">
     {{#if (d.type == '0') { }}
-    <span>目录</span>
+    <span>{:lang('directory')}</span>
     {{# }else if(d.type == '1'){ }}
-    <span>菜单</span>
+    <span>{:lang('menu')}</span>
     {{# }else if(d.type == '2'){ }}
-    <span>权限</span>
+    <span>{:lang('permission')}</span>
     {{# } }}
 </script>
 
 <script type="text/html" id="power-status">
-    <input type="checkbox" name="status" value="{{d.id}}" {{# if (d.id == 1 || d.id == 32){ }} disabled {{# } }} lay-skin="switch" lay-text="启用|禁用" lay-filter="rule-status"  {{ d.status == 1 ? 'checked' : '' }} />
+    <input type="checkbox" name="status" value="{{d.id}}" {{# if (d.id == 1 || d.id == 32){ }} disabled {{# } }} lay-skin="switch" lay-text="{:lang('enable')}|{:lang('disable')}" lay-filter="rule-status"  {{ d.status == 1 ? 'checked' : '' }} />
 </script>
 
 {__block__}
 
 <script>
 
-    const RULES_TREE_URL = MODULE_NAME + '/system/AuthRule/getRuleTreeList';
+    const RULES_TREE = MODULE_NAME + '/system/AuthRule/getRuleTreeList';
     const FORM_URL = MODULE_NAME + '/system/AuthRule/form';
     const RULES_DELETE = MODULE_NAME + '/system/AuthRule/delete';
     const RULES_ENABLE = MODULE_NAME + '/system/AuthRule/check';
-    
-    
 
     layui.use(['popup'],function () {
         let form = layui.form;
@@ -65,10 +63,13 @@
         let onExpandAll = false;
 
 
+        
+
+
         // 渲染
         treeTable.render({
             elem: '#table',
-            url: RULES_TREE_URL, // 此处为静态模拟数据，实际使用时需换成真实接口
+            url: RULES_TREE, // 此处为静态模拟数据，实际使用时需换成真实接口
             tree: {
             /*
             // 异步加载子节点
@@ -96,12 +97,12 @@
             cols: [[
                 {type: 'checkbox'},
                 {field: 'id', width: 80,  title: 'ID'},
-                {field: 'title', minWidth: 200, title: '标题'},
-                {field: 'name', minWidth: 200, title: '标识'},
-                {field: 'type', width: 100, title: '类型', templet:'#power-type', align: 'center'},
-                {field: 'status', width: 100, title: '是否可用',templet:'#power-status', align: 'center'},
-                {field: 'sort', width: 80, title: '排序', align: 'center'},
-                {title: '操作', templet: '#bar', width: 150, align: 'center'}
+                {field: 'title', minWidth: 200, title: "{:lang('title')}"},
+                {field: 'name', minWidth: 200, title: "{:lang('name')}"},
+                {field: 'type', width: 100, title: "{:lang('type')}", templet:'#power-type', align: 'center'},
+                {field: 'status', width: 110, title: "{:lang('status')}",templet:'#power-status', align: 'center'},
+                {field: 'sort', width: 80, title: "{:lang('sort')}", align: 'center'},
+                {title: "{:lang('operation')}", templet: '#bar', width: 150, align: 'center'}
             ]]
         });
 
@@ -148,9 +149,9 @@
         window.add = function(){
             layer.open({
                 type: 2,
-                title: '新增权限',
+                title: "{:lang('add')}",
                 shade: 0.1,
-                area: ['450px', '500px'],
+                area: ['500px', '550px'],
                 content: FORM_URL
             });
         }
@@ -158,9 +159,9 @@
         window.edit = function(obj){
             layer.open({
                 type: 2,
-                title: obj.title + '编辑',
+                title: obj.title + "{:lang('edit')}",
                 shade: 0.1,
-                area: ['450px', '500px'],
+                area: ['500px', '550px'],
                 content: FORM_URL + '?id=' + obj.data.id
             });
         }

@@ -15,40 +15,40 @@
 					</div>
 				</div>
 				<div class="layui-col-md3">
-					<label class="layui-form-label">用户</label>
+					<label class="layui-form-label">{:lang('account')}</label>
 					<div class="layui-input-block">
-						<input type="text" name="account" placeholder="用户名/电话/邮箱" autocomplete="off"  class="layui-input">
+						<input type="text" name="account" placeholder="{:lang('username/phone/email')}" autocomplete="off"  class="layui-input">
 					</div>
 				</div>
 				<div class="layui-col-md2">
-					<label class="layui-form-label">性别</label>
+					<label class="layui-form-label">{:lang('gender')}</label>
 					<div class="layui-input-block">
 						<select name="sex">
-							<option value="">不限</option>
-							<option value="0">男</option>
-							<option value="1">女</option>
+							<option value="">{:lang('secret')}</option>
+							<option value="0">{:lang('male')}</option>
+							<option value="1">{:lang('female')}</option>
 						</select>
 					</div>
 				</div>
 				<div class="layui-col-md2">
-					<label class="layui-form-label">状态</label>
+					<label class="layui-form-label">{:lang('status')}</label>
 					<div class="layui-input-block">
 						<select name="status">
-						<option value="">选择状态</option>
-						<option value="1">正常</option>
-						<option value="2">禁止</option>
-						<option value="0">待审</option>
+						<option value="">{:lang('select')}</option>
+						<option value="1">{:lang('normal')}</option>
+						<option value="2">{:lang('forbid')}</option>
+						<option value="0">{:lang('pending')}</option>
 						</select>
 					</div>
 				</div>
 				<div class="layui-col-md2">
 					<button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="user-query">
 						<i class="layui-icon layui-icon-search"></i>
-						查询
+						{:lang('query')}
 					</button>
 					<button type="reset" class="pear-btn pear-btn-md">
 						<i class="layui-icon layui-icon-refresh"></i>
-						重置
+						{:lang('reset')}
 					</button>
 				</div>
 			</div>
@@ -65,11 +65,11 @@
 <script type="text/html" id="user-toolbar">
 	<button class="pear-btn pear-btn-primary pear-btn-md" lay-event="add">
 		<i class="layui-icon layui-icon-add-1"></i>
-		新增
+		{:lang('add')}
 	</button>
 	<button class="pear-btn pear-btn-danger pear-btn-md" lay-event="batchRemove">
 		<i class="layui-icon layui-icon-delete"></i>
-		删除
+		{:lang('delete')}
 	</button>
 </script>
 <script type="text/html" id="imgTpl"> 
@@ -77,20 +77,20 @@
 </script>
 <script type="text/html" id="userInfoTpl"> 
 	<ul>
-		<li>ID: {{d.id}} 用户名：{{d.name }}</li>
-		<li>性别：{{#if (d.sex == 0) { }} <span>男</span> {{# }else if(d.sex == 1){ }} <span>女</span> {{# } }} 昵称：{{d.nickname}}</li>
-		<li>电话：{{d.phone}}</li>
-		<li>邮箱：{{d.email}}</li>
+		<li>ID: {{d.id}} {:lang('username')}: {{d.name }}</li>
+		<li>{:lang('gender')}: {{#if (d.sex == 0) { }} <span>{:lang('male')}</span> {{# }else if(d.sex == 1){ }} <span>{:lang('female')}</span> {{# } }} {:lang('nickname')}: {{d.nickname}}</li>
+		<li>{:lang('phone')}: {{d.phone}}</li>
+		<li>{:lang('email')}: {{d.email}}</li>
 	</ul>
 </script>
 <script type="text/html" id="user-bar">
-	<button class="pear-btn pear-btn-primary pear-btn-sm" title="编辑" lay-event="edit"><i class="layui-icon layui-icon-edit"></i></button>
-	<button class="pear-btn pear-btn-danger pear-btn-sm" title="删除" lay-event="remove"><i class="layui-icon layui-icon-delete"></i></button>
-	<button class="pear-btn pear-btn-warm pear-btn-sm" title="清空资源" lay-event="clear"><i class="layui-icon layui-icon-clear"></i></button>
+	<button class="pear-btn pear-btn-primary pear-btn-sm" title="{:lang('edit')}" lay-event="edit"><i class="layui-icon layui-icon-edit"></i></button>
+	<button class="pear-btn pear-btn-danger pear-btn-sm" title="{:lang('delete')}" lay-event="remove"><i class="layui-icon layui-icon-delete"></i></button>
+	<button class="pear-btn pear-btn-warm pear-btn-sm" title="{:lang('clear')}" lay-event="clear"><i class="layui-icon layui-icon-clear"></i></button>
 </script>
 
 <script type="text/html" id="user-enable">
-	<input type="checkbox" name="enable" value="{{d.id}}" lay-skin="switch" lay-text="启用|禁用" lay-filter="user-enable" {{= d.status == 1 ? 'checked disabled' : '' }} />
+	<input type="checkbox" name="enable" value="{{d.id}}" lay-skin="switch" lay-text="{:lang('enable')}|{:lang('disable')}" lay-filter="user-enable" {{= d.status == 1 ? 'checked disabled' : '' }} />
 </script>
 
 <script type="text/html" id="buttonAuth">
@@ -147,33 +147,33 @@
 					type: 'checkbox'
 				},
 				{
-					title: '头像',
+					title: "{:lang('avatar')}",
 					field: 'avatar',
 					align: 'center',
 					width: 150,
 					templet: '#imgTpl'
 				},
 				{
-					title: '用户',
+					title: "{:lang('username')}",
 					field: 'name',
 					minWidth: 220,
 					templet: '#userInfoTpl'
 				},
 				{
-					title: '登录',
+					title: "{:lang('login')}",
 					field: 'ip',
 					minWidth: 160,
 					templet: '#userLoginTpl'
 				},
 				{
-					title: '积分/金币',
+					title: "{:lang('point')}",
 					field: 'point',
 					align: 'center',
 					width:	100,
 					edit: 'text'
 				},
 				{
-					title: '会员等级/L',
+					title: "{:lang('level')}",
 					align: 'center',
 					width:180,
 					unresize: true,
@@ -181,33 +181,33 @@
 					templet: '#user-level'
 				},
 				{
-					title: '状态',
+					title: "{:lang('status')}",
 					field: 'check',
 					align: 'center',
 					width: 95,
 					templet: '#user-enable'
 				},
 				{
-					title: '超级管理',
+					title: "{:lang('auth')}",
 					field: 'auth',
 					align: 'center',
 					templet: '#buttonAuth'
 				},
 				{
-					title: '注册',
+					title: "{:lang('register')}",
 					field: 'create_time',
 					align: 'center',
 					width: 120
 				},
 				{
-					title: '备注',
+					title: "{:lang('note')}",
 					field: 'note',
 					align: 'center',
 					width:	100,
 					edit: 'text'
 				},
 				{
-					title: '操作',
+					title: "{:lang('operation')}",
 					toolbar: '#user-bar',
 					align: 'center',
 					width: 160
@@ -224,7 +224,7 @@
 			toolbar: '#user-toolbar',
 			lineStyle: 'height: 160px;',
 			defaultToolbar: [{
-				title: '刷新',
+				title: "{:lang('refresh')}",
 				layEvent: 'refresh',
 				icon: 'layui-icon-refresh',
 			}, 'filter', 'print', 'exports'],
@@ -303,13 +303,13 @@
 			//return
 			// 值的校验
 			if(value.replace(/\s/g, '') === ''){
-				layer.tips('值不能为空', this, {tips: 1});
+				layer.tips("{:lang('value cannot be empty')}", this, {tips: 1});
 				return obj.reedit(); // 重新编辑 -- v2.8.0 新增
 			}
 			// 只能为数值型
 			if(field === 'point') {
 				if(isNaN(value)) {
-					layer.tips('只能为数值', this, {tips: 1});
+					layer.tips("{:lang('only number')}", this, {tips: 1});
 					return obj.reedit();
 				}
 			}
