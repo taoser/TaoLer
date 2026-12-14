@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-06 21:08:58
+ * @LastEditTime: 2026-12-14 12:30:52
  * @LastEditors: TaoLer
  * @Description: 管理员实体类
  * @Version: V4.0.0
@@ -52,7 +52,7 @@ class Admin extends BaseEntity
 					->whereOr('email', $account);
 			}
 		)
-		->find();;
+		->find();
 
 		if(is_null($admin)){
 			throw new BusinessException('用户或密码错误', 400);
@@ -168,7 +168,7 @@ class Admin extends BaseEntity
 		$count = 0;
 		$data = [];
 		
-		$query = $this->field('id,mobile,email,avatar,username,remarks,status,last_login_ip,last_login_time,create_time');
+		$query = $this->field('id,mobile,email,avatar,username,user_id,remarks,status,last_login_ip,last_login_time,create_time');
 		if(!empty($account)) {
 			$query->where(function ($q) use ($account) {
 				$q->where('username', $account)
@@ -205,6 +205,33 @@ class Admin extends BaseEntity
 			throw new BusinessException('审核失败');
 		}
 		return $res;
+	}
+
+	/**
+	 * 管理员绑定用户账号
+	 * @param array $data ['account','password']
+	 * @return bool
+	 */
+	public function bindUser(array $data): bool
+	{
+		$user = new User();
+		$user_id = $user->loginBindUserId($data['account'], $data['password']);
+
+		$this->user_id = $user_id;
+		$res = $this->save();
+		if(!$res){
+			throw new BusinessException('绑定用户失败');
+		}
+		return true;
+	}
+
+	/**
+	 * 检查管理员是否绑定用户
+	 * @return bool
+	 */
+	public function isBindUser(): bool
+	{
+		return !is_null($this->user_id);
 	}
 
 	/**

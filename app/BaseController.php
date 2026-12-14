@@ -173,10 +173,10 @@ protected function getRunTime(): string
     $days = $years > 0 ? $days % 365 : $days;
 
     $parts = [];
-    if ($years > 0) $parts[] = "{$years}年";
-    if ($days > 0)  $parts[] = "{$days}天";
-    if ($hours > 0) $parts[] = "{$hours}时";
-    if ($mins > 0)  $parts[] = "{$mins}分";
+    if ($years > 0) $parts[] = "{$years}Y/";
+    if ($days > 0)  $parts[] = "{$days}d/";
+    if ($hours > 0) $parts[] = "{$hours}h/";
+    if ($mins > 0)  $parts[] = "{$mins}m";
 
     return empty($parts) ? '不到1分钟' : implode('', $parts);
 }

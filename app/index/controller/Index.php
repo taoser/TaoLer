@@ -49,7 +49,8 @@ class Index extends IndexBaseController
     public function index(Request $request)
     {
 
-
+// $uploadConfig = config('upload');
+// dump($uploadConfig);
 
 
 

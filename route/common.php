@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-09-18 21:58:05
+ * @LastEditTime: 2026-12-13 20:14:30
  * @LastEditors: TaoLer
  * @Description: 公共路由
  * @Version: V4.0.0
@@ -28,6 +28,16 @@ Route::group('install', function () {
 
 // api路由
 Route::group('api')->namespace('app\api\controller');
+
+// Route::group('upload', function () {
+//     Route::post('check', 'Upload/check');
+//     Route::post('direct', 'Upload/direct');
+//     Route::post('chunk', 'Upload/chunk');
+//     Route::post('merge', 'Upload/merge');
+//     Route::post('clear-chunk', 'Upload/clearExpireChunk');
+// })
+// ->middleware(\app\middleware\UploadAuth::class)
+;
 
 
 

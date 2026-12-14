@@ -223,6 +223,43 @@ class User extends BaseEntity
     }
 
     /**
+     * 登录用户账号绑定用户ID
+     * @param string $account 用户名/手机号/邮箱
+     * @param string $password 密码
+     * @return int 用户ID
+     */
+    public function loginBindUserId(string $account, string $password): int
+    {
+        if(empty($account)) {
+			throw new BusinessException(Lang::get('account cannot be empty'));
+        }
+        
+        if(empty($password)) {
+			throw new BusinessException(Lang::get('password cannot be empty'));
+        }
+        
+        $user = $this->where(function ($query) use ($account) {
+			$query->where('name', $account)
+                ->whereOr('phone', $account)
+                ->whereOr('email', $account);
+			}
+		)
+		->find();
+
+        if(is_null($user)) {
+			throw new BusinessException(Lang::get('account or password error'));
+        }
+
+        $result = PasswordHash::verify($password, $user['password']);
+
+        if(!$result['ok']) {
+			throw new BusinessException(Lang::get('account or password error'));
+        }
+
+        return $user['id'];
+    }
+
+    /**
      * 添加用户
      * @param array $data ['name','email','phone','password','nickname','city','sex','auth','note']
      * @return bool

@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-13 18:46:27
+ * @LastEditTime: 2026-12-14 14:59:27
  * @LastEditors: TaoLer
  * @Description: 中文语音包
  * @Version: V4.0.0
@@ -68,6 +68,7 @@ return [
 	'add group'			=> '添加分组',
 	'remember'			=> '记住密码',
 	'agreement'			=> '同意',
+	'bind'				=> '绑定',
 	
 	'permission'		=> '权限',
 	'expand'			=> '展开',
@@ -77,6 +78,7 @@ return [
 	'parent menu'		=> '父菜单',
 	'child menu'		=> '子菜单',
 	'root menu'			=> '根菜单',
+	'bind user'			=> '绑定用户',
 
 	// 消息提示
 	'success'			=> '成功',
@@ -113,6 +115,7 @@ return [
 	'create time'		=> '创建时间',
 	'update time'		=> '更新时间',
 	'delete time'		=> '删除时间',
+	'regster time'		=> '注册时间',
 	'last login time'	=> '最后登录时间',
 	'last login ip'		=> '最后登录IP',
 	
@@ -139,10 +142,14 @@ return [
 	'upload failed'		=> '上传失败',
 	'upgrade succeeded'	=> '升级成功',
 	'upgrade failed'	=> '升级失败',
+	'bind success'		=> '绑定成功',
+	'bind failed'		=> '绑定失败',
+	
 	'illegal request'	=> '非法请求',
 	'only number' 		=> '只能输入数字',
 	'code name' 		=> '标识名称',
 	'value cannot be empty' => '值不能为空',
+	'admin not bind user' => '管理员未绑定用户',
 
 	// group
 	'group'				=> '分组',
@@ -167,6 +174,12 @@ return [
 	'list'				=> '列表',
 	'single page'		=> '单页',
 	'link'				=> '链接',
+	'framework'			=> '框架',
+	'authorization'		=> '授权',
+	'running'			=> '运行',
+	'offline'			=> '离线',
+	'online'			=> '在线',
+	'debug'				=> '调试',
 
 
 	// input
@@ -281,6 +294,8 @@ return [
 
 
 	// user center
+	'user account'		=> '用户账号',
+	'user password'		=> '用户密码',
 	'profile'			=> '资料',
 	'avatar'			=> '头像',
 	'user info'			=> '用户信息',
@@ -321,6 +336,9 @@ return [
 	'browses'			=> '浏览',
 	'in' 				=> '在',
 	'accumulate points' => '积分',
+
+	'system infomation'	=> '系统信息',
+	'system debug'		=> '系统调试',
 	
 
 ];

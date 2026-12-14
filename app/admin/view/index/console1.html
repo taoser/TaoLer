@@ -325,13 +325,13 @@
 
 	<div class="layui-col-md3">
 		<div class="layui-card">
-			<div class="layui-card-header">版本信息</div>
+			<div class="layui-card-header">{:lang('system infomation')}</div>
 			<div class="layui-card-body layui-text">
 				<div class="layui-form">
 					<div class="layui-form-item">
-						<label class="layui-form-label">系统调试：</label>
+						<label class="layui-form-label">{:lang('debug')}：</label>
 						<div class="layui-input-inline" style="width: 60px;">
-							<input type="checkbox" name="debug" lay-skin="switch" lay-text="开启|关闭" lay-filter="debug" {if system_config('system_debug') === '1'} checked {/if}>
+							<input type="checkbox" name="debug" lay-skin="switch" lay-text="{:lang('enable')}|{:lang('disable')}" lay-filter="debug" {if system_config('system_debug') === '1'} checked {/if}>
 						</div>
 					</div>
 				</div>
@@ -342,25 +342,25 @@
 					</colgroup>
 					<tbody>
 						<tr>
-							<td>系统</td>
+							<td>{:lang('system')}</td>
 							<td>
 								<?php echo php_uname('s'); ?>
 							</td>
 						</tr>
 						<tr>
-							<td>版本</td>
+							<td>{:lang('version')}</td>
 							<td>
 								TaoLer_{:config('taoler.version')}
 							</td>
 						</tr>
 						<tr>
-							<td>日志</td>
+							<td>{:lang('log')}</td>
 							<td>
 								<a href="https://www.aieok.com/article/doc/timeline.html" target="_blank">更新日志</a>
 							</td>
 						</tr>
 						<tr>
-							<td>框架</td>
+							<td>{:lang('framwork')}</td>
 							<td>
 								Thinkphp_{:think\\facade\\App::version()}
 							</td>
@@ -377,13 +377,13 @@
 							</td>
 						</tr>
 						<tr>
-							<td>运行</td>
+							<td>{:lang('running')}</td>
 							<td>
 								{$runTime}
 							</td>
 						</tr>
 						<tr>
-							<td>授权</td>
+							<td>{:lang('authorization')}</td>
 							<td>
 								<span id="cy">{$syscy}</span>
 								<button class="pear-btn pear-btn-primary pear-btn-sm" id="check">

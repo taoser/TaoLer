@@ -9,6 +9,7 @@ use think\facade\Db;
 use think\facade\Cache;
 use think\facade\Cookie;
 use think\facade\Session;
+use think\facade\Lang;
 use app\common\helper\FileHelper;
 use app\common\helper\PasswordHash;
 use app\entity\Admin as AdminEntity;
@@ -149,6 +150,16 @@ class Admin extends AdminBaseController
 		$data['id'] = $request->aid;
 		$this->entity->setNewPassword($data);
 		return json(['code' => 0, 'msg' => '修改成功']);
+	}
+
+	/**
+	 * 管理员绑定用户账号
+	 */
+	public function bindUser(Request $request): Response
+	{
+		$data = $request->post(['account','password']);
+		$request->admin->bindUser($data);
+		return json(['code' => 0, 'msg' => Lang::get('bind success')]);
 	}
 
     /**

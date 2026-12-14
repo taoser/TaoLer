@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <alipay_tao@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-04 21:40:43
+ * @LastEditTime: 2026-12-14 12:40:59
  * @LastEditors: TaoLer
  * @Description: 文章管理
  * @Version: V4.0.0
@@ -41,8 +41,11 @@ class Article extends AdminBaseController
         $this->entity = new ArticleEntity();
     }
 
-	public function index()
+	public function index(Request $request)
 	{
+        $isBindUser = $request->admin->isBindUser();
+
+        View::assign('isBindUser', $isBindUser);
 		return View::fetch();
 	}
 
@@ -77,8 +80,13 @@ class Article extends AdminBaseController
      */
     public function add(Request $request): Response
     {
+        $isBindUser = $request->admin->isBindUser();
+        if(!$isBindUser){
+            throw new BusinessException(Lang::get('admin not bind user'));
+        }
+
         $data = $request->post(['category_id/d', 'title', 'content', 'tiny_content',  'keywords', 'description', 'tag_ids']);
-        $data['user_id'] = 1; // 管理员ID
+        $data['user_id'] = $request->admin->user_id; // 绑定的用户ID
         $data['status'] = 1; // 不用审核
         
         $this->entity::addData($data);

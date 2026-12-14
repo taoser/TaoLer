@@ -42,18 +42,30 @@
 	</button>
 </script>
 
-<script type="text/html" id="imgTpl"> 
-	<img src= "/{{d.avatar}}" style="width: 30px; height: 30px;" />
+<script type="text/html" id="account-tpl"> 
+	<ul>
+		<li>{{d.username}}</li>
+		<li>{{d.mobile}}</li>
+		<li>{{d.email}}</li>
+	</ul>
+</script>
+<script type="text/html" id="time-tpl"> 
+	<ul>
+		<li>{:lang('register time')}: {{d.create_time}}</li>
+		<li>{:lang('last login time')}: {{d.last_login_time}}</li>
+		<li>{:lang('last login ip')}: {{d.last_login_ip}}</li>
+	</ul>
 </script>
 
 <script type="text/html" id="user-bar-template">
-	<button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="edit" permission="system.admin.edit"><i class="layui-icon layui-icon-edit"></i></button>
-	<button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="remove" {{#if (d.id == 1){ }} disabled {{# } }} permission="system.admin.delete"><i class="layui-icon layui-icon-delete"></i></button>
+	<button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="bind-user" title="{:lang('bind user')}"><i class="layui-icon layui-icon-user"></i></button>
+	<button class="pear-btn pear-btn-primary pear-btn-sm" lay-event="edit" title="{:lang('edit')}" permission="system.admin.edit"><i class="layui-icon layui-icon-edit"></i></button>
+	<button class="pear-btn pear-btn-danger pear-btn-sm" lay-event="delete" title="{:lang('delete')}" {{#if (d.id == 1){ }} disabled {{# } }} permission="system.admin.delete"><i class="layui-icon layui-icon-delete"></i></button>
 </script>
 
 <script type="text/html" id="user-enable">
 	<div permission="system.admin.check">
-		<input type="checkbox" name="enable" value="{{d.id}}" permission="system.admin.enable" {{#if (d.id == 1){ }} disabled {{# } }} lay-skin="switch" lay-text="启用|禁用" lay-filter="user-enable" {{ d.status == 1 ? 'checked' : '' }} />
+		<input type="checkbox" name="enable" value="{{d.id}}" permission="system.admin.enable" {{#if (d.id == 1){ }} disabled {{# } }} lay-skin="switch" lay-text="{:lang('enable')}|{:lang('disable')}" lay-filter="user-enable" {{ d.status == 1 ? 'checked' : '' }} />
 	</div>
 </script>
 
@@ -83,6 +95,7 @@
 	const ADMIN_EDIT = MODULE_NAME + '/system/admin/edit';
 	const ADMIN_DELETE = MODULE_NAME + '/system/admin/delete';
 	const ADMIN_CHECK = MODULE_NAME + '/system/admin/check';
+	const ADMIN_BIND_USER = MODULE_NAME + '/system/admin/bindUser';
 	
 	layui.use(['common','popup'], function() {
 		let table = layui.table;
@@ -103,38 +116,26 @@
 					title: "{:lang('avatar')}",
 					field: 'avatar',
 					align: 'center',
-					width: 80,
-					templet: '#imgTpl'
+					width: 150,
+					templet: '<div><img src= "/{{d.avatar}}" style="width: 100px; height: 100px; border-radius:10px;" /></div>'
 				},
 				{
 					title: "{:lang('account')}",
 					field: 'username',
-					width: 100
+					templet: '#account-tpl',
+					width: 200
 				},
 				{
-					title: "{:lang('mobile')}",
-					field: 'mobile',
+					title: "{:lang('bind user')}/uid",
+					field: 'user_id',
 					align: 'center',
 					width: 120
 				},
 				{
-					title: "{:lang('email')}",
-					field: 'email'
-				},
-				{
-					title: 'IP',
-					field: 'last_login_ip',
-					align: 'center'
-				},
-				{
-					title: "{:lang('create time')}",
-					field: 'create_time',
-					align: 'center'
-				},
-				{
-					title: "{:lang('last login time')}",
+					title: "{:lang('time')}",
 					field: 'last_login_time',
-					align: 'center'
+					align: 'center',
+					templet: '#time-tpl'
 				},
 				{
 					title: "{:lang('remarks')}",
@@ -151,7 +152,7 @@
 				{
 					title: "{:lang('operation')}",
 					align: 'center',
-					width: 130,
+					width: 160,
 					templet: '#user-bar-template'
 				}
 			]
@@ -164,6 +165,7 @@
 			cols: cols,
 			skin: 'line',
 			toolbar: '#user-toolbar',
+			lineStyle: 'height: 160px;',
 			defaultToolbar: [{
 				title: "{:lang('refresh')}",
 				layEvent: 'refresh',
@@ -179,10 +181,12 @@
 		});
 
 		table.on('tool(table)', function(obj) {
-			if (obj.event === 'remove') {
-				window.remove(obj);
+			if (obj.event === 'delete') {
+				window.delete(obj);
 			} else if (obj.event === 'edit') {
 				edit(obj);
+			}  else if (obj.event === 'bind-user') {
+				bindUser(obj);
 			}
 		});
 
@@ -241,7 +245,7 @@
 			});
 		}
 
-		window.remove = function(obj) {
+		window.delete = function(obj) {
 			layer.confirm("{:lang('confirm delete')}", {
 				icon: 3,
 				title: '提示'
@@ -268,6 +272,56 @@
 			});
 		}
 
+		let bindUser = function(obj) {
+			layer.open({
+				type: 1,
+				title: "{:lang('bind user')}",
+				shade: 0.1,
+				area: ['400px', '250px'],
+				content: `
+					<div class="layui-form" lay-filter="bind-user-form" style="margin: 16px;">
+						<div class="layui-form-item">
+							<div class="layui-input-wrap">
+								<div class="layui-input-prefix">
+									<i class="layui-icon layui-icon-username"></i>
+								</div>
+								<input type="text" name="account" class="layui-input" lay-verify="required" placeholder="{:lang('user account')} {:lang('username/phone/email')}" lay-req="required" lay-req-text="{:lang('user name')}" lay-affix="clear">
+							</div>
+						</div>
+						<div class="layui-form-item">
+							<div class="layui-input-wrap">
+								<div class="layui-input-prefix">
+									<i class="layui-icon layui-icon-password"></i>
+								</div>
+								<input type="text" name="password" class="layui-input"  lay-verify="required" placeholder="{:lang('user password')}" lay-req="required" lay-req-text="{:lang('user password')}" lay-affix="eye">
+							</div>
+						</div>
+						<div class="layui-form-item">
+
+							<button class="layui-btn layui-btn-fluid" lay-submit lay-filter="bind-user-form">{:lang('bind')}</button>
+							
+						</div>
+					</div>
+				`,
+				success: function(layero, index){
+					form.render();
+					form.on('submit(bind-user-form)', function(data) {
+						$.post(ADMIN_BIND_USER, data.field, function(res) {
+							if (res.code === 0) {
+								return popup.success(res.msg,function(){
+									table.reload('table')
+								});
+							}
+							return popup.failure(res.msg);
+						}, 'json').fail(function() {
+							return popup.failure("{:lang('error')}");
+						});
+						return false;
+					});
+				}
+			});
+		}
+		
 		window.refresh = function(param) {
 			table.reload('table');
 		}

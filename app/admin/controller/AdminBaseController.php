@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <alipay_tao@qq.com>
  * @Date: 2021-12-06 16:04:50
- * @LastEditTime: 2026-11-02 17:31:03
+ * @LastEditTime: 2026-12-14 14:36:25
  * @LastEditors: TaoLer
  * @Description: 后台控制器设置
  * @FilePath: \TaoLer\app\admin\controller\AdminBaseController.php
@@ -15,6 +15,7 @@ namespace app\admin\controller;
 
 use think\facade\View;
 use think\facade\Lang;
+use think\facade\Cache;
 
 /**
  * 控制器基础类
@@ -46,6 +47,12 @@ class AdminBaseController extends \app\BaseController
             'runTime'       => $runTime
         ]);
 	}
+
+    public function clearMenuCache()
+    {
+        // 删除用户菜单缓存
+        Cache::delete('rules_'.$this->aid);
+    }
 	
 
 }

@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <alipey_tao@qq.com>
  * @Date: 2021-12-06 16:04:50
- * @LastEditTime: 2026-11-04 09:58:37
+ * @LastEditTime: 2026-12-14 14:45:31
  * @LastEditors: TaoLer
  * @Description: 设置
  * @FilePath: \TaoLer\app\admin\controller\system\Set.php
@@ -71,6 +71,9 @@ class Set extends AdminBaseController
         unset($post['_group']); // 移除分组标识，避免当配置项处理
         
         $this->config->batchSaveValue($post, $systemGroupId);
+
+        // 清理菜单缓存
+        $this->clearMenuCache();
         
         return json(['code' => 0, 'msg' => '保存成功']);
     }

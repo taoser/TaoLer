@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-12 22:14:10
+ * @LastEditTime: 2026-12-13 21:11:36
  * @LastEditors: TaoLer
  * @Description: index模块 前台路由
  * @Version: V4.0.0
@@ -14,7 +14,15 @@ use think\facade\Route;
 use think\Request;
 
 Route::group('',function () {
-
+	
+Route::group('upload', function () {
+    Route::post('checkfile', 'Upload/checkFile')->name('upload_check');
+    Route::post('direct', 'Upload/direct')->name('upload_direct');
+    Route::post('chunk', 'Upload/chunk')->name('upload_chunk');
+    Route::post('merge', 'Upload/merge')->name('upload_merge');
+	Route::get('sse', 'Upload/sse')->name('upload_sse');
+    Route::post('clear-chunk', 'Upload/clearExpireChunk')->name('upload_clear_chunk_expire');
+});
 	// 首页
 	Route::get('/', 'Index/index');
 	// 滑动页码
@@ -169,11 +177,11 @@ Route::group('',function () {
 	
 
 	// 上传
-	Route::get('upload/index','upload/index');
-	Route::post('upload/chunk','upload/chunk');
-	Route::post('upload/merge','upload/merge');
-	Route::post('upload/getUploadedChunk','upload/getUploadedChunk');
-	Route::post('upload/cancelUpload','upload/cancelUpload');
+	Route::get('uploads/index','uploads/index');
+	Route::post('uploads/chunk','uploads/chunk');
+	Route::post('uploads/merge','uploads/merge');
+	Route::post('uploads/getUploadedChunk','uploads/getUploadedChunk');
+	Route::post('uploads/cancelUpload','uploads/cancelUpload');
 
 	// 测试图片访问
 	Route::get('fverify', 'staticfile/verify');

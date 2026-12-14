@@ -244,7 +244,7 @@
 	});
 
 	// 监听 置顶/推荐/加精
-		form.on('switch(set-flag)', function(obj){
+	form.on('switch(set-flag)', function(obj){
 		$.post(SET_FLAG_URL, {id: this.id, type: this.name, value: obj.elem.checked ? 1 : 0},function(res){
 			if(res.code) {
 				return popup.failure(res.msg)
@@ -278,6 +278,12 @@
 
 	// 添加
 	window.add = function() {
+		// 管理员是否绑定用户
+		let isBindUser = "{$isBindUser}";
+		if(!isBindUser) {
+			return popup.failure("请先绑定用户");
+		}
+		
 		layer.open({
 			type: 2,
 			title: '新增',
@@ -287,6 +293,7 @@
 			content: ADD_PAGE
 		});
 	}
+
 	// 编辑
 	window.edit = function(obj) {
 		layer.open({
