@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-13 18:20:09
+ * @LastEditTime: 2026-12-16 17:45:04
  * @TaoLer: TaoLer
  * @Description: 首页优化版
  * @Version: V4.0.0
@@ -22,6 +22,7 @@ use think\facade\Session;
 use think\facade\Cookie;
 use think\facade\Log;
 use think\facade\Lang;
+use think\facade\Cache;
 
 
 use app\facade\Category;
@@ -34,7 +35,6 @@ use app\common\helper\JwtAuth;
 use app\common\helper\Msgres;
 use app\common\helper\ResponseHelper;
 
-use think\facade\Cache;
 use app\entity\Tag;
 use app\facade\Slider;
 use app\facade\Section;
@@ -48,10 +48,6 @@ class Index extends IndexBaseController
      */
     public function index(Request $request)
     {
-
-// $uploadConfig = config('upload');
-// dump($uploadConfig);
-
 
 
 		// $t = new \app\entity\Tag();
