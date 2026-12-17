@@ -203,26 +203,23 @@ class Splitter implements IteratorAggregate
         $frames = $this->unprocessedFramesOrFail();
         $gdImages = $this->extractFrames();
 
-        // non-animated gif files don't need to be flattened
+        // get main image size, any frame (even the first) can be smaller
+        $width = $this->gif->logicalScreenDescriptor()->width();
+        $height = $this->gif->logicalScreenDescriptor()->height();
+
+        // a single frame that covers the whole image doesn't need to be flattened
         // just replace frames with extracted
-        if (count($frames) === 1) {
+        if (count($frames) === 1 && imagesx($gdImages[0]) === $width && imagesy($gdImages[0]) === $height) {
             $this->frames = $gdImages;
 
             return $this;
         }
 
-        // get main image size
-        $width = imagesx($gdImages[0]);
-        $height = imagesy($gdImages[0]);
+        // base image for the next frame and the area in it that must be cleared
+        $base = null;
+        $clear = null;
 
         foreach ($gdImages as $key => $gdImage) {
-            // first frame has no previous frame to fall back to
-            if ($key === 0) {
-                imagealphablending($gdImage, true);
-                $gdImages[$key] = $gdImage;
-                continue;
-            }
-
             // get meta data of frame
             $descriptor = $frames[$key]->firstFrame()?->imageDescriptor();
             $offsetX = $descriptor?->left() ?: 0;
@@ -237,19 +234,33 @@ class Splitter implements IteratorAggregate
                 throw new SplitterException('Failed to flatten image', previous: $e);
             }
 
-            // whether the previous frame remains visible as the base of this frame
-            // depends on the previous frame's disposal method, not this frame's own
-            $previousDisposalMethod = $this->disposalMethod($frames[$key - 1]);
-
-            if (in_array($previousDisposalMethod, [DisposalMethod::NONE, DisposalMethod::PREVIOUS])) {
+            if ($base !== null) {
                 // insert last as base
-                imagecopy($canvas, $gdImages[$key - 1], 0, 0, 0, 0, $width, $height);
+                imagecopy($canvas, $base, 0, 0, 0, 0, $width, $height);
+            }
+
+            if ($clear !== null) {
+                // remove last frame from base
+                imagealphablending($canvas, false);
+                imagefilledrectangle($canvas, ...$clear, color: imagecolortransparent($canvas));
+                imagealphablending($canvas, true);
             }
 
             // insert gd image
             imagecopy($canvas, $gdImage, $offsetX, $offsetY, 0, 0, $w, $h);
 
             $gdImages[$key] = $canvas;
+
+            // the disposal method of this frame defines what the next frame is drawn on,
+            // "previous" restores the image to the state before this frame was drawn
+            $disposalMethod = $this->disposalMethod($frames[$key]);
+
+            if ($disposalMethod !== DisposalMethod::PREVIOUS) {
+                $base = $canvas;
+                $clear = $disposalMethod === DisposalMethod::BACKGROUND
+                    ? [$offsetX, $offsetY, $offsetX + $w - 1, $offsetY + $h - 1]
+                    : null;
+            }
         }
 
         $this->frames = $gdImages;
@@ -287,6 +298,7 @@ class Splitter implements IteratorAggregate
         imagefill($canvas, 0, 0, $transparent);
         imagecolortransparent($canvas, $transparent);
         imagealphablending($canvas, true);
+        imagesavealpha($canvas, true);
 
         return $canvas;
     }
@@ -323,15 +335,12 @@ class Splitter implements IteratorAggregate
     }
 
     /**
-     * Find and return disposal method of given gif data stream.
-     *
-     * @throws SplitterException
+     * Find and return disposal method of given gif data stream. The graphic control
+     * extension is optional, without it there is no disposal method specified.
      */
     private function disposalMethod(GifDataStream $gif): DisposalMethod
     {
-        $disposalMethod = $gif->firstFrame()?->graphicControlExtension()?->disposalMethod();
-
-        return $disposalMethod ?: throw new SplitterException('Failed to find disposal method in gif data stream');
+        return $gif->firstFrame()?->graphicControlExtension()?->disposalMethod() ?? DisposalMethod::UNDEFINED;
     }
 
     /**

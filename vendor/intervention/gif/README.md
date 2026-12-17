@@ -6,21 +6,15 @@
 [![Monthly Downloads](https://img.shields.io/packagist/dm/intervention/gif.svg)](https://packagist.org/packages/intervention/gif/stats)
 [![Support me on Ko-fi](https://raw.githubusercontent.com/Intervention/gif/main/.github/images/support.svg)](https://ko-fi.com/interventionphp)
 
-Intervention GIF is a PHP encoder and decoder for the GIF image format that
-does not depend on any image processing extension.
+Intervention GIF is the main component of [Intervention Image](https://github.com/Intervention/image) for processing animated GIF files with the GD library, but also works independently.
 
-Only the special `Splitter::class` class divides the data stream of an animated
-GIF into individual `GDImage` objects for each frame and is therefore dependent
-on the GD library.
+The library provides a PHP encoder and decoder for the GIF image format that does not depend on any image processing extension.
 
-The library is the main component of [Intervention
-Image](https://github.com/Intervention/image) for processing animated GIF files
-with the GD library, but also works independently.
+Only the special `Splitter::class` class divides the gif animation frames into individual `GDImage` objects and is therefore dependent on the GD library.
 
 ## Installation
 
-You can easily install this package using [Composer](https://getcomposer.org).
-Just request the package with the following command:
+Install the library using [Composer](https://getcomposer.org) by using the following command:
 
 ```bash
 composer require intervention/gif
