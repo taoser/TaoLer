@@ -3,7 +3,7 @@ layui.define(['jquery'],function (exports) {
 
     var modFile = layui.cache.modules['tinymce'];
 
-    var modPath = modFile.substr(0, modFile.lastIndexOf('.'))
+    var modPath = modFile.substr(0, modFile.lastIndexOf('.')) 
 
     var setter = layui.setter || {}
 
@@ -23,7 +23,7 @@ layui.define(['jquery'],function (exports) {
                 ok: 0//数据正常
             }
         }
-        , success: function (res, succFun, failFun) {//图片上传完成回调 根据自己需要修改
+        ,success: function (res, succFun, failFun) {//图片上传完成回调 根据自己需要修改
             if (res[this.response.statusName] == this.response.statusCode.ok) {
                 succFun(res[this.response.dataName]);
             } else {

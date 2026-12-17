@@ -1,12 +1,25 @@
 <?php
+/*
+ * @Author: TaoLer <317927823@qq.com>
+ * @Date: 2026-12-13 20:03:26
+ * @LastEditTime: 2026-12-17 21:54:36
+ * @LastEditors: TaoLer
+ * @Description: 上传控制器
+ * @Version: V4.0.0
+ * @FilePath: \TaoLer\app\index\controller\Upload.php
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+ */
 namespace app\index\controller;
 
 use think\File;
 use think\Request;
+use think\Response;
 use think\facade\Cache;
 use think\exception\ValidateException;
-use app\model\UploadTask;
+use app\exception\BusinessException;
+use app\entity\FileResource;
 use app\common\helper\FileHelper;
+
 
 class Upload
 {
@@ -39,21 +52,96 @@ class Upload
         return view();
     }
 
+    /**
+     * 获取上传配置
+     */
     public function getConfig()
     {
         $config = $this->config;
-        return json(['code' => 200, 'msg' => 'ok', 'data' => [
-            'single_file_size'  => $config['single_file_size'],
-            'max_size'          => $config['max_size'],
-            'chunk_size'        => $config['chunk_size'],
-            'max_concurrent'    => $config['max_concurrent'],
-            'allow_ext'         => $config['allow_ext'],
-            'max_retry'         => $config['max_retry'],
-        ]]);
+
+        return json([
+            'code'  => 200,
+            'msg'   => 'ok', 
+            'data'  => [
+                // 单文件最大大小
+                'single_file_size'  => $config['single_file_size'],
+                // 最大上传大小
+                'max_size'          => $config['max_size'],
+                // 分片大小
+                'chunk_size'        => $config['chunk_size'],
+                // 最大并发数
+                'max_concurrent'    => $config['max_concurrent'],
+                // 允许上传的文件类型
+                'allow_ext'         => $config['allow_ext'],
+                // 最大重试次数
+                'max_retry'         => $config['max_retry'],
+                // 上传URL
+                'upload_url'        => [
+                    // 检查文件任务、断点续传
+                    'check'     => (string) url('upload_check'),
+                    // 直接上传
+                    'direct'    => (string) url('upload_direct'),
+                    // 分片上传
+                    'chunk'     => (string) url('upload_chunk'),
+                    // 合并分片 
+                    'merge'     => (string) url('upload_merge'),
+                ]
+            ]
+        ]);
+        
+    }
+
+    /**
+     * 根据文件后缀判断类型
+     * @param string $ext 文件后缀
+     * @return string image | video | audio | file
+     */
+    protected function getFileTypeByExt(string $ext): string
+    {
+        $ext = strtolower(str_replace('.','', $ext));
+
+        $images = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg', 'heic', 'avif'];
+        $videos = ['mp4', 'mov', 'avi', 'mkv', 'flv', 'wmv', 'webm', 'mpeg', 'mpg'];
+        $audios = ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'];
+
+        if (in_array($ext, $images)) {
+            return 'image';
+        } elseif (in_array($ext, $videos)) {
+            return 'video';
+        } elseif (in_array($ext, $audios)) {
+            return 'audio';
+        }
+        return 'file';
+    }
+
+    /**
+     * 根据文件名判断类型
+     * @param string $filename 文件名
+     * @return string image | video | audio | file
+     */
+    protected function getFileTypeByFileName(string $filename): string
+    {
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        $images = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg', 'heic', 'avif'];
+        $videos = ['mp4', 'mov', 'avi', 'mkv', 'flv', 'wmv', 'webm', 'mpeg', 'mpg'];
+        $audios = ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'];
+
+        if (in_array($ext, $images)) {
+            return 'image';
+        } elseif (in_array($ext, $videos)) {
+            return 'video';
+        } elseif (in_array($ext, $audios)) {
+            return 'audio';
+        }
+        return 'file';
     }
 
     /**
      * 安全创建目录
+     * @param string $path 目录路径
+     * @param int $mode 目录权限，默认 0755
+     * @return bool
      */
     protected function ensureDir(string $path, int $mode = 0755): bool
     {
@@ -64,123 +152,142 @@ class Upload
     }
 
     /**
-     * 获取已经上传的分片索引列表
+     * 获取已经上传的分片索引列表 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
      */
-    protected function uploadedChunkIndex(string $md5): array
+    protected function uploadedChunkIndex(string $hash): array
     {
-        $chunkPath = $this->config['chunk_path'] . $md5 . DIRECTORY_SEPARATOR;
+        $chunkPath = $this->config['chunk_path'] . $hash . DIRECTORY_SEPARATOR;
         if (!is_dir($chunkPath)) {
             return [];
         }
-        $files = array_filter(scandir($chunkPath), fn($f) => ctype_digit($f));
-        $uploaded = array_map('intval', $files);
+        $chunks = array_filter(scandir($chunkPath), fn($f) => ctype_digit($f));
+        $uploaded = array_map('intval', $chunks);
         sort($uploaded);
+        
         return $uploaded;
     }
 
     /**
-     * 检查文件任务、断点
+     * 检查文件任务、断点续传
+     * @param Request $request
+     * @return Response
      */
-    public function checkFile(Request $request)
+    public function checkFile(Request $request): Response
     {
-        $md5 = trim($request->post('md5', ''));
+        $hash = trim($request->post('hash'));
         $totalChunk = $request->post('total_chunk/d', 0);
-        $fileSize = $request->post('file_size/d', 0);
+        $size = $request->post('size/d', 0);
         $fileName = trim($request->post('file_name', ''));
 
-        if (empty($md5)) {
-            return json(['code' => 400, 'msg' => 'md5 不能为空']);
-        }
+        // var_dump($hash, $totalChunk, $size, $fileName);
+        
+        // return json(['code'=>200,'msg'=>'success']);
 
-        $task = UploadTask::where('file_md5', $md5)->find();
-
-        // 新建任务
-        if (!$task) {
-            if ($fileSize <= 0 || $totalChunk <= 0 || empty($fileName)) {
-                return json(['code' => 400, 'msg' => '新建任务参数不全']);
+        try {
+            
+            if (empty($hash)) {
+                throw new BusinessException('hash 不能为空', 400);
             }
 
-            // 校验
-            if($fileSize > $this->config['max_size']) {
-                return json(['code' => 400, 'msg' => '文件大小超出最大限制']);
+            $fileResource = new FileResource();
+
+            $file = $fileResource->where('hash', $hash)->find();
+            
+            // 新建任务
+            if (!$file) {
+                if ($size <= 0 || $totalChunk <= 0 || empty($fileName)) {
+                    throw new BusinessException('文件参数不全', 400);
+                }
+
+                // 校验
+                if($size > $this->config['max_size']) {
+                    throw new BusinessException('文件大小超出最大限制', 400);
+                }
+
+                // 后缀检查
+                $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+                if (!in_array($ext, $this->config['allow_ext'])) {
+                    throw new BusinessException('不允许的文件后缀', 400);
+                }
+                // 类型
+                $type = $this->getFileTypeByExt($ext);
+
+                $fileResource->add([
+                    'user_id'        => 1,
+                    'hash'           => $hash,
+                    'size'           => $size,
+                    'total_chunk'    => $totalChunk,
+                    'file_name'      => $fileName,
+                    'ext'            => $ext,
+                    'type'           => $type,
+                    'status'         => 0,
+                ]);
+
+                return json([
+                    'code' => 200,
+                    'data' => [
+                        'exists'   => false,
+                        'finished' => false,
+                        'uploaded' => []
+                    ]
+                ]);
             }
 
-            // 后准检查
-            $ext = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-            if (!in_array($ext, $this->config['allow_ext'])) {
-                return json(['code' => 400, 'msg' => '不允许的文件后缀']);
+            // 已经合并完成，直接返回地址
+            if ($file->status === 1) {
+                return json([
+                    'code' => 200,
+                    'data' => [
+                        'exists'   => true,
+                        'finished' => true,
+                        'url'      => $this->toPublicUrl($file->file_path)
+                    ]
+                ]);
             }
 
-            UploadTask::create([
-                'user_id'        => 1,
-                'file_md5'       => $md5,
-                'total_chunk'    => $totalChunk,
-                'file_size'      => $fileSize,
-                'file_name'      => $fileName,
-                'ext'            => $ext,
-                'status'         => 0,
-            ]);
 
-            return json([
-                'code' => 200,
-                'data' => [
-                    'exists'   => false,
-                    'finished' => false,
-                    'uploaded'  => []
-                ]
-            ]);
-        }
+            // 校验：如果前端传了 size/chunk，必须和任务一致，防止 hash 碰撞
+            if ($size > 0 && $size !== (int)$file->size) {
+                throw new BusinessException('文件大小和已有任务不匹配', 400);
+            }
+            if ($totalChunk > 0 && $totalChunk !== (int)$file->total_chunk) {
+                throw new BusinessException('分片数量和已有任务不匹配', 400);
+            }
 
-        // 已经合并完成，直接返回地址
-        if ($task->status === 1) {
+            $uploaded = $this->uploadedChunkIndex($hash);
+
             return json([
                 'code' => 200,
                 'data' => [
                     'exists'   => true,
-                    'finished' => true,
-                    'url'      => $this->toPublicUrl($task->file_path)
+                    'finished' => false,
+                    'uploaded' => $uploaded
                 ]
             ]);
+
+        } catch (BusinessException | \Exception $e) {
+            return json(['code' => 500, 'msg' => $e->getMessage()]);
         }
-
-        
-
-        // 校验：如果前端传了 size/chunk，必须和任务一致，防止 md5 碰撞
-        if ($fileSize > 0 && $fileSize !== (int)$task->file_size) {
-            return json(['code' => 400, 'msg' => '文件大小和已有任务不匹配']);
-        }
-        if ($totalChunk > 0 && $totalChunk !== (int)$task->total_chunk) {
-            return json(['code' => 400, 'msg' => '分片数量和已有任务不匹配']);
-        }
-
-        $uploaded = $this->uploadedChunkIndex($md5);
-
-        return json([
-            'code' => 200,
-            'data' => [
-                'exists'   => true,
-                'finished' => false,
-                'uploaded'  => $uploaded
-            ]
-        ]);
     }
 
     /**
      * 小文件直传
+     * @param Request $request
+     * @return Response
      */
-    public function direct(Request $request)
+    public function direct(Request $request): Response
     {
         try {
             $file = $request->file('file');
-            $md5 = $request->post('md5');
+            $hash = $request->post('hash');
 
             if (!$file) {
-                throw new ValidateException('没有上传文件');
+                throw new ValidateException('没有上传文件', 400);
             }
 
             $size = $file->getSize();
             if ($size > $this->config['single_file_size']) {
-                throw new \Exception('超过直传阈值，请使用分片上传');
+                throw new BusinessException('超过直传阈值，请使用分片上传', 400);
             }
 
             $info = $this->safeCheck($file);
@@ -192,14 +299,15 @@ class Upload
 
             $relPath = 'uploads/' . $saveName;
 
-            $task = UploadTask::where('file_md5', $md5)->find();
-            if ($task) {
-                $task->status = 1;
-                $task->total_chunk = 1;
-                $task->mime = $info['mime'];
-                $task->save_name = $saveName;
-                $task->file_path = $relPath;
-                $task->save();
+            $fileResource = new FileResource();
+            $file = $fileResource->where('hash', $hash)->find();
+            if ($file) {
+                $file->status = 1;
+                $file->total_chunk = 1;
+                $file->mime = $info['mime'];
+                $file->save_name = $saveName;
+                $file->file_path = $relPath;
+                $file->save();
             }
 
             return json([
@@ -215,24 +323,29 @@ class Upload
 
     /**
      * 分片上传
+     * @param Request $request
+     * @return Response
      */
-    public function chunk(Request $request)
+    public function chunk(Request $request): Response
     {
-        $md5 = trim($request->param('md5', ''));
+        // 文件hash
+        $hash = trim($request->post('hash', ''));
+        // 分片索引
+        $index = $request->post('index/d', 0);
+        // 分片文件
         $chunkFile = $request->file('chunk');
-        $index = (int)$request->param('index', 0);
-
+        
 
         // $totalChunk = (int)$request->param('total_chunk/d', 0);
         // $fileName = trim($request->param('filename', ''));
         // $totalSize = (int)$request->param('size/d', 0);
         
 
-        if (empty($md5) || $chunkFile === null) {
+        if (empty($hash) || $chunkFile === null) {
             return json(['code' => 400, 'msg' => '参数错误']);
         }
 
-        $chunkDir = $this->config['chunk_path'] . $md5 . DIRECTORY_SEPARATOR;
+        $chunkDir = $this->config['chunk_path'] . $hash . DIRECTORY_SEPARATOR;
         $this->ensureDir($chunkDir);
         $chunkTarget = $chunkDir . $index;
 
@@ -243,64 +356,62 @@ class Upload
 
         $chunkFile->move($chunkDir, $index);
 
-        // 更新任务已上传分片列表
-        // $uploaded = $this->uploadedChunkIndex($md5);
-        // $task->uploaded_chunk = $uploaded;
-
-        // $task->save();
-
         return json(['code' => 200, 'msg' => "分片 {$index} 接收成功"]);
     }
 
     /**
      * 分片合并
+     * @param Request $request
+     * @return Response
      */
-    public function merge(Request $request)
+    public function merge(Request $request): Response
     {
-        $md5 = trim($request->param('md5', ''));
-        $task = UploadTask::where('file_md5', $md5)->find();
-        if (!$task) {
-            return json(['code' => 400, 'msg' => '上传任务不存在']);
-        }
-        if ($task->status === 1) {
-            return json(['code' => 200, 'msg' => '已经合并完成', 'data' => ['url' => $this->toPublicUrl($task->file_path)]]);
-        }
-
-        // 简易锁，防止并发合并
-        $lockKey = 'upload_merge_lock_' . $md5;
-        if (Cache::has($lockKey)) {
-            return json(['code' => 400, 'msg' => '正在合并，请稍后重试']);
-        }
-        Cache::set($lockKey, 1, 60);
-
+        $hash = trim($request->param('hash', ''));
+        
         try {
-            $chunkDir = $this->config['chunk_path'] . $md5 . DIRECTORY_SEPARATOR;
+
+            $file = FileResource::where('user_id', 1)->where('hash', $hash)->find();
+            if (!$file) {
+                throw new BusinessException('上传任务不存在', 400);
+            }
+            
+            if ($file->status === 1) {
+                return json(['code' => 200, 'msg' => '已经合并完成', 'data' => ['url' => $this->toPublicUrl($file->file_path)]]);
+            }
+
+            // 简易锁，防止并发合并
+            $lockKey = 'upload_merge_lock_' . $hash;
+            if (Cache::has($lockKey)) {
+                throw new BusinessException('正在合并，请稍后重试', 400);
+            }
+            Cache::set($lockKey, 1, 60);
+
+            $chunkDir = $this->config['chunk_path'] . $hash . DIRECTORY_SEPARATOR;
             if (!is_dir($chunkDir)) {
-                $task->uploaded_chunk = [];
-                $task->save();
-                return json(['code' => 400, 'msg' => '分片数据已失效，请重新上传']);
+                throw new BusinessException('分片数据已失效，请重新上传');
             }
 
-            $uploaded = $this->uploadedChunkIndex($md5);
-            $needRange = range(0, $task->total_chunk - 1);
+            // 已上传分片列表
+            $uploaded = $this->uploadedChunkIndex($hash);
+            // 需要上传的分片列表
+            $needRange = range(0, $file->total_chunk - 1);
+            // 检查分片列表是否连续
             if ($uploaded !== $needRange) {
-                return json([
-                    'code' => 400,
-                    'msg'  => '分片列表不连续，已上传：' . count($uploaded) . '/' . $task->total_chunk
-                ]);
+                throw new BusinessException('分片列表不连续，已上传：' . count($uploaded) . '/' . $file->total_chunk);
             }
 
-            $saveName = $this->buildSaveName($task->ext);
+            $saveName = $this->buildSaveName($file->ext);
             $targetFile = $this->config['save_path'] . $saveName;
             $this->ensureDir(dirname($targetFile));
 
+            // 合并分片
             $fpOut = fopen($targetFile, 'wb');
             if (!$fpOut) {
                 return json(['code' => 500, 'msg' => '无法创建目标文件']);
             }
 
             $ok = true;
-            for ($i = 0; $i < $task->total_chunk; $i++) {
+            for ($i = 0; $i < $file->total_chunk; $i++) {
                 $cFile = $chunkDir . $i;
                 if (!is_file($cFile)) {
                     $ok = false;
@@ -323,7 +434,8 @@ class Upload
                 return json(['code' => 400, 'msg' => '读取分片失败']);
             }
 
-            $expectSize = (int)$task->file_size;
+            // 校验合并后文件大小是否一致
+            $expectSize = (int)$file->size;
             $realSize = (int)filesize($targetFile);
             if ($realSize !== $expectSize) {
                 @unlink($targetFile);
@@ -349,14 +461,15 @@ class Upload
             }
             if (is_dir($chunkDir)) @rmdir($chunkDir);
 
+            // 更新文件资源
             $relPath = 'uploads/' . $saveName;
-            $task->save([
+            $file->save([
                 'status'    => 1,
                 'file_path' => $relPath,
                 'save_name' => $saveName,
                 'mime'      => $realMime,
             ]);
-
+            // 合并完成，删除锁
             Cache::delete($lockKey);
 
             return json([
@@ -364,7 +477,8 @@ class Upload
                 'msg'  => '合并成功',
                 'data' => ['url' => $this->toPublicUrl($relPath)]
             ]);
-        } catch (\Throwable $e) {
+
+        } catch (BusinessException $e) {
             Cache::delete($lockKey);
             return json(['code' => 500, 'msg' => '合并异常：' . $e->getMessage()]);
         }
@@ -394,7 +508,7 @@ class Upload
     }
 
     /**
-     * 文件安全校验 + 提取 md5、mime
+     * 文件安全校验 + 提取 hash、mime
      */
     protected function safeCheck(File $file): array
     {
@@ -414,13 +528,13 @@ class Upload
 
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mime = @finfo_file($finfo, $tmpPath) ?: '';
-        $md5 = md5_file($tmpPath);
+        $hash = md5_file($tmpPath);
 
         return [
             'name' => $file->getOriginalName(),
             'ext'  => $ext,
             'mime' => $mime,
-            'md5'  => $md5,
+            'hash' => $hash,
         ];
     }
 

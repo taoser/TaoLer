@@ -88,8 +88,6 @@ return [
 	'notice'			=> '提示',
 	'open'				=> '打开',
 	'close'				=> '关闭',
-	'enable'			=> '启用',
-	'disable'			=> '禁用',
 
 	// status
 	'yes'				=> '是',
@@ -277,7 +275,6 @@ return [
 	'male'				=> '男',
 	'female'			=> '女',
 	'other'				=> '其他',
-	'secret'			=> '保密',
 	'phone'				=> '电话',
 	'mobile'			=> '手机号',
 	'email'				=> '邮箱',
@@ -312,7 +309,6 @@ return [
 
 	'captcha'			=> '验证码',
 	'login now'			=> '立即登录',
-	'submit'			=> '提交',
 	'go back'			=> '返回',
 	'register now'		=> '立即注册',
 	'mail/username/mobile'	=> '邮箱/用户名/手机号',
@@ -339,6 +335,10 @@ return [
 
 	'system infomation'	=> '系统信息',
 	'system debug'		=> '系统调试',
+
+
+	// page
+	'this is a test page' => '这是测试页面',
 	
 
 ];

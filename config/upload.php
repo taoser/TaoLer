@@ -2,9 +2,9 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-12-13 20:05:27
- * @LastEditTime: 2026-12-16 19:45:58
+ * @LastEditTime: 2026-12-17 22:27:13
  * @LastEditors: TaoLer
- * @Description: 
+ * @Description: 上传配置
  * @Version: V4.0.0
  * @FilePath: \TaoLer\config\upload.php
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
@@ -14,8 +14,8 @@ return [
     'single_file_size' => 20 * 1024 * 1024,
     // 总上限
     'max_size'        => 10000 * 1024 * 1024,
-    // 单片大小 2MB
-    'chunk_size'      => 2 * 1024 * 1024,
+    // 单片大小 4MB
+    'chunk_size'      => 4 * 1024 * 1024,
     // 最大并发数
     'max_concurrent'  => 3,
     // 分片临时目录
