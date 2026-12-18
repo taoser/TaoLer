@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-12-13 20:03:26
- * @LastEditTime: 2026-12-17 21:54:36
+ * @LastEditTime: 2026-12-18 14:24:32
  * @LastEditors: TaoLer
  * @Description: 上传控制器
  * @Version: V4.0.0
@@ -212,12 +212,15 @@ class Upload
                 // 类型
                 $type = $this->getFileTypeByExt($ext);
 
+                // 文件名
+                $name = pathinfo($fileName, PATHINFO_FILENAME);
+
                 $fileResource->add([
                     'user_id'        => 1,
                     'hash'           => $hash,
                     'size'           => $size,
                     'total_chunk'    => $totalChunk,
-                    'file_name'      => $fileName,
+                    'file_name'      => $name,
                     'ext'            => $ext,
                     'type'           => $type,
                     'status'         => 0,
@@ -281,6 +284,8 @@ class Upload
             $file = $request->file('file');
             $hash = $request->post('hash');
 
+            // var_dump($file);
+
             if (!$file) {
                 throw new ValidateException('没有上传文件', 400);
             }
@@ -291,22 +296,39 @@ class Upload
             }
 
             $info = $this->safeCheck($file);
-            $saveName = $this->buildSaveName($info['ext']);
-            $targetPath = $this->config['save_path'] . $saveName;
-            $this->ensureDir(dirname($targetPath));
+            // $saveName = $this->buildSaveName($info['ext']);
+            // $targetPath = $this->config['save_path'] . $saveName;
 
-            $file->move(dirname($targetPath), basename($saveName));
+            $saveName = uniqid() . '.' . $info['ext'];
 
-            $relPath = 'uploads/' . $saveName;
+            // 文件路径
+            $filePath = date('Ymd') . '/' . $saveName;
+            // 目标路径
+            $targetFile = $this->config['save_path'] . $filePath;
+            $targetDir = dirname($targetFile);
+
+        //     var_dump($targetFile);
+
+        // return json([
+        //     'code' => 200,
+        //     'msg'  => $targetFile,
+        //     'data' => []
+        // ]);
+
+            $this->ensureDir($targetDir);
+
+            $res = $file->move($targetDir, basename($saveName));
+
+            $relPath = '/storage/' . $filePath;
 
             $fileResource = new FileResource();
             $file = $fileResource->where('hash', $hash)->find();
             if ($file) {
-                $file->status = 1;
-                $file->total_chunk = 1;
-                $file->mime = $info['mime'];
-                $file->save_name = $saveName;
-                $file->file_path = $relPath;
+                $file->status       = 1;
+                $file->total_chunk  = 1;
+                $file->mime         = $info['mime'];
+                $file->save_name    = $saveName;
+                $file->file_path    = $relPath;
                 $file->save();
             }
 
@@ -400,9 +422,18 @@ class Upload
                 throw new BusinessException('分片列表不连续，已上传：' . count($uploaded) . '/' . $file->total_chunk);
             }
 
-            $saveName = $this->buildSaveName($file->ext);
-            $targetFile = $this->config['save_path'] . $saveName;
-            $this->ensureDir(dirname($targetFile));
+            // $saveName = $this->buildSaveName($file->ext);
+            // $targetFile = $this->config['save_path'] . $saveName;
+
+            $saveName = uniqid() . '.' . $file->ext;
+
+            // 文件路径
+            $filePath = date('Ymd') . '/' . $saveName;
+            // 目标路径
+            $targetFile = $this->config['save_path'] . $filePath;
+            $targetDir = dirname($targetFile);
+
+            $this->ensureDir($targetDir);
 
             // 合并分片
             $fpOut = fopen($targetFile, 'wb');
@@ -462,7 +493,7 @@ class Upload
             if (is_dir($chunkDir)) @rmdir($chunkDir);
 
             // 更新文件资源
-            $relPath = 'uploads/' . $saveName;
+            $relPath = '/storage/' . $filePath;
             $file->save([
                 'status'    => 1,
                 'file_path' => $relPath,
@@ -551,4 +582,5 @@ class Upload
     {
         return url($path, [], true);
     }
+
 }

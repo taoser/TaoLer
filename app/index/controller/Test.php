@@ -2,11 +2,11 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-16 17:45:04
+ * @LastEditTime: 2026-12-18 09:30:22
  * @TaoLer: TaoLer
  * @Description: 首页优化版
  * @Version: V4.0.0
- * @FilePath: \TaoLer\app\index\controller\Index.php
+ * @FilePath: \TaoLer\app\index\controller\Test.php
  * @Copyright: Copyright (c) 2020~2026 https://www.aieok.com All rights reserved.
  */
 
@@ -47,7 +47,8 @@ class Test extends IndexBaseController
      */
     public function index(Request $request)
     {
-
+$saveName = '/abc/123/'.uniqid() . '.' . 'jpg';
+	dump(dirname($saveName));
 		// $t = new \app\entity\Tag();
 		// $data = $t->getArticleList('go', 1, 15);
 		// dump($data);

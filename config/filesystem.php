@@ -1,4 +1,4 @@
-<?php
+    <?php
 
 return [
     // 默认磁盘
