@@ -1,12 +1,12 @@
 <?php
 /*
+ * @Github: https://github.com/taoser/TaoLer
  * @Author: TaoLer <317927823@qq.com>
- * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-08 20:36:23
- * @LastEditors: TaoLer
- * @Description: 系统配置
  * @Version: V4.0.0
+ * @Date: 2026-09-05 08:12:25
+ * @LastEditTime: 2026-12-19 21:10:17
  * @FilePath: \TaoLer\app\admin\controller\system\Index.php
+ * @Description: 
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
  */
 namespace app\admin\controller\system;

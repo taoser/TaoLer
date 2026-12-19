@@ -1,25 +1,14 @@
 <?php
 /*
+ * @Github: https://github.com/taoser/TaoLer
  * @Author: TaoLer <317927823@qq.com>
+ * @Version: V4.0.0
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-11-09 17:13:45
- * @LastEditors: TaoLer
+ * @LastEditTime: 2026-12-19 21:12:03
+ * @FilePath: \TaoLer\app\middleware\AccessControl.php
  * @Description: 
- * @Version: V4.0.0
- * @FilePath: \TaoLer\app\middleware\AccessControl.php
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
  */
-/*
- * @Author: TaoLer <317927823@qq.com>
- * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-09-11 18:38:48
- * @LastEditors: TaoLer
- * @Description: 插件访问控制中间件
- * @Version: V4.0.0
- * @FilePath: \TaoLer\app\middleware\AccessControl.php
- * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
- */
-
 namespace app\middleware;
 
 use think\Request;

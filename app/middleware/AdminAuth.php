@@ -1,13 +1,15 @@
 <?php
 /*
- * @Author: TaoLer <alipey_tao@qq.com>
- * @Date: 2021-12-06 16:04:50
- * @LastEditTime: 2026-12-05 21:26:25
- * @LastEditors: TaoLer
- * @Description: 管理员认证中间件
+ * @Github: https://github.com/taoser/TaoLer
+ * @Author: TaoLer <317927823@qq.com>
+ * @Version: V4.0.0
+ * @Date: 2026-09-05 08:12:25
+ * @LastEditTime: 2026-12-19 21:13:02
  * @FilePath: \TaoLer\app\middleware\AdminAuth.php
- * Copyright (c) 2020~2026 http://www.aieok.com All rights reserved.
+ * @Description: 
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
  */
+
 declare(strict_types=1);
 
 namespace app\middleware;

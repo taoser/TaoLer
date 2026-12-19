@@ -1,11 +1,16 @@
 <?php
+/*
+ * @Github: https://github.com/taoser/TaoLer
+ * @Author: TaoLer <317927823@qq.com>
+ * @Version: V4.0.0
+ * @Date: 2026-09-05 08:12:25
+ * @LastEditTime: 2026-12-19 21:03:24
+ * @FilePath: \TaoLer\app\admin\controller\system\Upgrade.php
+ * @Description: 系统升级
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+ */
+
 /**
- * @Program: TaoLer 2023/3/14
- * @FilePath: app\admin\controller\system\Upgrade.php
- * @Description: Upgrade
- * @LastEditTime: 2023-03-14 16:47:27
- * @Author: Taoker <317927823@qq.com>
- * @Copyright (c) 2020~2023 https://www.aieok.com All rights reserved.
  *  升级包规定的目录结构
  *  xxx_版本号.zip(如：xxx_1.0.0.zip)
  *   |
@@ -18,6 +23,7 @@
  *   |____php
  * 
  */
+
 namespace app\admin\controller\system;
 
 use Exception;

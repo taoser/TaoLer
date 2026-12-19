@@ -1,7 +1,16 @@
 <?php
+/*
+ * @Github: https://github.com/taoser/TaoLer
+ * @Author: TaoLer <317927823@qq.com>
+ * @Version: V4.0.0
+ * @Date: 2026-09-05 08:12:25
+ * @LastEditTime: 2026-12-19 21:33:54
+ * @FilePath: \TaoLer\app\admin\controller\system\Admin.php
+ * @Description: 系统管理员控制器
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+ */
 namespace app\admin\controller\system;
 
-use app\admin\controller\AdminBaseController;
 use think\Request;
 use think\Response;
 use think\facade\View;
@@ -13,7 +22,7 @@ use think\facade\Lang;
 use app\common\helper\FileHelper;
 use app\common\helper\PasswordHash;
 use app\entity\Admin as AdminEntity;
-
+use app\admin\controller\AdminBaseController;
 
 class Admin extends AdminBaseController
 {
@@ -50,7 +59,7 @@ class Admin extends AdminBaseController
 	{
 		$account = $request->get('account');
 		$result = $this->entity->getList($account);
-		return json(['code' =>0, 'msg' => '查询成功', 'count' => $result['count'], 'data' => $result['data']]);
+		return json(['code' =>0, 'msg' => Lang::get('success'), 'count' => $result['count'], 'data' => $result['data']]);
 	}
 	
 	/**
@@ -68,7 +77,7 @@ class Admin extends AdminBaseController
 		$data = $request->post(['username','email','password','mobile']);
 		$this->entity->add($data);
 		
-		return json(['code' => 0, 'msg' => '添加成功']);
+		return json(['code' => 0, 'msg' => Lang::get('success')]);
 	}
 	
 	/**
@@ -85,7 +94,7 @@ class Admin extends AdminBaseController
 
 		$data = $request->post(['id/d', 'email', 'password', 'mobile','remarks']);
 		$this->entity->edit($data);
-		return json(['code' => 0, 'msg' => '编辑成功']);
+		return json(['code' => 0, 'msg' => Lang::get('success')]);
 	}
 	
 	// 删除管理员
@@ -96,9 +105,9 @@ class Admin extends AdminBaseController
 
 		$result = $user->delete();
 		if($result) {
-			return json(['code' => 0, 'msg' => '删除成功']);
+			return json(['code' => 0, 'msg' => Lang::get('success')]);
 		}
-		return json(['code' => 400, 'msg' => '删除失败']);
+		return json(['code' => 400, 'msg' => Lang::get('failed')]);
 	}
 
 	/**
@@ -154,6 +163,9 @@ class Admin extends AdminBaseController
 
 	/**
 	 * 管理员绑定用户账号
+	 * 用于绑定一个用户账号到管理员账号，发布文章，评论，回复，上传文件等用户行为
+	 * @param Request $request 请求参数 $account 用户账号 $password 用户密码 
+	 * @return Response
 	 */
 	public function bindUser(Request $request): Response
 	{
@@ -178,6 +190,11 @@ class Admin extends AdminBaseController
 		return json(['code' => 0,'msg'=>'清除缓存成功']);
     }
 
+	/**
+	 * 获取管理员权限
+	 *
+	 * @return Response
+	 */
 	public function getPermission(Request $request): Response
 	{
 		$admin = $this->entity->find($request->aid);
@@ -192,11 +209,11 @@ class Admin extends AdminBaseController
 	}
 
 	/**
-	 * 获取管理员权限规则
+	 * 获取管理员权限规则 ------ 可能废弃
 	 *
 	 * @return Response
 	 */
-	public function getRules(): Response
+	public function getRules_1(): Response
 	{
 		$codes = [];
 		$ruleArr = [];

@@ -1,4 +1,14 @@
 <?php
+/*
+ * @Github: https://github.com/taoser/TaoLer
+ * @Author: TaoLer <317927823@qq.com>
+ * @Version: V4.0.0
+ * @Date: 2026-09-05 08:12:25
+ * @LastEditTime: 2026-12-19 21:43:33
+ * @FilePath: \TaoLer\app\admin\controller\service\Section.php
+ * @Description: 强大的【组件/模块服务】，可以添加一组包含标题、副标题、介绍、按钮、链接、图片的模块组件（首页介绍模块，幻灯片，友情链接，联系我们模块等）
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+ */
 
 namespace app\admin\controller\service;
 

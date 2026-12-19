@@ -1,4 +1,15 @@
 <?php
+/*
+ * @Github: https://github.com/taoser/TaoLer
+ * @Author: TaoLer <317927823@qq.com>
+ * @Version: V4.0.0
+ * @Date: 2026-10-11 12:28:40
+ * @LastEditTime: 2026-12-19 21:43:59
+ * @FilePath: \TaoLer\app\admin\controller\service\Slider.php
+ * @Description: 分组幻灯片 管理服务，添加编辑删除分组，添加编辑删除子项，上传图片，设置排序，显示/隐藏
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+ */
+
 declare(strict_types=1);
 
 namespace app\admin\controller\service;

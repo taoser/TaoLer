@@ -1,4 +1,14 @@
 <?php
+/*
+ * @Github: https://github.com/taoser/TaoLer
+ * @Author: TaoLer <317927823@qq.com>
+ * @Version: V4.0.0
+ * @Date: 2026-11-02 09:52:25
+ * @LastEditTime: 2026-12-19 21:08:39
+ * @FilePath: \TaoLer\app\admin\controller\system\Service.php
+ * @Description: 系统服务
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+ */
 namespace app\admin\controller\system;
 
 use think\Request;
