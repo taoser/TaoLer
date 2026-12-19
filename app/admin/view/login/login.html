@@ -44,6 +44,7 @@
 										<input type="password" name="password" value="" lay-verify="required|confirmPassword" placeholder="密码" autocomplete="off" class="layui-input" lay-affix="eye">
 									</div>
 								</div>
+								{if system_config('login_verify') == '1'}
 								<div class="tab-log-verification">
 									<div class="verification-text">
 										<div class="layui-input-wrap">
@@ -55,6 +56,7 @@
 									</div>
 									<img src="{:captcha_src()}" alt="" class="verification-img"  id="captcha"/>
 								</div>
+								{/if}
 								<div class="layui-form-item">
 									<div class="remember-passsword">
 										<div class="remember-cehcked">

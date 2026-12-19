@@ -34,12 +34,14 @@ class Admin extends BaseEntity
     {
 		$account = $data['account'];
 		$password = $data['password'];
-		$captcha = $data['captcha'];
 
-		// 验证失败
-		if(!captcha_check($captcha)){
-			throw new BusinessException('验证码错误', 400);
+		if(system_config('login_verify') == '1'){
+			// 验证失败
+			if(!captcha_check($data['captcha'])){
+				throw new BusinessException('验证码错误', 400);
+			}
 		}
+		
 		
 		if (empty($account) || empty($password)) {
 			throw new BusinessException('账号和密码不能为空', 400);

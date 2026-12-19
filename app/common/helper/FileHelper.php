@@ -314,6 +314,54 @@ class FileHelper
         return hash_file($alg, $filePath);
     }
 
+
+    /**
+     * 根据文件后缀判断类型
+     * @param string $ext 文件后缀
+     * @return string image | video | audio | file
+     */
+    public static function getFileTypeByExt(string $ext): string
+    {
+        $ext = strtolower(str_replace('.','', $ext));
+
+        $images = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg', 'heic', 'avif'];
+        $videos = ['mp4', 'mov', 'avi', 'mkv', 'flv', 'wmv', 'webm', 'mpeg', 'mpg'];
+        $audios = ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'];
+
+        $result = match ($ext) {
+            in_array($ext, $images) => 'image',
+            in_array($ext, $videos) => 'video',
+            in_array($ext, $audios) => 'audio',
+            default => 'file',
+        };
+
+        return $result;
+    }
+
+    /**
+     * 根据文件名判断类型
+     * @param string $filename 文件名
+     * @return string image | video | audio | file
+     */
+    public static function getFileTypeByFileName(string $filename): string
+    {
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        $images = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg', 'heic', 'avif'];
+        $videos = ['mp4', 'mov', 'avi', 'mkv', 'flv', 'wmv', 'webm', 'mpeg', 'mpg'];
+        $audios = ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'];
+
+        $result = match ($ext) {
+            in_array($ext, $images) => 'image',
+            in_array($ext, $videos) => 'video',
+            in_array($ext, $audios) => 'audio',
+            default => 'file',
+        };
+
+        return $result;
+    }
+
+
     // ====================== 新增：单文件基础操作 ======================
     /**
      * 复制单个文件，自动创建目标目录

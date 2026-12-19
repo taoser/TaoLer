@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-12-18 07:56:16
- * @LastEditTime: 2026-12-18 08:17:28
+ * @LastEditTime: 2026-12-18 18:10:08
  * @LastEditors: TaoLer
  * @Description: 资源控制器
  * @Version: V4.0.0
@@ -36,7 +36,6 @@ class Resource
            
        }
        unset($item);
-
 
         return json(['code' => 200, 'msg' => 'success', 'data' => $files]);
     }

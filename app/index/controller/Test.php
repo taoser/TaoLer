@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-18 09:30:22
+ * @LastEditTime: 2026-12-18 18:05:53
  * @TaoLer: TaoLer
  * @Description: 首页优化版
  * @Version: V4.0.0
@@ -39,6 +39,7 @@ use app\facade\Slider;
 use app\facade\Section;
 
 use app\entity\Article as ArticleEntity;
+use think\File;
 
 class Test extends IndexBaseController
 {
@@ -47,8 +48,15 @@ class Test extends IndexBaseController
      */
     public function index(Request $request)
     {
-$saveName = '/abc/123/'.uniqid() . '.' . 'jpg';
-	dump(dirname($saveName));
+		$saveName = public_path().'index.php';
+		$file = new File($saveName);
+		// $file = $request->file($file);
+		// dump($file->getName());
+
+		// dump(dirname($saveName));
+
+		// dump($file->extension());
+
 		// $t = new \app\entity\Tag();
 		// $data = $t->getArticleList('go', 1, 15);
 		// dump($data);

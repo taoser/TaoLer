@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-13 21:11:36
+ * @LastEditTime: 2026-12-18 19:18:45
  * @LastEditors: TaoLer
  * @Description: index模块 前台路由
  * @Version: V4.0.0
@@ -14,15 +14,7 @@ use think\facade\Route;
 use think\Request;
 
 Route::group('',function () {
-	
-Route::group('upload', function () {
-    Route::post('checkfile', 'Upload/checkFile')->name('upload_check');
-    Route::post('direct', 'Upload/direct')->name('upload_direct');
-    Route::post('chunk', 'Upload/chunk')->name('upload_chunk');
-    Route::post('merge', 'Upload/merge')->name('upload_merge');
-	Route::get('sse', 'Upload/sse')->name('upload_sse');
-    Route::post('clear-chunk', 'Upload/clearExpireChunk')->name('upload_clear_chunk_expire');
-});
+
 	// 首页
 	Route::get('/', 'Index/index');
 	// 滑动页码
@@ -134,6 +126,15 @@ Route::group('upload', function () {
 		
 	});
 
+
+	// tag标签
+	Route::group('tag', function () {
+		// 一定要写在<ename>$之前
+		Route::get('tree$', 'tag/getTree')->name('tag_tree');
+		Route::get('<ename>$', 'tag/list')->name('tag_list');
+		
+	});
+
 	// auth注册/登录/找回密码/发送验证码
 	Route::group(function () {
 		// 登录页面
@@ -160,15 +161,6 @@ Route::group('upload', function () {
 
 	});
 
-
-	// tag标签
-	Route::group('tag', function () {
-		// 一定要写在<ename>$之前
-		Route::get('tree$', 'tag/getTree')->name('tag_tree');
-		Route::get('<ename>$', 'tag/list')->name('tag_list');
-		
-	});
-
 	// comment
 	Route::get('index/reply$', 'index/reply')->name('user_reply');
 	Route::rule('comment/edit/[:id]','comment/edit');
@@ -177,11 +169,13 @@ Route::group('upload', function () {
 	
 
 	// 上传
-	Route::get('uploads/index','uploads/index');
-	Route::post('uploads/chunk','uploads/chunk');
-	Route::post('uploads/merge','uploads/merge');
-	Route::post('uploads/getUploadedChunk','uploads/getUploadedChunk');
-	Route::post('uploads/cancelUpload','uploads/cancelUpload');
+	Route::group('upload', function () {
+		Route::post('checkfile', 'Upload/checkFile')->name('upload_check');
+		Route::post('direct', 'Upload/direct')->name('upload_direct');
+		Route::post('chunk', 'Upload/chunk')->name('upload_chunk');
+		Route::post('merge', 'Upload/merge')->name('upload_merge');
+		Route::post('clear-chunk', 'Upload/clearExpireChunk')->name('upload_clear_chunk_expire');
+	})->middleware(\app\middleware\UploadAuth::class);
 
 	// 测试图片访问
 	Route::get('fverify', 'staticfile/verify');
