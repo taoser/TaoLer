@@ -2,8 +2,8 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-18 19:18:45
- * @LastEditors: TaoLer
+ * @LastEditTime: 2026-12-20 08:41:50
+ * @LastEditors: Please set LastEditors
  * @Description: index模块 前台路由
  * @Version: V4.0.0
  * @FilePath: \TaoLer\route\index.php
@@ -167,6 +167,8 @@ Route::group('',function () {
 	Route::rule('search/[:keywords]', 'search/getSearch')->name('user_search'); // 搜索
 	Route::get('message/nums$', 'message/nums')->name('user_message');
 	
+	// 资源列表
+	Route::get('resource/list$', 'resource/list')->name('resource_list')->middleware(\app\middleware\UploadAuth::class);
 
 	// 上传
 	Route::group('upload', function () {

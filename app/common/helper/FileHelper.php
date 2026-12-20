@@ -328,7 +328,7 @@ class FileHelper
         $videos = ['mp4', 'mov', 'avi', 'mkv', 'flv', 'wmv', 'webm', 'mpeg', 'mpg'];
         $audios = ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'];
 
-        $result = match ($ext) {
+        $result = match (true) {
             in_array($ext, $images) => 'image',
             in_array($ext, $videos) => 'video',
             in_array($ext, $audios) => 'audio',
@@ -351,7 +351,7 @@ class FileHelper
         $videos = ['mp4', 'mov', 'avi', 'mkv', 'flv', 'wmv', 'webm', 'mpeg', 'mpg'];
         $audios = ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a', 'wma'];
 
-        $result = match ($ext) {
+        $result = match (true) {
             in_array($ext, $images) => 'image',
             in_array($ext, $videos) => 'video',
             in_array($ext, $audios) => 'audio',

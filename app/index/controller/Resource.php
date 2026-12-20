@@ -2,8 +2,8 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-12-18 07:56:16
- * @LastEditTime: 2026-12-18 18:10:08
- * @LastEditors: TaoLer
+ * @LastEditTime: 2026-12-20 08:51:12
+ * @LastEditors: Please set LastEditors
  * @Description: 资源控制器
  * @Version: V4.0.0
  * @FilePath: \TaoLer\app\index\controller\Resource.php
@@ -19,9 +19,10 @@ class Resource
 {
     public function list(Request $request)
     {
+        $uid = $request->uid;
         $type = $request->get('type');
 
-        $query = FileResource::where('user_id', 1);
+        $query = FileResource::where('user_id', $uid)->where('status', 1);
 
         if(!empty($type)){
             $query->where('type', $type);

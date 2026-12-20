@@ -3,7 +3,7 @@
         'name' => 'taoser/taoler',
         'pretty_version' => '4.0.x-dev',
         'version' => '4.0.9999999.9999999-dev',
-        'reference' => '81d905a860c05a2619964f35bc959cc1a5d3016b',
+        'reference' => '9bb2748a806752da44f9bb0a21b4c80f4f5b527a',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -421,7 +421,7 @@
         'taoser/taoler' => array(
             'pretty_version' => '4.0.x-dev',
             'version' => '4.0.9999999.9999999-dev',
-            'reference' => '81d905a860c05a2619964f35bc959cc1a5d3016b',
+            'reference' => '9bb2748a806752da44f9bb0a21b4c80f4f5b527a',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

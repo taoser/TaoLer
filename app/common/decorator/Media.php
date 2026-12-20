@@ -12,19 +12,23 @@ class Media extends ArticleProcessorDecorator {
 			'videos' => [],
 			'audios' => []
 		];
+		
+		// html解析媒体
+		$media = get_all_media($data['content']);
 
-		$images = get_all_img($data['content']);
-		$video = get_one_video($data['content']);
-
-		if(!empty($images)) {
-			$data['media']['images'] = $images;
-			$data['has_image'] = count($images);
-			$data['thumb'] = $images[0];
+		if(!empty($media['image'])) {
+			$data['media']['images'] = $media['image'];
+			$data['has_image'] = count($media['image']);
+			$data['thumb'] = $media['image'][0];
 		}
 		
-		if(!empty($video)) {
-			$data['media']['videos'] = $video;
-			$data['has_video'] = count($video);
+		if(!empty($media['video'])) {
+			$data['media']['videos'] = $media['video'];
+			$data['has_video'] = count($media['video']);
+		}
+		if(!empty($media['audio'])) {
+			$data['media']['audios'] = $media['audio'];
+			$data['has_audio'] = count($media['audio']);
 		}
 
 		return $data;

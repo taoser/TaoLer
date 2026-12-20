@@ -76,7 +76,6 @@ class Article extends BaseModel
     }
 	
 
-
     //文章关联用户点赞
 	public function userzan()
 	{
@@ -92,6 +91,12 @@ class Article extends BaseModel
         $ename = is_array($data) ? $data['category']['ename'] : $data->category->ename;
 
         return (string) Route::buildUrl('article_detail', ['id' => $data['id'], 'ename' => $ename])->domain(true);
+    }
+
+    // 文章内容处理
+    public function getContentAttr($value, $data)
+    {
+        return $value;
     }
 
     /**

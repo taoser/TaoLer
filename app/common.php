@@ -5,7 +5,7 @@ use think\Request;
 use think\facade\Db;
 use think\facade\Session;
 
-
+// 检查数据库表是否存在
 if(!function_exists('has_table'))
 {
     /**
@@ -37,11 +37,11 @@ if(!function_exists('has_table'))
         return $exists;
     }
 }
-
+// 获取系统配置
 if(!function_exists('system_config'))
 {
     /**
-     * 系统配置
+     * 获取系统配置
      * @param string $name 配置键名
      * @param mixed $default 默认值
      * @return mixed
@@ -54,6 +54,7 @@ if(!function_exists('system_config'))
     }
 }
 
+// 设置系统配置
 if(!function_exists('system_config_set'))
 {
     /**
@@ -69,6 +70,7 @@ if(!function_exists('system_config_set'))
     }
 }
 
+// 生成订单号
 if(!function_exists('create_order_no'))
 {
     /**
@@ -84,6 +86,7 @@ if(!function_exists('create_order_no'))
     }
 }
 
+// 无限极菜单构建函数（高性能版 20260711）
 if(!function_exists('build_tree')) {
     /**
      * 无限极菜单构建函数（高性能版 20260711）
@@ -190,6 +193,7 @@ if(!function_exists('build_tree')) {
     }
 }
 
+// 字符串按字节截取
 if(!function_exists('cut_byte')) {
     /**
      * 按字节截取，兼容UTF8中文，不产生乱码，控制总字节不超限
@@ -220,19 +224,278 @@ if(!function_exists('cut_byte')) {
     }
 }
 
+// 提取纯文本，指定获取字符串长度，不包含标签
+if(!function_exists('get_text_cut_str')) {
+    /**
+     * 去除HTML标签，纯文本安全截取，指定UTF-8
+     * @param string $html 原始html
+     * @param int $length 截取长度
+     * @param string $suffix 截断后缀 默认 '...'
+     * @return string
+     */
+    function get_text_cut_str(string $html, int $length = 150, string $suffix = '…'): string
+    {
+        $text = strip_tags($html);
+        $text = htmlspecialchars_decode($text);
+        $text = preg_replace('/\s+/u', ' ', $text);
+        $text = trim($text);
 
-//过滤文章摘要
-function getArtContent(string $content)
-{
-    //过滤html标签
-    // $content = strip_tags($content);
-    // 去除所有& nbsp和html标签
-    $content = preg_replace("/(\s|\&nbsp\;|\&ldquo\;|\&rdquo\;| |\xc2\xa0)/", "", strip_tags($content));
-    // 过滤音视频图片
-    $content = preg_replace('/(?:img|audio|video)(\(\S+\))?\[\S+\]/','',$content);
-    $content = preg_replace('/\s*/','',$content);
-    $content = preg_replace('/\[[^\]]+\]/','',$content);
-    return mb_substr($content,0,150).'...';
+        if (mb_strlen($text, 'UTF-8') <= $length) {
+            return $text;
+        }
+
+        return mb_substr($text, 0, $length, 'UTF-8') . $suffix;
+    }
+
+}
+
+// 为某个关键词加a链接
+if(!function_exists('add_link_to_first_keyword')) {
+    /**
+     * 只给 html 中第一个出现的关键词加 a 链接
+     * @param string $html 原始html
+     * @param string $keyword 关键词
+     * @param string $href 链接地址
+     * @param string $aAttr 额外 a 属性，例如 'target="_blank"'
+     * @return string
+     */
+    function add_link_to_first_keyword(string $html, string $keyword, string $href, string $aAttr = 'target="_blank"'): string
+    {
+        if ($keyword === '' || $html === '') {
+            return $html;
+        }
+
+        $dom = new DOMDocument();
+        // 兼容中文，抑制 html5 警告
+        libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+
+        $found = false;
+
+        $walker = function(DOMNode $node) use (&$walker, &$found, $keyword, $href, $aAttr) {
+            if ($found) return;
+
+            if ($node instanceof DOMText) {
+                $text = $node->nodeValue;
+                $pos = mb_strpos($text, $keyword);
+                if ($pos !== false) {
+                    $fragment = $node->ownerDocument->createDocumentFragment();
+
+                    // 前面文字
+                    if ($pos > 0) {
+                        $fragment->appendChild(new DOMText(mb_substr($text, 0, $pos)));
+                    }
+                    // a 标签
+                    $a = $node->ownerDocument->createElement('a');
+                    $a->setAttribute('href', $href);
+                    if ($aAttr) {
+                        // 简单拆分属性，也可以自行扩展
+                        $parts = explode('=', $aAttr, 2);
+                        if (count($parts) === 2) {
+                            $name = trim($parts[0]);
+                            $val = trim(trim($parts[1], '"'));
+                            $a->setAttribute($name, $val);
+                        }
+                    }
+                    $a->appendChild(new DOMText($keyword));
+                    $fragment->appendChild($a);
+
+                    // 后面剩余文字
+                    $after = mb_substr($text, $pos + mb_strlen($keyword));
+                    if ($after !== '') {
+                        $fragment->appendChild(new DOMText($after));
+                    }
+
+                    $node->parentNode->replaceChild($fragment, $node);
+                    $found = true;
+                    return;
+                }
+            }
+
+            // 跳过 a 标签内部，防止链接套链接
+            if ($node->nodeName === 'a') {
+                return;
+            }
+
+            foreach ($node->childNodes as $child) {
+                $walker($child);
+                if ($found) break;
+            }
+        };
+
+        foreach ($dom->childNodes as $child) {
+            $walker($child);
+            if ($found) break;
+        }
+
+        return $dom->saveHTML();
+    }
+
+}
+
+// 为一组关键词加a链接
+if(!function_exists('add_link_to_first_multi_keywords')) {
+   /**
+     * 多个关键词，每个只给全文第一个匹配加 a 链接
+     * @param string $html 原始html
+     * @param array $map 格式 1.[关键词 => ['href'=>'xxx','color'=>'#ff0000','class'=>'kw-link'] | 字符串url], 2.['关键词' => 'http://xxx']
+     * @param array $attrs 公共属性，默认 ['target'=>'_blank']
+     * @return string
+     */
+    function add_link_to_first_multi_keywords(string $html, array $map, array $attrs = ['target' => '_blank']): string
+    {
+        if (empty($map) || trim($html) === '') {
+            return $html;
+        }
+
+        $handled = [];
+        foreach ($map as $kw => $cfg) {
+            // 兼容简写：直接传 url 字符串
+            if (is_string($cfg)) {
+                $map[$kw] = [
+                    'href'  => $cfg,
+                    'color' => '',
+                    'class' => '',
+                ];
+            }
+            $handled[$kw] = false;
+        }
+
+        libxml_use_internal_errors(true);
+        $dom = new DOMDocument();
+        $dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        libxml_clear_errors();
+
+        $walker = function (DOMNode $node) use (&$walker, &$handled, $map, $attrs) {
+            if (!in_array(false, $handled, true)) {
+                return;
+            }
+            // 跳过 a 内部，防止嵌套链接
+            if ($node->nodeName === 'a') {
+                return;
+            }
+
+            if ($node instanceof DOMText) {
+                $text = $node->nodeValue;
+                foreach ($handled as $kw => $done) {
+                    if ($done) continue;
+                    $pos = mb_strpos($text, $kw);
+                    if ($pos !== false) {
+                        $cfg = $map[$kw];
+                        $fragment = $node->ownerDocument->createDocumentFragment();
+
+                        if ($pos > 0) {
+                            $fragment->appendChild(new DOMText(mb_substr($text, 0, $pos)));
+                        }
+
+                        $a = $node->ownerDocument->createElement('a');
+                        $a->setAttribute('href', $cfg['href']);
+
+                        // 公共属性
+                        foreach ($attrs as $k => $v) {
+                            $a->setAttribute($k, $v);
+                        }
+                        // 单独颜色
+                        if (!empty($cfg['color'])) {
+                            $a->setAttribute('style', 'color:' . $cfg['color'] . ';');
+                        }
+                        if (!empty($cfg['class'])) {
+                            $a->setAttribute('class', $cfg['class']);
+                        }
+
+                        $a->appendChild(new DOMText($kw));
+                        $fragment->appendChild($a);
+
+                        $afterText = mb_substr($text, $pos + mb_strlen($kw));
+                        if ($afterText !== '') {
+                            $fragment->appendChild(new DOMText($afterText));
+                        }
+
+                        $node->parentNode->replaceChild($fragment, $node);
+                        $handled[$kw] = true;
+                        break;
+                    }
+                }
+                return;
+            }
+
+            foreach ($node->childNodes as $child) {
+                $walker($child);
+                if (!in_array(false, $handled, true)) break;
+            }
+        };
+
+        foreach ($dom->childNodes as $child) {
+            $walker($child);
+            if (!in_array(false, $handled, true)) break;
+        }
+
+        return $dom->saveHTML();
+    }
+
+}
+
+if(!function_exists('get_all_media')) {
+    function get_all_media(string $html): array
+    {
+        libxml_use_internal_errors(true);
+        $doc = new \DOMDocument();
+        $doc->loadHTML($html);
+        libxml_clear_errors();
+
+        $xpath = new \DOMXPath($doc);
+
+        $tagMap = [
+            'img'   => ['group' => 'image', 'attrs' => ['data-src', 'src'], 'has_source' => false],
+            'video' => ['group' => 'video', 'attrs' => ['src'], 'has_source' => true],
+            'audio' => ['group' => 'audio', 'attrs' => ['src'], 'has_source' => true],
+        ];
+
+        $result = [
+            'image' => [],
+            'video' => [],
+            'audio' => [],
+        ];
+
+        foreach ($tagMap as $tag => $cfg) {
+            $nodes = $xpath->query("//{$tag}");
+            if (!$nodes) continue;
+            foreach ($nodes as $node) {
+                $urls = [];
+
+                foreach ($cfg['attrs'] as $attr) {
+                    $val = trim($node->getAttribute($attr));
+                    if ($val !== '') {
+                        $urls[] = $val;
+                        break;
+                    }
+                }
+
+                if ($cfg['has_source']) {
+                    $sources = $xpath->query('./source', $node);
+                    foreach ($sources as $source) {
+                        $src = trim($source->getAttribute('src'));
+                        if ($src !== '') {
+                            $urls[] = $src;
+                        }
+                    }
+                }
+
+                foreach ($urls as $url) {
+                    if (str_starts_with($url, 'data:')) continue;
+                    $result[$cfg['group']][] = $url;
+                }
+            }
+        }
+
+        foreach ($result as $key => &$list) {
+            $list = array_values(array_unique($list));
+        }
+        unset($list);
+
+        return $result;
+    }
 }
 
 //根据评论时间查询是否已过修改期
@@ -276,7 +539,7 @@ function getOnepic(string $str)
 
 if (!function_exists('get_all_img')) {
     /**
-     * 提取字符串中所有图片
+     * 正则提取html字符串中所有图片
      * @param string $text
      * @return array
      */
@@ -293,9 +556,44 @@ if (!function_exists('get_all_img')) {
     }
 }
 
+if(!function_exists('get_all_imgs')) {
+    /**
+    * PHP >= 8.4 提取全部图片，过滤 base64
+     * 优先 data-src，其次 src
+     * @param string $html
+     * @return array
+     */
+    function get_all_imgs(string $html)
+    {
+        $doc = new DOM\HTMLDocument();
+        $doc->loadHTML($html);
+        $xpath = new DOMXPath($doc);
+
+        $list = [];
+        $imgs = $xpath->query('//img');
+
+        foreach ($imgs as $img) {
+            // 优先 data-src，没有再取 src
+            $dataSrc = trim($img->getAttribute('data-src'));
+            $src = trim($img->getAttribute('src'));
+            $url = $dataSrc ?: $src;
+
+            if ($url === '') continue;
+            // 过滤 base64
+            if (str_starts_with($url, 'data:')) continue;
+
+            $list[] = $url;
+        }
+
+        // 去重
+        $list = array_values(array_unique($list));
+        return $list;
+    }
+}
+
 if (!function_exists('get_one_video')) {
     /**
-     * 提取字符串中所有视频
+     * 提取字符串中第一个视频
      * @param string $str
      * @return array
      */
@@ -317,19 +615,56 @@ if (!function_exists('get_one_video')) {
 
 if (!function_exists('get_all_video')) {
     /**
-     * 提取字符串中所有视频
+     * 正则提取html字符串中所有视频
      * @param $str
      * @return array
      */
     function get_all_video(string $str)
     {
-        //匹配格式为 <video src="http://img.com" > </video> 的视频
-        $pattern = "/<[video|VIDEO][\s\S]*src=[\'|\"](.*?(?:[\.mp4|\.mkv|\.flv|\.avi]))[\'|\"].*?[<\/video]>/";
+        // 1.匹配格式为 <video src="http://img.com" > </video> 的视频
+        // $pattern = "/<[video|VIDEO][\s\S]*src=[\'|\"](.*?(?:[\.mp4|\.mkv|\.flv|\.avi]))[\'|\"].*?[<\/video]>/";
+
+        // 2.匹配 <video ... src="xxx.mp4" ... ></video>，忽略大小写
+        // $pattern = '/<video\b[^>]*\s+src\s*=\s*([\'"])(.*?\.(mp4|mkv|flv|avi))\1[^>]*>[\s\S]*?<\/video>/i';
+
+        // 不限制后缀，只要拿到 video 的 src（推荐更通用）
+        $pattern = '/<video\b[^>]*\s+src\s*=\s*([\'"])(.*?)\1[^>]*>[\s\S]*?<\/video>/i';
+
         preg_match_all($pattern, $str,$matchs);
-        if(isset($matchs[1][0])) {
-            return array_unique($matchs[1]);
+        // $matches[2] 就是捕获到的链接
+        if (!empty($matchs[2])) {
+            return array_unique($matchs[2]);
         }
+
         return [];
+    }
+}
+
+if (!function_exists('get_all_videos')) {
+    /**
+     * dom提取html字符串中所有视频
+     * @param $str
+     * @return array
+     */
+    function get_all_videos(string $str)
+    {
+        // 正则解析 HTML 只适合简单、可控的富文本（比如你 CMS 里的编辑器内容）；如果是复杂嵌套、属性换行、注释里藏标签，稳妥方案是用 `DOMDocument`。
+        // DOM 版本（更健壮，适合 ThinkPHP 项目）
+
+        $urls = [];
+        libxml_use_internal_errors(true);
+        $dom = new DOMDocument();
+        $dom->loadHTML($str);
+        libxml_clear_errors();
+
+        foreach ($dom->getElementsByTagName('video') as $video) {
+            $src = $video->getAttribute('src');
+            if ($src !== '') {
+                $urls[] = $src;
+            }
+        }
+        return array_unique($urls);
+
     }
 }
 
@@ -374,6 +709,69 @@ if (!function_exists('__')) {
             $lang = '';
         }
         return \think\facade\Lang::get($name, $vars, $lang);
+    }
+}
+
+// 压缩html、js
+if (!function_exists('minify_html')) {
+
+    /**
+     * HTML 压缩，清理注释、多余空白，内嵌简易处理 JS 注释
+     * @param string $html
+     * @return string
+     */
+    function minify_html(string $html): string
+    {
+        $html = preg_replace_callback(
+            '#(<pre\b[^>]*>.*?</pre>|<textarea\b[^>]*>.*?</textarea>|<script\s+type=["\']text/template["\'][^>]*>.*?</script>)#is',
+            function ($match) {
+                // 标记保护区块，后续不处理
+                return '##SAFE_BLOCK##' . base64_encode($match[1]) . '##SAFE_BLOCK##';
+            },
+            $html
+        );
+
+        // 移除 HTML 注释 <!-- -->
+        $html = preg_replace('/<!--[\s\S]*?-->/', '', $html);
+
+        // script 标签内简易移除 JS 注释（简单版）
+        $html = preg_replace_callback(
+            '#(<script(?!\s+type=["\']text/template["\'])[^>]*>)(.*?)(</script>)#is',
+            function ($m) {
+                $js = $m[2];
+                // 多行注释
+                $js = preg_replace('#/\*[\s\S]*?\*/#', '', $js);
+                // 单行注释（简单，不能完美识别引号内 //）
+                $js = preg_replace('#^\s*//.*$#m', '', $js);
+                return $m[1] . $js . $m[3];
+            },
+            $html
+        );
+
+        // style 内 CSS 注释
+        $html = preg_replace_callback(
+            '#(<style[^>]*>)(.*?)(</style>)#is',
+            function ($m) {
+                $css = preg_replace('#/\*[\s\S]*?\*/#', '', $m[2]);
+                return $m[1] . $css . $m[3];
+            },
+            $html
+        );
+
+        // 合并多余空白、换行、制表
+        $html = preg_replace('/\s+/', ' ', $html);
+        $html = trim($html);
+
+        // 还原保护区块
+        $html = preg_replace_callback(
+            '/##SAFE_BLOCK##([a-zA-Z0-9+\/=]+)##SAFE_BLOCK##/',
+            function ($m) {
+                return base64_decode($m[1]);
+            },
+            $html
+        );
+
+        return $html;
     }
 }
 

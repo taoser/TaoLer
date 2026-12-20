@@ -2,7 +2,7 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-18 18:05:53
+ * @LastEditTime: 2026-12-20 12:03:49
  * @TaoLer: TaoLer
  * @Description: 首页优化版
  * @Version: V4.0.0
@@ -48,8 +48,8 @@ class Test extends IndexBaseController
      */
     public function index(Request $request)
     {
-		$saveName = public_path().'index.php';
-		$file = new File($saveName);
+		
+
 		// $file = $request->file($file);
 		// dump($file->getName());
 
@@ -197,7 +197,19 @@ class Test extends IndexBaseController
 
 		// View::assign();
 
-		return View::fetch();
+		// $view = View::fetch();
+$view = '<img src="storage//kefu.jpg" alt="dd"> //是吧';
+
+
+
+dump($view);
+		$s = minify_html($view);
+		dump($s);
+		return $view;
+
+
+
+		
     }
 
 
