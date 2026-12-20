@@ -1,14 +1,15 @@
 <?php
 /*
+ * @Github: https://github.com/taoser/TaoLer
  * @Author: TaoLer <317927823@qq.com>
- * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-20 08:41:50
- * @LastEditors: Please set LastEditors
- * @Description: index模块 前台路由
  * @Version: V4.0.0
+ * @Date: 2026-09-05 08:12:25
+ * @LastEditTime: 2026-12-20 12:15:45
  * @FilePath: \TaoLer\route\index.php
+ * @Description: index模块 前台路由
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
  */
+
 
 use think\facade\Route;
 use think\Request;
@@ -125,7 +126,6 @@ Route::group('',function () {
 		Route::get('uploadHeadImg$', 'user/uploadHeadImg');
 		
 	});
-
 
 	// tag标签
 	Route::group('tag', function () {
