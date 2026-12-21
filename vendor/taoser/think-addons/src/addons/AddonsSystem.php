@@ -41,18 +41,31 @@ class AddonsSystem extends \think\Service
             return;
         }
 
+        // 获取所有插件集 manifest
         $manifest = $this->getManifest();
+
+        // dump($manifest);
 
         if (!empty($manifest['bind'])) {
             $this->app->bind($manifest['bind']);
         }
 
+        // 加载所有插件路由文件
         foreach ($manifest['routeFiles'] as $routeFile) {
             if (is_file($routeFile)) {
                 include $routeFile;
             }
         }
 
+        // menu hook 菜单注册
+        if (!empty($manifest['hooks']['menu'])) {
+            // 加载所有插件菜单钩子
+            foreach ($manifest['hooks']['menu'] as $addonName) {
+                get_addons_instance($addonName)->menu();
+            }
+        }
+        
+        // 加载所有插件命令文件
         if (PHP_SAPI === 'cli' && !empty($manifest['commands'])) {
             $this->commands($manifest['commands']);
         }
@@ -65,18 +78,22 @@ class AddonsSystem extends \think\Service
         }
         $this->hooksLoaded = true;
 
+        // addonsSystem语言包
         // Lang::load([__DIR__ . '/../lang/zh-cn.php']);
 
+        // 加载所有插件数组
         $manifest = $this->getManifest();
 
         $config = (array) Config::get('addons', []);
         $config['hooks'] = array_merge((array) ($config['hooks'] ?? []), $manifest['hooks']);
         Config::set($config, 'addons');
 
+        // 加载所有插件语言包
         if (!empty($manifest['langFiles'])) {
             Lang::load($manifest['langFiles']);
         }
 
+        // 初始化全部钩子懒加载器
         $this->initHookLazyLoader($manifest['hooks'] ?? []);
 
         if (!empty($manifest['hooks']['AddonsInit'])) {
@@ -85,12 +102,37 @@ class AddonsSystem extends \think\Service
     }
 
     /**
+     * 初始化钩子懒加载器
+     *
+     * 将原始钩子映射（hookName → addonNames）转换为类级映射（hookName → [class, method]），
+     * 注册到 Event 系统和 HookLazyLoader。非调试模式下缓存到 Cache。
+     *
+     * @param array $rawHooks 原始钩子映射 ['hookName' => ['addon1', 'addon2', ...]]
+     */
+    private function initHookLazyLoader(array $rawHooks): void
+    {
+        $loader = HookLazyLoader::getInstance();
+        if ($loader->isInitialized()) {
+            return;
+        }
+        
+        $hooks = [];
+        foreach ($rawHooks as $hookName => $addonNames) {
+            foreach ((array) $addonNames as $addonName) {
+                $hooks[$hookName][] = [$addonName, $hookName];
+            }
+        }
+
+        $loader->initialize($hooks);
+    }
+
+    /**
      * 获取插件 manifest（带缓存）
      *
      * 生产环境：86400s 长缓存，指纹变化自动重建。
      * 调试模式：5s 短缓存，开发即时生效的同时避免每请求全量扫描。
      *
-     * @return array manifest 数据（hooks/addon_list/bind/routeFiles/langFiles/commands）
+     * @return array manifest 数据[hooks,addon_list,bind,routeFiles,langFiles,commands,fp]
      */
     private function getManifest(): array
     {
@@ -113,31 +155,6 @@ class AddonsSystem extends \think\Service
         Cache::set($cacheKey, $manifest, 86400);
 
         return $manifest;
-    }
-
-    /**
-     * 初始化钩子懒加载器
-     *
-     * 将原始钩子映射（hookName → addonNames）转换为类级映射（hookName → [class, method]），
-     * 注册到 Event 系统和 HookLazyLoader。非调试模式下缓存到 Cache。
-     *
-     * @param array $rawHooks 原始钩子映射 ['hookName' => ['addon1', 'addon2', ...]]
-     */
-    private function initHookLazyLoader(array $rawHooks): void
-    {
-        $loader = HookLazyLoader::getInstance();
-        if ($loader->isInitialized()) {
-            return;
-        }
-
-        $hooks = [];
-        foreach ($rawHooks as $hookName => $addonNames) {
-            foreach ((array) $addonNames as $addonName) {
-                $hooks[$hookName][] = [$addonName, $hookName];
-            }
-        }
-
-        $loader->initialize($hooks);
     }
 
     /**
@@ -209,6 +226,7 @@ class AddonsSystem extends \think\Service
             } else {
                 static $baseMethods = null;
                 if ($baseMethods === null) {
+                    // 收集插件基础方法
                     $baseMethods = array_unique(array_merge(
                         get_class_methods(\taoser\Addons::class),
                         ['initialize', 'install', 'uninstall', 'enabled', 'disabled']
@@ -216,7 +234,9 @@ class AddonsSystem extends \think\Service
                 }
                 $pluginClass = "\\addons\\$name\\Plugin";
                 if (class_exists($pluginClass)) {
+                    // 收集插件钩子方法
                     $hookArr = array_diff((array) get_class_methods($pluginClass), $baseMethods);
+                    
                     foreach ($hookArr as $hook) {
                         $manifest['hooks'][$hook][] = $name;
                     }

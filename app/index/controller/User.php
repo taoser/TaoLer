@@ -429,4 +429,18 @@ class User extends IndexBaseController
         return json(['code' => 0, 'msg' => '退出成功', 'url' => '/']);
 	}
 
+	/**
+	 * 获取菜单列表
+	 * @param Request $request
+	 * @return Response
+	 */
+	public function menuList(Request $request)
+	{
+		
+		$menuManager = \app\service\MenuManager::getInstance();
+		$menuList = $menuManager->getMenu();
+
+		return json(['code' =>	0,	'msg' => '获取成功', 'data' => $menuList]);
+	}
+
 }

@@ -3,7 +3,7 @@
  * @Program: TaoLer 2023/3/15
  * @FilePath: \TaoLer\app\admin\controller\soft\Plugin.php
  * @Description: Plugin
- * @LastEditTime: 2026-12-04 16:09:44
+ * @LastEditTime: 2026-12-21 09:31:53
  * @Author: Taoker <317927823@qq.com>
  * @Copyright (c) 2020~2026 https://www.aieok.com All rights reserved.
  */
@@ -15,16 +15,17 @@ use app\admin\controller\AdminBaseController;
 use RuntimeException;
 use think\Exception;
 use think\Request;
+use think\Response;
 use think\facade\Filesystem;
 use think\facade\Validate;
 use think\facade\View;
 use think\facade\Config;
-use app\admin\model\AuthRule;
 use think\response\Json;
 use app\common\facade\HttpHelper;
 use app\common\helper\FileHelper;
 use app\common\helper\SqlFile;
 use app\common\helper\Zip;
+use app\admin\model\AuthRule;
 use Symfony\Component\VarExporter\VarExporter;
 
 class Plugin extends AdminBaseController
@@ -147,9 +148,9 @@ class Plugin extends AdminBaseController
     /**
      * 安装插件
      * @param array $data
-     * @return Json
+     * @return Response
      */
-    public function install(?array $data = [])
+    public function install(?array $data = []): Response
     {
         if(empty($data)) {
             $data = $this->request->post(['name', 'token', 'version']);
@@ -214,12 +215,13 @@ class Plugin extends AdminBaseController
 
     }
 
-        /**
+    /**
      * 升级插件
-     * @return Json
+     * @param Request $request
+     * @return Response
      * @throws Exception
      */
-    public function upgrade(Request $request)
+    public function upgrade(Request $request): Response
     {
         $data = $request->post(['name','token']);
         $info = get_addons_info($data['name']);
@@ -291,10 +293,10 @@ class Plugin extends AdminBaseController
     /**
      * 卸载插件
      * @param string $name
-     * @return Json
+     * @return Response
      * @throws Exception
      */
-    public function uninstall(?string $name = null)
+    public function uninstall(?string $name = null): Response
     {
         if($name === null) {
             $name = $this->request->post('name');
@@ -352,25 +354,23 @@ class Plugin extends AdminBaseController
     {
         $name = $request->post('name');
         
-            $info = get_addons_info($name);
-            $arr = ['status' => $info['status'] ? 0 : 1];
-    
-            set_addons_info($name, $arr);
+        $info = get_addons_info($name);
+        $arr = ['status' => $info['status'] ? 0 : 1];
 
-            if($arr['status']) {
-                $res = ['code'=>0,'msg'=>'启用成功'];
-            } else {
-                $res = ['code'=>0,'msg'=>'已被禁用'];
-            }
+        set_addons_info($name, $arr);
 
-        return json($res);
+        if($arr['status']) {
+            return json(['code'=>0,'msg'=>'启用成功']);
+        }
+        return json(['code'=>0,'msg'=>'已被禁用']);
     }
 
     /**
      * 订单
-     * @return string|Json
+     * @param Request $request
+     * @return Response|string
      */
-    public function pay(Request $request)
+    public function pay(Request $request): Response|string
     {
         $data = $request->post(['id/d','name','token']);
         $result = HttpHelper::withHost()->post('/v2/plugin/pay', $data);
@@ -394,9 +394,10 @@ class Plugin extends AdminBaseController
 
     /**
      * 支付查询
-     * @return Json
+     * @param Request $request
+     * @return Response
      */
-    public function isPay(Request $request)
+    public function isPay(Request $request): Response
     {
         $params = $request->post(['out_order_no','token']);
 
@@ -421,7 +422,7 @@ class Plugin extends AdminBaseController
     /**
      * 配置表单页面
      */
-    public function config(Request $request)
+    public function config(Request $request): Response
     {
         $addonName = $request->get('name');
 

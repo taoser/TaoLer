@@ -4,7 +4,7 @@
  * @Author: TaoLer <317927823@qq.com>
  * @Version: V4.0.0
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-20 12:15:45
+ * @LastEditTime: 2026-12-21 10:18:39
  * @FilePath: \TaoLer\route\index.php
  * @Description: index模块 前台路由
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
@@ -53,6 +53,10 @@ Route::group('',function () {
 
 	// 用户中心
 	Route::group('user',function () {
+
+		// 菜单列表
+		Route::get('menu-list$', 'user/menuList')->name('menu_list');
+
 		// 退出登录
 		Route::get('logout$', 'user/logout')->name('user_logout');
 
