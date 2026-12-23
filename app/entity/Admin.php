@@ -2,8 +2,8 @@
 /*
  * @Author: TaoLer <317927823@qq.com>
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-14 12:30:52
- * @LastEditors: TaoLer
+ * @LastEditTime: 2026-12-23 19:08:17
+ * @LastEditors: Please set LastEditors
  * @Description: 管理员实体类
  * @Version: V4.0.0
  * @FilePath: \TaoLer\app\entity\Admin.php
@@ -72,6 +72,11 @@ class Admin extends BaseEntity
 
 		$adminInfo = ['id' => $admin['id'], 'username' => $admin['username']];
 		Session::set('admin', $adminInfo);
+		// 绑定用户 直接设置用户登录信息，用户上传，发布等操作需要用户信息
+		if($admin->isBindUser()) {
+			$user = User::field('id,name,avatar')->find($admin->user_id);
+			Session::set('user', ['id' => $user->id, 'name' => $user->name, 'avatar' => $user->avatar]);
+		}
 		//将用户数据写入Session
 		if(!empty($data['remember'])) {
 			$token = JwtAuth::encode([

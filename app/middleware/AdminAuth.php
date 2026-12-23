@@ -4,7 +4,7 @@
  * @Author: TaoLer <317927823@qq.com>
  * @Version: V4.0.0
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-19 21:13:02
+ * @LastEditTime: 2026-12-23 19:07:13
  * @FilePath: \TaoLer\app\middleware\AdminAuth.php
  * @Description: 
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
@@ -24,6 +24,7 @@ use app\common\helper\JwtAuth;
 use app\exception\BusinessException;
 
 use app\entity\Admin;
+use app\entity\User;
 
 class AdminAuth
 {
@@ -81,9 +82,15 @@ class AdminAuth
         if (!$isLogin) {
             // 检查是否有token
             if($token) {
-                $admin = JwtAuth::verify($token);
-                if($admin) {
-                    Session::set('admin', ['id' => $admin->id, 'username' => $admin->username]);
+                $adminObj = JwtAuth::isVerify($token);
+                if($adminObj) {
+                    Session::set('admin', ['id' => $adminObj->id, 'username' => $adminObj->username]);
+                    $admin = Admin::find($adminObj->id);
+                    // 若绑定了普通用户 直接设置用户登录信息，用户上传，发布等操作需要用户信息
+                    if($admin->isBindUser()) {
+                        $user = User::field('id,name,avatar')->find($admin->user_id);
+                        Session::set('user', ['id' => $user->id, 'name' => $user->name, 'avatar' => $user->avatar]);
+                    }
                 } else {
                     // token无效，清除Cookie
                     Cookie::delete('admin_token');

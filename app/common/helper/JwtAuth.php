@@ -67,12 +67,19 @@ class JwtAuth
         self::$expireTime = $expireTime;
 
         $payload = [
+            // 标准声明
             "iss"  => self::$iss,
-            "aud"  => self::$aud,         
+            // 接收者
+            "aud"  => self::$aud,
+            // 签发时间
             "iat"  => $time,      
+            // 最早有效时间
             "nbf"  => $time,        
-            "exp"  => $expireTime,          
+            // 过期时间
+            "exp"  => $expireTime, 
+            // 令牌ID
             "jti"  => self::generateJti(), // 使用更安全的jti生成方法
+            // 自定义数据
             "data" => $data,  
         ];
         
@@ -95,7 +102,8 @@ class JwtAuth
             // 使用宽松模式解码，不验证过期时间
             $decoded = JWT::decode(
                 $token, 
-                new Key(self::$key, self::$alg)
+                new Key(self::$key, self::$alg),
+                ['exp' => false, 'nbf' => false]
             );
             return $decoded->data;
             
@@ -128,6 +136,35 @@ class JwtAuth
             throw new Exception('Invalid token: ' . $e->getMessage(), 401);
         }
     }
+
+    /**
+     * 是否通过验证
+     * @param string $token JWT令牌
+     * @return object|false 解码后的数据或false（验证失败）
+     */
+    public static function isVerify(string $token): object|false
+{
+    self::init();
+
+    if ($token === '' || self::$key === '') {
+        return false;
+    }
+
+    try {
+        $decoded = JWT::decode(
+            $token,
+            new Key(self::$key, self::$alg)
+        );
+
+        if (!isset($decoded->data) || !is_object($decoded->data)) {
+            return false;
+        }
+
+        return $decoded->data;
+    } catch (\Exception $e) {
+        return false;
+    }
+}
 
     /**
      * 从请求头获取令牌

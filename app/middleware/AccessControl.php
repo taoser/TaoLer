@@ -4,7 +4,7 @@
  * @Author: TaoLer <317927823@qq.com>
  * @Version: V4.0.0
  * @Date: 2026-09-05 08:12:25
- * @LastEditTime: 2026-12-19 21:12:03
+ * @LastEditTime: 2026-12-23 12:36:07
  * @FilePath: \TaoLer\app\middleware\AccessControl.php
  * @Description: 
  * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
@@ -78,7 +78,7 @@ class AccessControl
             
             // 不需要登录
             if (!in_array(strtolower($action), $noNeedLogin)) {
-                if(!session('?user_id')){
+                if(!session('?user')){
                     return json(['code' => -1, 'msg' => '请先登录']);        
                 }
             }
@@ -88,7 +88,7 @@ class AccessControl
                 //
             }
             
-            $request->uid = (int) session('user_id');
+            $request->uid = (int) session('user.id');
 
             return $next($request);
         
