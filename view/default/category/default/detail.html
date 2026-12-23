@@ -1,0 +1,104 @@
+<!--
+ * @Author: TaoLer <317927823@qq.com>
+ * @Date: 2026-09-16 11:15:27
+ * @LastEditTime: 2026-12-03 10:33:03
+ * @LastEditors: TaoLer
+ * @Description: 
+ * @Version: V4.0.0
+ * @FilePath: \TaoLer\view\new\category\default\detail.html
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+-->
+{extend name="public:base" /}
+
+{block name="title"}{article:title /} - {taoler:site_name /}{/block}
+{block name="keywords"}{article:keywords /}{/block}
+{block name="description"}{article:description /}{/block}
+
+{block name="head"}
+    <link rel="stylesheet" href="/static/tpl/new/css/new.css">
+{/block}
+
+{block name="main"}
+<div class="layui-container">
+    <!-- 面包屑 -->
+    <div class="breadcrumb">
+        <span class="layui-breadcrumb" lay-separator=">">
+            <a href="/">首页</a>
+            <a href="{article:category name='link' /}">{article:category_name /}</a>
+            <a><cite>正文</cite></a>
+        </span>
+    </div>
+
+    <div class="main-wrap">
+        <!-- 左侧文章正文 -->
+        <div class="main-left">
+            <article class="article">
+                <h1 class="article-title">{article:title /}</h1>
+                <div class="article-meta">
+                    <span>作者：{article:author /}</span>
+                    <span>发布：{article:create_time /}</span>
+                    <span>阅读：{article:pv /}</span>
+                </div>
+                <div class="article-content">
+                    {article:content /}
+                </div>
+            </article>
+
+            <div class="article-tag">
+                <span>标签：</span>
+                {article:tag}
+                <a href="{tag:url /}"><span># {tag:name /}</span></a>
+                {/article:tag}
+            </div>
+
+            
+
+            <!-- 上下篇 -->
+            <div class="prev-next">
+               {article:prev}
+                <p>上一篇：<a href="{prev:url /}">{prev:title /}</a></p>
+                {/article:prev}
+                {article:next}
+                <p>下一篇：<a href="{next:url /}">{next:title /}</a></p>
+                {/article:next}
+            </div>
+        </div>
+
+        <!-- 右侧侧边栏 -->
+        <div class="main-right">
+            <!-- 相关文章 -->
+            <div class="sidebar-card">
+                <div class="card-title">相关文章</div>
+                <div class="card-body">
+                    <ul class="sidebar-list">
+                        {article:rela}
+                        <li>
+                            <a href="{rela:url /}">{rela:title /}</a>
+                        </li>
+                        {/article:rela}
+                    </ul>
+                </div>
+            </div>
+            <!-- 热门排行 -->
+            <div class="sidebar-card">
+                <div class="card-title">热门文章</div>
+                <div class="card-body">
+                    <ul class="sidebar-list">
+                        {article:list type="hot"}
+                        <li>
+                            <span class="num {eq name='$i' value='1'}no{/eq}">{$i}</span>
+                            <a href="{article:url /}">{article:title /}</a>
+                        </li>
+                        {/article:list}
+                    </ul>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+
+{/block}

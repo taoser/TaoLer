@@ -1,0 +1,143 @@
+<!--
+ * @Author: TaoLer <317927823@qq.com>
+ * @Date: 2026-09-17 07:11:20
+ * @LastEditTime: 2026-09-17 15:11:24
+ * @LastEditors: TaoLer
+ * @Description: 
+ * @Version: V4.0.0
+ * @FilePath: \TaoLer\view\new\auth\forget.html
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+-->
+{extend name="public:base"}
+
+{block name="title"}{:lang('login')}{/block}
+
+{block name="head"}
+<style>
+.forget-container{padding: 20px; width: 320px; background-color: rgba(163, 162, 162, 0.5); border-radius: 10px;}
+.forget-other{color: #fff;}
+.forget-other a{color: #fff;}
+.forget-other .layui-icon{position: relative; display: inline-block; margin: 0 2px; top: 2px; font-size: 26px;}
+</style>
+{/block}
+
+{block name="main"}
+    <div class="layui-container">
+        <div class="forget-panel">
+            <form class="layui-form">
+                <div class="forget-container">
+                    <div class="layui-form-item">
+                        <div class="layui-input-wrap">
+                            <div class="layui-input-prefix">
+                            <i class="layui-icon layui-icon-username"></i>
+                            </div>
+                            <input type="text" name="name" value="" lay-verify="required" placeholder="用户名" lay-reqtext="请填写用户名" autocomplete="off" class="layui-input" lay-affix="clear">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <div class="layui-row">
+                            <div class="layui-col-xs7">
+                            <div class="layui-input-wrap">
+                                <div class="layui-input-prefix">
+                                <i class="layui-icon layui-icon-vercode"></i>
+                                </div>
+                                <input type="text" name="captcha" value="" lay-verify="required" placeholder="验证码" lay-reqtext="请填写验证码" autocomplete="off" class="layui-input" lay-affix="clear">
+                            </div>
+                            </div>
+                            <div class="layui-col-xs5">
+                            <div style="margin-left: 10px;">
+                                <img src="{:captcha_src()}" onclick="this.src='{:captcha_src()}?id='+ new Date().getTime();" id="captcha">
+                            </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <button class="layui-btn layui-btn-fluid" lay-submit lay-filter="login">找回密码</button>
+                    </div>
+                    <div class="layui-form-item forget-other">
+                        <label>社交账号注册</label>
+                        <span style="padding: 0 21px 0 6px;">
+                            <a href="javascript:;"><i class="layui-icon layui-icon-login-qq" style="color: #3492ed;"></i></a>
+                            <a href="javascript:;"><i class="layui-icon layui-icon-login-wechat" style="color: #4daf29;"></i></a>
+                            <a href="javascript:;"><i class="layui-icon layui-icon-login-weibo" style="color: #cf1900;"></i></a>
+                        </span>
+                        <a href="/login">去登录</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+{/block}
+
+{block name="script"}
+<script>
+    layui.use(['toast'],function(){
+        var form = layui.form;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        let toast = layui.toast;
+
+        form.on('submit(login)',function(data){
+        	var loadIndex = layer.load(2);
+
+			$.ajax({
+				type:"post",
+				url:"{:url('user_login')}",
+				data: data.field,
+				daType:"json",
+				success:function (res) {
+					layer.close(loadIndex);
+
+					if(res.code === 500) {
+						toast.error({title:"失败消息", message: res.msg});
+						return;
+					}
+
+					if (res.code === 0) {
+
+						if(res.data.token) {
+
+							// 1. 本地持久化存储 token、过期时间
+							localStorage.setItem('token', res.data.token);
+							localStorage.setItem('expire_time', res.data.expire_time);
+
+							// 2. 全局设置请求头，所有ajax自动携带
+							const token = res.data.token;
+
+							// 全局注入请求头
+							$.ajaxSetup({
+								headers: {
+									'Authorization': 'Bearer ' + token
+								}
+							});
+							// layui.data('tao-user', {
+							//     key: 'token',
+							//     value: res.data.token
+							// });
+						}
+					
+						toast.success({title:"成功消息",message: res.msg});
+						location.href = res.data.url;
+					} else {
+						toast.error({title:"失败消息",message: res.msg});
+						$('#captcha').attr('src', '{:captcha_src()}?'+Math.random());
+					}
+				},
+
+				error:function (res) {
+					toast.error({title:"失败消息", message: res.responseJSON.msg});
+					layer.close(loadIndex);
+				}
+
+			});
+					
+			return false;
+        })
+
+        // // 更新验证码
+        // $('#captcha').on('click',function(){
+        //     $('#captcha').attr('src', '{:captcha_src()}?'+Math.random());
+        // })
+    })
+</script>
+{/block}

@@ -1,0 +1,56 @@
+<!-- 页脚 -->
+<footer class="footer">
+    <div class="layui-container">
+        <div class="layui-row layui-col-space15 info">
+            <div class="layui-col-md3">
+                <div class="qr-img">
+                    <img src="/static/tpl/new/image/logo.png" alt="">
+                </div>
+                <div class="desc">
+                    TaoLer是一个快速web应用框架,不限制商业使用，开源免费。持续开发。TaoLer是一个快速web应用框架,不限制商业使用，开源免费。持续开发。
+                </div>
+            </div>
+            <div class="layui-col-md9 layui-row layui-col-space20 footer-list">
+                {taoler:section name="taoler"}
+                <dl class="layui-col-md3 layui-col-xs6 ">
+                    <dt class="title">{section:title /}</dt>
+                    {section:list}
+                    <dd><a href="{section:url /}" target="_blank" title="{section:name /}">{section:name /}</a></dd>
+                    {/section:list}
+                </dl>
+                {/taoler:section}
+                {taoler:section name="business"}
+                <dl class="layui-col-md3 layui-col-xs6">
+                    <dt class="title">{section:title /}</dt>
+                    {section:list}
+                    <dd><a href="{section:url /}" target="_blank" title="{section:name /}">{section:name /}</a></dd>
+                    {/section:list}
+                </dl>
+                {/taoler:section}
+                {taoler:section name="support"}
+                <dl class="layui-col-md3 layui-col-xs6">
+                    <dt class="title">{section:title /}</dt>
+                    {section:list}
+                    <dd><a href="{section:url /}" target="_blank" title="{section:name /}">{section:name /}</a></dd>
+                    {/section:list}
+                </dl>
+                {/taoler:section}
+                <dl class="layui-col-md3 layui-col-xs6 qr">
+                    <dd><a href="https://beian.miit.gov.cn/" target="_blank" title="备案号">{taoler:icp /}</a></dd>
+                    <dd><a href="https://beian.mps.gov.cn/#/query/webSearch" target="_blank" title="公安备案">{taoler:picp /}</a></dd>
+                    <dd>{taoler:copyright /}</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="layui-row layui-col-space15">
+            {taoler:section name="qr"}
+                {section:list}  
+                <div class="layui-col-md4 layui-col-xs6 qr-item">
+                    <img src="{section:url /}" alt="">
+                    <span>{section:name /}</span>
+                </div>
+                {/section:list}
+            {/taoler:section}
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,123 @@
+<!--
+ * @Author: TaoLer <317927823@qq.com>
+ * @Date: 2026-09-16 11:15:07
+ * @LastEditTime: 2026-12-02 21:58:39
+ * @LastEditors: TaoLer
+ * @Description: 列表页
+ * @Version: V4.0.0
+ * @FilePath: \TaoLer\view\new\category\default\list.html
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+-->
+{extend name="public:base" /}
+{block name="title"}{taoler:title /}{taoler:site_name /}{/block}
+{block name="keywords"}{taoler:keywords /}{/block}
+{block name="description"}{taoler:description /}{/block}
+{block name="head"}
+    <link rel="stylesheet" href="/static/tpl/new/css/new.css">
+{/block}
+{block name="main"}
+<div class="layui-container">
+
+    <div class="layui-row layui-col-space20 list-content">
+        <!-- 左侧：文章列表 -->
+        <div class="layui-col-md8 list-left">
+            {article:list}
+            <div class="layui-row list-item">
+                <!-- 左侧缩略图：存在thumb才渲染图片 -->
+                {notempty name="article.thumb"}
+                <div class="layui-col-md4 list-item-thumb">
+                    <a href="{article:link /}">
+                        <img class="list-item-thumb-img" src="{article:thumb /}" alt="{article:title /}">
+                    </a>
+                </div>
+                {/notempty}
+                <!-- 右侧文字容器 -->
+                <div class="{notempty name='article.thumb'}layui-col-md8{/notempty} list-item-body">
+                    <a href="{article:link /}" class="list-item-content">
+                        <div class="list-item-title">
+                            <h3>{article:title /}</h3>
+                        </div>
+                        <div class="list-item-desc">
+                            <p>{article:description /}</p>
+                        </div>
+                    </a>
+                    <!-- 底部行：左meta信息，右阅读全文 -->
+                    <div class="list-item-footer">
+                        <div class="list-item-footer-left">
+                            <span><i class="layui-icon layui-icon-username"></i> {article:author /}</span>
+                            <span><i class="layui-icon layui-icon-time"></i> {article:create_time /}</span>
+                            <span><i class="layui-icon layui-icon-eye"></i> {article:pv /}</span>
+                            <span><i class="layui-icon layui-icon-chat"></i> {article:comments_num /}</span>
+                        </div>
+                        <div class="list-item-footer-right">
+                            <a href="{article:link /}" class="layui-btn layui-btn-xs layui-btn-primary">阅读全文</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {/article:list}
+            <!-- 分页 -->
+            <div class="page-box" id="pages"></div>
+        </div>
+        <!-- 右侧侧边栏 -->
+        <div class="layui-col-md4 list-right">
+            <!-- 热门排行 -->
+            <div class="sidebar-card">
+                <div class="card-title">热门文章</div>
+                <div class="card-body">
+                    <ul class="sidebar-list">
+                       {article:list type="hot"}
+                        <li>
+                            <span class="num {eq name='$i' value='1'}no{/eq}">{$i}</span>
+                            <a href="{article:link /}">{article:title /}</a>
+                        </li>
+                        {/article:list}
+                    </ul>
+                </div>
+            </div>
+            <!-- 最新文章 -->
+            <div class="sidebar-card">
+                <div class="card-title">最新发布</div>
+                <div class="card-body">
+                    <ul class="sidebar-list">
+                       {article:list type="index"}
+                        <li>
+                            <a href="{article:link /}">{article:title /}</a>
+                        </li>
+                        {/article:list}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{/block}
+{block name="script"}
+<script>
+    layui.use(['laypage'], function(){
+        var laypage = layui.laypage;
+        
+        //执行一个laypage实例
+        laypage.render({
+            elem: 'pages' //注意，这里的 test1 是 ID，不用加 # 号
+            ,count: "{$__LISTS__.total}" //数据总数，从服务端得到
+            ,limit: "{$__LISTS__['per_page']}"
+            ,curr : "{$__LISTS__['current_page']}"
+            ,first: false
+            ,last: false
+            ,groups: 5
+            ,layout: ['prev', 'page','next','count']
+            //获取起始页
+            ,jump: function(obj, first){
+                //首次不执行
+                if(!first){
+                    var ename = "{$category.ename}";
+                    var page = obj.curr;
+                    window.location.href = '/' + ename + '-list/p-' + page; //跳转
+                }
+            }
+        })
+    });
+</script>
+{/block}

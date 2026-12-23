@@ -1,0 +1,149 @@
+{extend name="public:base"}
+
+{block name="title"}{:lang('register')}{/block}
+
+{block name="head"}
+<style>
+.reg-container{padding: 20px; width: 320px; background-color: rgba(163, 162, 162, 0.5); border-radius: 10px;}
+.reg-other{color: #fff;}
+.reg-other a{color: #fff;}
+.reg-other .layui-icon{position: relative; display: inline-block; margin: 0 2px; top: 2px; font-size: 26px;}
+</style>
+{/block}
+
+{block name="main"}
+<div class="layui-container">
+    <div class="register-panel">
+        <form class="layui-form">
+            <div class="reg-container">
+                <div class="layui-form-item">
+                    <div class="layui-input-wrap">
+                        <div class="layui-input-prefix">
+                        <i class="layui-icon layui-icon-username"></i>
+                        </div>
+                        <input type="text" name="name" value="" lay-verify="required" placeholder="用户名，不可修改" autocomplete="off" class="layui-input" lay-affix="clear">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-wrap">
+                        <div class="layui-input-prefix">
+                            <i class="layui-icon layui-icon-cellphone"></i>
+                        </div>
+                        <input type="text" name="phone" lay-verify="required|phone" placeholder="手机号" lay-reqtext="请填写手机号" autocomplete="off" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-wrap">
+                        <div class="layui-input-prefix">
+                            <i class="layui-icon layui-icon-password"></i>
+                        </div>
+                        <input type="password" name="password" lay-verify="required" placeholder="密码" autocomplete="off" class="layui-input" id="reg-password" lay-affix="eye">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-wrap">
+                        <div class="layui-input-prefix">
+                        <i class="layui-icon layui-icon-password"></i>
+                        </div>
+                        <input type="password" name="confirm_password" lay-verify="required|confirm_password" placeholder="确认密码" autocomplete="off" class="layui-input" lay-affix="eye">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-row">
+                        <div class="layui-col-xs7">
+                            <div class="layui-input-wrap">
+                                <div class="layui-input-prefix">
+                                    <i class="layui-icon layui-icon-vercode"></i>
+                                </div>
+                                <input type="text" name="captcha" lay-verify="required" placeholder="验证码" lay-reqtext="请填写验证码" autocomplete="off" class="layui-input" id="reg-cellphone">
+                            </div>
+                        </div>
+                        <div class="layui-col-xs5">
+                            <div style="margin-left: 11px;">
+                                <img src="{:captcha_src()}" onclick="this.src='{:captcha_src()}?id='+ new Date().getTime();" id="captcha"  />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <input type="checkbox" name="agreement" lay-verify="required" lay-skin="primary" title="同意"> 
+                    <a href="#terms" target="_blank" style="position: relative; top: 6px; left: -15px;">
+                        <ins>用户协议</ins>
+                    </a>
+                </div>
+                <div class="layui-form-item">
+                    <button type="submit" class="layui-btn layui-btn-fluid" lay-submit lay-filter="register-btn">注册</button>
+                </div>
+                <div class="layui-form-item reg-other">
+                    <label>社交账号注册</label>
+                    <span style="padding: 0 21px 0 6px;">
+                        <a href="javascript:;"><i class="layui-icon layui-icon-login-qq" style="color: #3492ed;"></i></a>
+                        <a href="javascript:;"><i class="layui-icon layui-icon-login-wechat" style="color: #4daf29;"></i></a>
+                        <a href="javascript:;"><i class="layui-icon layui-icon-login-weibo" style="color: #cf1900;"></i></a>
+                    </span>
+                    <a href="/login">登录已有帐号</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{/block}
+
+{block name="script"}
+<script>
+
+    const REGISTER_URL = "{:url('user_register')}";
+
+    layui.use(['popup'],function(){
+        var form = layui.form;
+        var layer = layui.layer;
+        var $ = layui.jquery;
+        let popup = layui.popup;
+
+        form.on('submit(register-btn)',function(data){
+        	var loadIndex = layer.load(2);
+
+            var agreement = data.field.agreement;
+			if(!agreement) {
+                layer.close(loadIndex);
+                layui.popup.failure('请同意用户协议');
+				return false;
+			}
+
+			$.ajax({
+				type:"post",
+				url: REGISTER_URL,
+				data: data.field,
+				dataType:"json",
+				success:function (res) {
+					layer.close(loadIndex);
+
+					if(res.code === 500) {
+                        layui.popup.failure(res.msg);
+						return;
+					}
+
+					if (res.code === 0) {
+                        layui.popup.success(res.msg);
+						location.href = res.data.url;
+					} else {
+
+                        layui.popup.failure(res.msg);
+						$('#captcha').attr('src', '{:captcha_src()}?'+Math.random());
+					}
+				},
+
+				error:function (err) {
+                    layer.close(loadIndex);
+                    layui.popup.failure('注册出错，服务异常');
+				}
+
+			});
+					
+			return false;
+        })
+
+    });
+</script>
+    
+{/block}

@@ -1,0 +1,55 @@
+<!--头部-->
+<header class="layui-fluid header layui-bg-gray">
+    <div class="layui-container container">
+        <!-- logo -->
+        <div class="logo-container">
+            <a href="/">
+                <img src="/static/tpl/new/image/logo.png" alt="logo" >
+            </a>
+        </div>
+        <nav class="header-menu ">
+            <!-- 导航菜单 -->
+            <ul class="layui-nav layui-bg-gray layui-hide-xs" id="header-nav">
+                <li class="layui-nav-item {if $Request.action == 'index'}layui-this{/if}">
+                    <a href="/">{:lang('home')}</a>
+                </li>
+                {taoler:nav}
+                <li class="layui-nav-item {eq name='nav.ename' value='$Request.param.ename'} layui-this {/eq}">
+                    <a href="{nav:link /}">{nav:name /}{eq name="nav.is_hot" value="1"}<span class="layui-badge-dot"></span>{/eq}</a>
+                    {notempty name="nav.children"}
+                    <dl class="layui-nav-child"> <!-- 二级菜单 -->
+                        {taoler:snav}
+                        <dd {eq name="snav.ename" value="$Request.param.ename"} class="layui-this" {/eq}><a href="{snav:link /}">{snav:name /}</a></dd>
+                        {/taoler:snav}
+                    </dl>
+                    {/notempty}
+                </li>
+                {/taoler:nav}
+            </ul>
+            <!-- 翻译 -->
+            <ul class="layui-nav layui-bg-gray">
+                <li class="layui-nav-item">
+                    <a href="#translate">文a</a>
+                    <dl class="layui-nav-child"> <!-- 二级菜单 -->
+                        <dd><a href="javascript:;" lang="zh-cn" class="select-lang">{:lang('中文简体')}</a></dd>
+                        <dd><a href="javascript:;" lang="zh-tw" class="select-lang">{:lang('中文繁体')}</a></dd>
+                        <dd><a href="javascript:;" lang="en-us" class="select-lang">{:lang('english')}</a></dd>
+                        <dd><a href="javascript:;" lang="ja-jp" class="select-lang">{:lang('日本語')}</a></dd>
+                        <dd><a href="javascript:;" lang="ko-kr" class="select-lang">{:lang('한어')}</a></dd>
+                        <dd><a href="javascript:;" lang="es-es" class="select-lang">{:lang('Español')}</a></dd>
+                        <dd><a href="javascript:;" lang="fr-fr" class="select-lang">{:lang('Français')}</a></dd>
+                        <dd><a href="javascript:;" lang="de-de" class="select-lang">{:lang('Deutsch n.')}</a></dd>
+                        <dd><a href="javascript:;" lang="ru-ru" class="select-lang">{:lang('Русский язык')}</a></dd>
+                    </dl>
+                </li>
+                <li class="layui-nav-item">
+                    <a href="https://www.github.com/taoser/TaoLer" target="_blank"><i class="layui-icon layui-icon-github" style="font-size: 20px;"></i></a>
+                </li>
+                
+            </ul>
+            <!-- 用户登录 -->
+            <ul class="layui-nav layui-bg-gray header-info" lay-filter="header-filter-nav">
+            </ul>
+        </nav>
+    </div>
+</header>

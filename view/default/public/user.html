@@ -1,0 +1,26 @@
+<!-- 用户中心布局 -->
+ <!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="renderer" content="webkit">
+	<title>{block name="title"}{taoler:title /}{/block}</title>
+    <link href="/static/layui/css/layui.css" rel="stylesheet">
+    <link href="/static/tpl/new/css/index.css" rel="stylesheet">
+    <!-- 自定义head内容 -->
+    {block name="head"}{/block}
+</head>
+<body>
+    {block name="body"}
+    {/block}
+     <!-- js -->
+    <script src="/static/layui/layui.js"></script>
+    <script src="/static/component/pear/pear.js"></script>
+    <!-- 自定义js -->
+    {block name="script"}
+    {/block}
+
+</body>
+</html>

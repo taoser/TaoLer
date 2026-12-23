@@ -1,0 +1,98 @@
+<!--
+ * @Author: TaoLer <317927823@qq.com>
+ * @Date: 2026-09-16 10:49:55
+ * @LastEditTime: 2026-12-22 19:51:22
+ * @LastEditors: Please set LastEditors
+ * @Description: 基础模板
+ * @Version: V4.0.0
+ * @FilePath: \TaoLer\view\new\public\base.html
+ * @Copyright: (c) 2020~2026 https://www.aieok.com All rights reserved.
+-->
+ <!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <!-- 1. 编码声明，必须放在head最开头，防止乱码影响爬虫解析 -->
+    <meta charset="UTF-8">
+    <meta name="applicable-device" content="pc,mobile" />
+    <!-- 2. 移动端视口，缺少会直接影响移动端SEO（CLS 核心指标） -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 3. IE兼容，现代站点可删除；老后台/门户保留 -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="renderer" content="webkit" />
+
+    <!-- ========== SEO核心标签 ========== -->
+    <!-- 页面标题：搜索结果标题，控制在 50~60字符，包含核心关键词 <title>页面标题 | 网站名称</title> -->
+	<title>{block name='title'}{taoler:title /}{/block} | {taoler:site_name /}</title>
+    <!-- 页面描述：搜索结果摘要，推荐 120~155字符，提升点击率，不直接参与排名但很重要 -->
+	<meta name="description" content="{block name='description'}{taoler:description /}{/block}" />
+	<!-- robots：爬虫抓取规则，控制索引、跟踪链接 -->
+     <!-- index：允许收录；follow：跟踪页面内链接 可选值：noindex(禁止收录) / nofollow(不跟踪链接) / none / all-->
+    <meta name="robots" content="{'index,follow'}">
+	<meta name="copyright" content="{taoler:copyright /}" />
+
+    <!-- ========== 社交媒体分享标签（OG，社交平台、部分搜索引擎会读取） ========== -->
+    <!-- Open Graph 社交分享（微信、Facebook等） -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{block name='title'}{taoler:title /}{/block}">
+    <meta property="og:description" content="{block name='description'}{taoler:description /}{/block}">
+    <meta property="og:image" content="https://xxx/share.jpg">
+    <meta property="og:url" content="{block name='url'}{taoler:domain /}{/block}">
+    <meta property="og:site_name" content="{taoler:site_name /}">
+
+    <!-- ========== 资源提示（link标签，性能优化，不属于meta，但放head） ========== -->
+    <!-- 预解析域名，跨域资源提前DNS查询 -->
+    <link rel="dns-prefetch" href="//cdn.example.com">
+    <!-- 预连接，建立TCP连接，比dns-prefetch更强 -->
+    <link rel="preconnect" href="{taoler:domain /}" crossorigin>
+    <!-- 规范链接：解决重复内容、多URL同一页面，合并权重，SEO非常重要！ -->
+    <link rel="canonical" href="https://xxx/page.html">
+
+    <!-- 网站图标 -->
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+
+    <link href="/static/layui/css/layui.css" rel="stylesheet">
+    <link href="/static/tpl/new/css/index.css" rel="stylesheet">
+    <!-- 自定义head内容 -->
+    {block name="head"}{/block}
+</head>
+<body>
+    <!-- body插件位 -->
+    {:hook('tpl_body')}
+    {include file="public/header" /}
+    <!-- 主体内容 -->
+    <main class="main">
+    {block name="main"}
+    {/block}
+    </main>
+    <!-- 页脚 -->
+    {include file="public/footer" /}
+
+    <script src="/static/layui/layui.js"></script>
+    <script src="/static/component/pear/pear.js"></script>
+    <script>
+        const LOGIN_STATUS = "{:url('login_status')}";
+        const LANGUAGE_SET = "{:url('language')}";
+        const USER_LOGOUT = "{:url('user_logout')}";
+        const LOGIN_PAGE = "{:url('login_page')}";
+        const USER_PAGE = "{:url('user_page')}";
+        const USER_CENTER_LANG = "{:lang('user center')}";
+        const LOGOUT_LANG = "{:lang('logout')}";
+        
+        layui.config({
+            base: '/static/tpl/new/js/' // 设置用于扩展模块的基础路径
+        }).extend({
+            index: 'index', // 定义模块名和模块路径，会前置追加 base 基础路径
+            // test1: 'test1' // 还可同时声明其他更多模块
+        });
+        layui.use(['index']);
+        
+    </script>
+    
+    <!-- 自定义js -->
+    {block name="script"}
+    {/block}
+
+    {:hook('tpl_footer')}
+</body>
+</html>

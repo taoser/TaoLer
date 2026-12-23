@@ -1,0 +1,169 @@
+{extend name="public:user" /}
+
+{block name="title"}{:lang('user home')}{/block}
+
+{block name="body"}
+<!-- body插件位 -->
+    {:hook('tpl_body')}
+
+    {include file="public/header" /}
+        
+    <main class="main">
+        <div class="layui-container">
+            <div class="user-panel">
+                <div class="user-left layui-hide-xs">
+                    <ul class="layui-nav layui-nav-tree">
+                        <li class="layui-nav-item layui-nav-itemed">
+                            <a href="javascript:;">{:lang('profile')}</a>
+                            <dl class="layui-nav-child">
+                                <!-- <dd {if $Request.url == '/user'} class="layui-this" {/if}><a href="{:url('user_page')}">{:lang('user center')}</a></dd> -->
+                                <dd><a href="javascript:;" class="layui-nav-child-item" data-url="{:url('my_info_page')}" >{:lang('my profile')}</a></dd>
+                                <dd><a href="javascript:;" class="layui-nav-child-item" data-url="{:url('user/password')}">{:lang('change password')}</a></dd>
+                            </dl>
+                        </li>
+                        <li class="layui-nav-item layui-nav-itemed">
+                            <a href="javascript:;">{:lang('content')}</a>
+                            <dl class="layui-nav-child">
+                                <dd><a href="javascript:;" class="layui-nav-child-item" data-url="{:url('my_article_page')}">{:lang('my publish')}</a></dd>
+                                <dd><a href="javascript:;" class="layui-nav-child-item" data-url="{:url('my_comment_page')}">{:lang('my comment')}</a></dd>
+                                <dd><a href="javascript:;" class="layui-nav-child-item" data-url="{:url('my_favorite_page')}">{:lang('my favorite')}</a></dd>
+                            </dl>
+                        </li>
+                        <li class="layui-nav-item">
+                            <a href="javascript:;">{:lang('message')}</a>
+                            <dl class="layui-nav-child">
+                                <dd><a href="javascript:;">{:lang('message')}</a></dd>
+                                <dd><a href="javascript:;">{:lang('system notification')}</a></dd>
+                            </dl>
+                        </li>
+                        <li class="layui-nav-item">
+                            <a href="javascript:;">{:lang('order')}</a>
+                            <dl class="layui-nav-child">
+                                <dd><a href="javascript:;">{:lang('plugin')}</a></dd>
+                                <dd><a href="javascript:;">{:lang('product')}</a></dd>
+                                <dd><a href="javascript:;">{:lang('order')}</a></dd>
+                                <dd><a href="javascript:;">{:lang('address')}</a></dd>
+                                <dd><a href="javascript:;">{:lang('bill')}</a></dd>
+                            </dl>
+                        </li>
+                    </ul>
+                    <div id="user-menu"></div>
+                </div>
+                <div class="user-right">
+                    <iframe id="mainIframe" src="{:url('my_info_page')}" width="100%" height="100%" frameborder="0"></iframe>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    {include file="public/footer" /}
+    <!-- js -->
+
+{/block}
+
+{block name="script"}
+    <script>
+
+        const LOGIN_STATUS = "{:url('login_status')}";
+        const LANGUAGE_SET = "{:url('language')}";
+        const USER_LOGOUT = "{:url('user_logout')}";
+        const LOGIN_PAGE = "{:url('login_page')}";
+        const USER_PAGE = "{:url('user_page')}";
+        const USER_CENTER_LANG = "{:lang('user center')}";
+        const LOGOUT_LANG = "{:lang('logout')}";
+
+        const MENU_LIST = "{:url('menu_list')}";
+
+        // 替换header内的背景颜色
+        document.querySelectorAll('header, header .layui-bg-gray').forEach(item => {
+            item.classList.replace('layui-bg-gray','layui-bg-black');
+        });
+
+        layui.config({
+            base: '/static/tpl/new/js/' // 设置用于扩展模块的基础路径
+        }).extend({
+            index: 'index', // 定义模块名和模块路径，会前置追加 base 基础路径
+        });
+        layui.use(['index'], function(){
+            var $ = layui.$;
+            var element = layui.element;
+
+            // 暴露给 iframe 子页面调用
+            window.parentLayerOpen = function (options) {
+                return layer.open(options);
+            };
+            // 如果你需要关闭也统一暴露
+            window.parentLayerClose = function (index) {
+                layer.close(index);
+            };
+
+            function setActiveMenu(targetUrl) {
+                // 清除全部选中
+                $('body .layui-nav-child-item').removeClass('layui-this');
+                // 匹配当前 url 的 a
+                const $activeA = $(`body .layui-nav-child-item[data-url="${targetUrl}"]`);
+                if ($activeA.length) {
+                    $activeA.addClass('layui-this');
+                    // 父级 li 展开（layui-nav-itemed）
+                    $activeA.closest('.layui-nav-item').addClass('layui-nav-itemed');
+                }
+            }
+
+            // 动态插入导航元素
+            $.get(MENU_LIST, function(res) {
+                if(res.code == 0) {
+                   // 渲染菜单
+                    var html = `<div class="layui-nav layui-nav-tree" lay-filter="menu-filter-nav">`;
+                    res.data.forEach(item => {
+                        html += `
+                        <li class="layui-nav-item">
+                            <a href="${item.url}">${item.name}<i class="layui-icon layui-icon-down layui-nav-more"></i></a>
+                            <dl class="layui-nav-child">
+                                ${item.children.map(child => `<dd><a href="javascript:;" class="layui-nav-child-item" data-url="${child.url}">${child.name}</a></dd>`).join('')}
+                            </dl>
+                        </li>`
+                    });
+                    html += `</div>`;
+                    // 插入到页面中
+                    $('#user-menu').html(html);
+                    // 渲染导航组件
+                    element.render('nav', 'menu-filter-nav');
+                }
+            });
+
+            // 点击子菜单，加载 iframe
+            $('body').on('click', '.layui-nav-child-item', function () {
+                const url = $(this).data('url');
+                // 设置选中菜单
+                setActiveMenu(url);
+                // 更新 hash
+                location.hash = url;
+                // 假设你的 iframe id 是 mainIframe，改成你实际的
+
+                $('#mainIframe').attr('src', url);
+            });
+
+            // 刷新 / 直接带地址访问时，自动加载
+            function loadByHash() {
+                const hash = location.hash.replace('#', '');
+                if (hash) {
+                    // 设置选中菜单
+                    setActiveMenu(hash);
+                    $('#mainIframe').attr('src', hash);
+                }
+            }
+
+            // 页面初次加载执行
+            loadByHash();
+            // hash 变化监听（浏览器前进后退）
+            window.addEventListener('hashchange', loadByHash);
+
+
+        });
+
+    </script>
+
+    {:hook('tpl_footer')}
+
+{/block}
