@@ -1,0 +1,126 @@
+<!-- 用户信息 -->
+{extend name="public:user" /}
+
+{block name="title"}{:lang('user info')}{/block}
+{block name="head"}
+<style>
+    .avatar {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        margin-top: 20px;
+        margin-bottom: 20px;
+    }
+    .avatar img {
+        border-radius: 50%;
+    }
+</style>
+{/block}
+
+{block name="body"}
+
+<div class="layui-tabs layui-tabs-card" lay-options="{index: 1}">
+    <ul class="layui-tabs-header">
+        <li>{:lang('avatar')}</li>
+        <li>{:lang('profile')}</li>
+    </ul>
+    <div class="layui-tabs-body">
+        
+        <div class="layui-tabs-item">
+            <div class="avatar">
+                <img src="{:session('user.avatar')}" alt="avatar" style="width: 200px; height: 200px;">
+                <button type="button" class="layui-btn" id="ID-upload-demo-btn">
+                    <i class="layui-icon layui-icon-upload"></i> {:lang('upload avatar')}
+                </button>
+            </div>
+        </div>
+        <div class="layui-tabs-item">
+            <form class="layui-form" lay-filter="my_info">
+                <div class="layui-form-item">
+                    <label class="layui-form-label">{:lang('username')}</label>
+                    <div class="layui-input-block">
+                        <input type="text" lay-verify="required" name="name" placeholder="username" readonly class="layui-input layui-disabled">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">{:lang('nickname')}</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="nickname" lay-verify="required" placeholder="nickname" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">{:lang('phone')}</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="phone" lay-verify="required" placeholder="phone" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">{:lang('email')}</label>
+                    <div class="layui-input-block">
+                        <input type="text" name="email" lay-verify="required" placeholder="email" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">{:lang('gender')}</label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="sex" value="0" title="{:lang('unknown')}">   
+                        <input type="radio" name="sex" value="1" title="{:lang('male')}" >
+                        <input type="radio" name="sex" value="2" title="{:lang('female')}">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label">{:lang('sign')}</label>
+                    <div class="layui-input-block">
+                        <textarea name="sign" lay-verify="" placeholder="sign" class="layui-textarea"></textarea>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <div class="layui-input-block">
+                        <button type="submit" class="layui-btn" lay-submit lay-filter="save">{:lang('save')}</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+    </div>
+</div>
+
+        
+{/block}
+
+{block name="script"}
+    <script>
+
+        const INFO_URL = "{:url('user_info')}";
+        const SAVE_INFO = "{:url('save_my_info')}";
+
+        layui.use(['form'], function(){
+            var form = layui.form;
+            var $ = layui.jquery;
+
+            $.get(INFO_URL, function(res){
+                if(res.code == 0) {
+                    form.val('my_info', res.data);
+                } else {
+                    layer.msg(res.msg);
+                }
+            }, 'json');
+
+
+            form.on('submit(save)', function(data) {
+                // 提交表单数据
+                $.post(SAVE_INFO, data.field, function(res){
+                    if(res.code == 0) {
+                        layer.msg('save success');
+                    } else {
+                        layer.msg(res.msg);
+                    }
+                }, 'json');
+                return false;
+            });
+        });
+
+        
+    </script>
+{/block}

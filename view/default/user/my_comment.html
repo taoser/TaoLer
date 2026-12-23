@@ -1,0 +1,115 @@
+<!-- 文章列表 -->
+{extend name="public/user"}
+
+{block name="title"}{:lang('my comments')}{/block}
+
+{block name="body"}
+    
+    <table class="layui-table" lay-filter="table" id="table"></table>
+
+    <script id="table-bar" type="text/html">
+        <a class="layui-btn layui-btn-xs layui-btn-primary" lay-event="edit">{:lang('edit comment')}</a>
+        <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="delete">{:lang('delete comment')}</a>
+    </script>
+
+{/block}
+
+{block name="script"}
+
+    <script>
+
+        const COMMENT_LIST = "{:url('comment_list')}";
+        const DELETE_URL = "{:url('delete_comment')}";
+
+        layui.use(['table'], function(){
+            var table = layui.table;
+            var $ = layui.$;
+            var layer = layui.layer;
+
+            table.render({
+                elem: '#table',
+                url: COMMENT_LIST,
+                method: 'get',
+                toolbar: '#toolbar',
+                page: true,
+                limit: 20,
+                cols: [[
+                    {field: 'title', title: "{:lang('title')}", minWidth: 200, templet: '<div><a href="{{d.url}}" target="_blank">{{d.title}}</a></div>'},
+                    {field: 'content', title: "{:lang('content')}", minWidth: 200, templet: '<div>{{d.content}}</div>'},
+                    {title: "{:lang('category')}", width: 100,templet: '<div>{{d.category.name}}</div>'},
+                    {field: 'pv', title: "{:lang('pv')}", width: 80, align: 'center'},
+                    {field: 'status', title: "{:lang('status')}", width: 80, align: 'center', templet: '<div>{{d.status === 1 ? "正常" : "草稿"}}</div>'},
+                    {field: 'create_time', title: "{:lang('create time')}", align: 'center', width: 180},
+                    {title: "{:lang('operation')}", width: 125, align: 'center', toolbar: '#table-bar'}
+                ]]
+            });
+
+            // 监听工具栏事件
+            table.on('tool(table)', function(obj){
+                var data = obj.data;
+                if (obj.event === 'edit') {
+                    // 编辑评论
+                    layer.open({
+                        type: 2,
+                        title: "{:lang('edit comment')}",
+                        area: ['90%', '90%'],
+                        maxmin: true, // 允许全屏最小化
+                        anim: 0, // 0-6 的动画形式，-1 不开启
+                        content: EDIT_ARTICLE_PAGE + '?id=' + data.id
+                    });
+
+
+                } else if(obj.event === 'delete') {
+                    // 删除
+                    $.ajax({
+                        url: DELETE_URL,
+                        type: 'delete',
+                        data: {id: data.id},
+                        dataType: 'json',
+                        success: function(res) {
+                            if(res.code === 0) {
+                                layer.msg('删除成功');
+                                table.reload('table');
+                            } else {
+                                layer.msg(res.msg);
+                            }
+                        }
+                    })
+                }
+            });
+
+            // 工具栏事件
+            table.on('toolbar(table)', function(obj) {
+                var id = obj.config.id;
+                switch(obj.event){
+                    case 'add':
+
+                        $.get(ADD_ARTICLE_PAGE, function(res) {
+                            if(res.code === 403) {
+                                layer.msg(res.msg);
+                                return false;
+                            } else {
+                                // 添加文章
+                                layer.open({
+                                    type: 2,
+                                    title: "{:lang('add comment')}",
+                                    area: ['90%', '90%'],
+                                    maxmin: true, // 允许全屏最小化
+                                    anim: 0, // 0-6 的动画形式，-1 不开启
+                                    content: ADD_ARTICLE_PAGE
+                                });
+                            }
+                        })
+
+                        break;
+                    case 'getData':
+                        var getData = table.getData(id);
+                        console.log(getData);
+                        layer.alert(layui.util.escape(JSON.stringify(getData)));
+                        break;
+                    };
+            });
+
+        });
+    </script>
+{/block}

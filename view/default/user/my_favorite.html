@@ -1,0 +1,68 @@
+<!-- 文章列表 -->
+{extend name="public/user"}
+
+{block name="title"}{:lang('my comments')}{/block}
+
+{block name="body"}
+    
+    <table class="layui-table" lay-filter="table" id="table"></table>
+
+    <script id="table-bar" type="text/html">
+        <a class="layui-btn layui-btn-xs layui-btn-danger" lay-event="delete">删除</a>
+    </script>
+
+{/block}
+
+{block name="script"}
+
+    <script>
+
+        const FAVORITE_LIST = "{:url('favorite_list')}";
+        const DELETE_URL = "{:url('delete_favorite')}";
+
+        layui.use(['table'], function(){
+            var table = layui.table;
+            var $ = layui.$;
+            var layer = layui.layer;
+
+            table.render({
+                elem: '#table',
+                url: FAVORITE_LIST,
+                method: 'get',
+                toolbar: '#toolbar',
+                page: true,
+                limit: 20,
+                cols: [[
+                    {field: 'title', title: '标题', minWidth: 200, templet: '<div><a href="{{d.url}}" target="_blank">{{d.title}}</a></div>'},
+                    {title: '分类',width: 100,templet: '<div>{{d.target_type}}</div>'},
+                    {title: '目标ID',width: 100,templet: '<div>{{d.target_id}}</div>'},
+                    {field: 'create_time', title: '创建时间', align: 'center', width: 180},
+                    {title: '操作', width: 125, align: 'center', toolbar: '#table-bar'}
+                ]]
+            });
+
+            // 监听工具栏事件
+            table.on('tool(table)', function(obj){
+                var data = obj.data;
+                if(obj.event === 'delete') {
+                    // 删除
+                    $.ajax({
+                        url: DELETE_URL,
+                        type: 'delete',
+                        data: {id: data.id},
+                        dataType: 'json',
+                        success: function(res) {
+                            if(res.code === 0) {
+                                layer.msg('删除成功');
+                                table.reload('table');
+                            } else {
+                                layer.msg(res.msg);
+                            }
+                        }
+                    })
+                }
+            });
+
+        });
+    </script>
+{/block}

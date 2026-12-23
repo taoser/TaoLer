@@ -1,0 +1,193 @@
+<!-- 添加文章 -->
+{extend name="public:form" /}
+
+{block name="content"}
+
+<form class="layui-form form-panel" lay-filter="form">
+
+	<div class="layui-row layui-col-space15">
+
+		<div class="layui-col-md9">
+			<div class="layui-form-item">
+                <input type="text" id="L_title" name="title" placeholder="{:lang('please input the title')}" lay-verify="required" autocomplete="off" class="layui-input" style="position:relative;"/>
+            </div>
+			<div class="layui-form-item">
+				<textarea id="L_content" name="content" lay-verify="content" placeholder="{:lang('please input the content')}" class="layui-textarea taonyeditor"></textarea>
+			</div>
+		</div>
+		
+		<div class="layui-col-md3">
+            <div class="layui-form-item">
+                <div id="cate-id" class="xm-select-demo"></div>
+            </div>
+			<div class="layui-form-item">
+				<textarea name="description" class="layui-textarea" placeholder="{:lang('please input the description')}"></textarea>
+			</div>
+			{//关键词}
+			<div class="layui-form-item">
+					<!-- <input type="text" class="layui-input" name="" id="inputTags"  value="" placeholder="多个回车添加" title="添加关键词" /> -->
+				<input type="text" class="layui-input" name="keywords" value="" placeholder="多个用逗号隔开" title="{:lang('keywords')}" />
+			</div>
+			{//tag}
+			<div class="layui-form-item">
+				<div id="tag"></div>
+			</div>
+			<div class="layui-form-item">
+				<button class="layui-btn" lay-submit lay-filter="form-save" style="width: 100%;">{:lang('submit')}</button>
+			</div>
+		</div>
+
+	</div>
+</form>        
+        
+{__block__}
+
+<script>
+	const TAG_TREE = "{:url('tag_tree')}";
+
+	layui.use(['xmSelect','popup','editor'], function () {
+		var $ = layui.jquery;
+		var form = layui.form;
+		var upload = layui.upload;
+		var xmSelect = layui.xmSelect;
+		var popup = layui.popup;
+		var editor = layui.editor;
+
+		// 渲染编辑器
+        const inst = editor.render({
+            elem: '#L_content',
+            uploadUrl: "{:addons_url('editor/uploads')}",
+            imagePrependUrl: "{$Request.domain}",
+            // 可选，覆盖tinymce原生配置
+            tinymce:{
+                // 例如修改min_height
+                // min_height: 300
+            }
+        });
+
+		// 1.渲染内容
+        // $('.detail-body').each(function(){
+        //     var othis = $(this), html = othis.html();
+        //     othis.html(editor.edit.content(html));
+        // });
+
+        // 2.从详情页自动调用端口过滤，获取描述信息(只有在add和edit才调用此方法)
+        // ed = inst.getEditor();
+        // ed.on('mouseleave', function() {
+
+        //     content = ed.getContent({format: 'text'});
+        //     if(content.length > 160) {
+        //         content = content.substring(0,160);
+        //     }
+
+        //     $('[name="description"]').val(content);
+        // });
+
+			// 1.分类选择
+		$.get("{:url('get_cate_tree')}",function(res){
+			// 渲染下拉树
+			xmSelect.render({
+				el: '#cate-id',
+				name: 'category_id',
+				height: '250px',
+				layVerify: 'required',
+				layVerType: 'tips',
+				data: res.data,
+				initValue:  [],
+				model: {label: {type: 'text'}},
+				prop: {
+					name: 'name',
+					value: 'id'
+				},
+				// radio: true,
+				clickClose: true,
+				tree: {
+					show: false,
+					indent: 15,
+					strict: false,
+					expandedKeys: false
+				},
+				on: function(data){ // 单选on模式
+					if(data.isAdd){
+						return data.change.slice(0, 1)
+					}
+				},
+				tips: '{:lang("please select the category")}'
+			})
+		});
+
+		//2.动态标签赋值
+		$.get(TAG_TREE, function(res){
+			if(res.code === 0){
+				xmSelect.render({
+					el: '#tag',
+					prop: {
+						name: 'name',
+						value: 'id',
+					},
+					name: 'tag_ids',
+					layVerify: '',
+					layVerType: 'msg',
+					paging: true,
+					pageSize: 10,
+					filterable: true,
+					pageEmptyShow: false,
+					data: res.data,
+					autoRow: true,
+					tips: '{:lang("please select the tag")}'
+				});
+			}
+		});
+
+		// 保存
+		form.on('submit(form-save)', function(data) {
+			var field = data.field;
+			console.log(field);
+
+			$.ajax({
+				url: "{:url('add_article')}",
+				data: field,
+				dataType: 'json',
+				type: 'post',
+				success: function(res) {
+					if(res.code) {
+						return popup.failure(res.msg);
+					}
+					return popup.success(res.msg, function() {
+						parent.layer.close(parent.layer.getFrameIndex(window.name)); //关闭当前页
+						location.href = res.data.url;
+					});
+				}
+			})
+			return false;
+		});
+
+
+		// // 上传附件
+		// upload.render({
+		// 	elem: "#zip-button",
+		// 	url: UPLOAD_URL, //改成您自己的上传接口
+		// 	data: { type: "zip" },
+		// 	accept: "file",
+		// 	before: function(obj){
+		// 		layer.load();
+		// 	},
+		// 	done: function (res) {
+		// 		layer.closeAll('loading');
+		// 		if (res.status === 0) {
+		// 			$('input[name="upzip"]').val(res.url);
+		// 			layer.msg("上传成功");
+		// 		} else {
+		// 			layer.msg(res.msg);
+		// 		}
+		// 	},
+		// });
+
+	})
+</script>
+
+
+{// 编辑器}
+{//:hook('taonyeditor')}
+
+{/block}

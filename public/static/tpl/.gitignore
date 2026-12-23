@@ -1,3 +1,4 @@
 *
-!/taoler
+!default/
+!default/**
 !.gitignore
