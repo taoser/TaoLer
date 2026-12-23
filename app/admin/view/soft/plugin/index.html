@@ -3,27 +3,20 @@
 {block name="title"}插件管理{/block}
 
 {block name="body"}
-
 <div class="layui-card">
 	<div class="layui-card-body">
 		<form class="layui-form">
 			<div class="layui-form-item">
-				<div class="layui-form-item layui-inline">
-					<label class="layui-form-label">{:lang("name")}</label>
-					<div class="layui-input-inline">
-						<input type="text" name="app_name" placeholder="{:lang('plugin/title/description/author')}" class="layui-input">
-					</div>
+				<label class="layui-form-label">{:lang('name')}</label>
+				<div class="layui-input-inline">
+					<input type="text" name="app_name" placeholder="{:lang('plugin/title/description/author')}" class="layui-input">
 				</div>
-				<div class="layui-form-item layui-inline">
-					<button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="query">
-						<i class="layui-icon layui-icon-search"></i>
-						查询
-					</button>
-					<button type="reset" class="pear-btn pear-btn-md">
-						<i class="layui-icon layui-icon-refresh"></i>
-						重置
-					</button>
-				</div>
+				<button class="pear-btn pear-btn-md pear-btn-primary" lay-submit lay-filter="query">
+					<i class="layui-icon layui-icon-search"></i> 查询
+				</button>
+				<button type="reset" class="pear-btn pear-btn-md">
+					<i class="layui-icon layui-icon-refresh"></i> 重置
+				</button>
 			</div>
 		</form>
 	</div>
@@ -37,10 +30,10 @@
 
 <script type="text/html" id="toolbar">
 	<div class="pear-btn-group">
-		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'all'){ }} pear-btn-primary {{# } }}" lay-event="all">{:lang("all")}</button>
-		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'free'){ }} pear-btn-primary {{# } }}" lay-event="free">{:lang("free")}</button>
-		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'installed'){ }} pear-btn-primary {{# } }}" lay-event="installed">{:lang("installed")}</button>
-		<button class="pear-btn pear-btn-sm pear-btn-danger " lay-event="add">离线安装</button>
+		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'all'){ }} pear-btn-primary {{# } }}" lay-event="all">{:lang('all')}</button>
+		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'free'){ }} pear-btn-primary {{# } }}" lay-event="free">{:lang('free')}</button>
+		<button class="pear-btn pear-btn-sm {{# if(layui.cache.plugin.type == 'installed'){ }} pear-btn-primary {{# } }}" lay-event="installed">{:lang('installed')}</button>
+		<button class="pear-btn pear-btn-sm pear-btn-danger " lay-event="add">{:lang('offline_install')}</button>
 	</div>
 </script>
 
@@ -48,12 +41,11 @@
 	<div>{{d.version}} {{#  if(d.have_newversion == 1) { }} <span class="layui-badge-dot"></span> {{#  } }}</div>
 </script>
 
-<script type="text/html" id="plgin-status">
-	<input type="checkbox" name="{{d.name}}" lay-skin="switch" lay-filter="enable" lay-text="{:lang("enable")}|{:lang("disable")}" {{#  if(d.status == 1){ }} checked {{#  } }}>
+<script type="text/html" id="status-tpl">
+	<input type="checkbox" name="{{d.name}}" lay-skin="switch" lay-filter="enable" lay-text="{:lang('enable')}|{:lang('disable')}" {{#  if(d.status == 1){ }} checked {{#  } }}>
 </script>
 
 <script type="text/html" id="online-tool">
-
 	{{#  if(d.isInstalled === 1){ }}
 	
 		{{#  if(d.has_new_version === 1){ }}
@@ -119,9 +111,38 @@
 		,upload = layui.upload;
 		var toast = layui.toast;
 
+		let currentType = sessionStorage.getItem('plugin_type') || 'all';
+
+		let switchLock = {}; // 开关防重锁
+
 		// 点击按钮缓存类型
-		layui.cache.plugin = {
-			type: 'all'
+        layui.cache.plugin = {
+            type: currentType
+        }
+
+		// 统一请求封装
+        function request(url, data, options = {}) {
+			const opt = Object.assign({method:'post', loading:true}, options);
+			let loadIndex = null;
+			if(opt.loading) {
+				loadIndex = layer.load(2); // 0/1/2 样式
+			}
+			return $.ajax({
+				url,
+				type: opt.method,
+				data,
+				dataType: 'json'
+			}).always(()=>{
+				if(loadIndex !== null) {
+					layer.close(loadIndex);
+				}
+			}).then(res=>{
+				if(res.code !== 0) {
+					toast.error({title:"失败",message:res.msg,position:'topRight'});
+					return Promise.reject(res);
+				}
+				return res;
+			});
 		}
 		
 		let cols = [[
@@ -144,7 +165,7 @@
 			{field: 'author', title: '作者', width:  80},
 			{field: 'install', title: '安装', width: 100, align:'center'},
 			{field: 'ctime', title: '到期时间', width: 100},
-			{title: '状态', width:  95, templet: '#plgin-status'},
+			{title: '状态', width:  110, align:'center', templet: '#status-tpl'},
 			{title: '操作', width: 120, 'align': 'center', templet:  '#installed-tool'}
 		]];
 
@@ -161,34 +182,92 @@
 		});
 
 		table.on('toolbar(plugin-list)', function(obj){
-			type = obj.event;
-			layui.cache.plugin.type = type;
-			if(obj.event === 'installed') {				
-				window.installed(obj.event);
-			} else if(obj.event === 'add'){
-				window.add();
-			} else {
-				// all,free,pay
-				window.all(obj.event);
+			var event = obj.event;
+			//layui.cache.plugin.type = event;
+			if(event === 'add'){
+				add();
 			}
+			switchView(event);
 		});
 
 		
 
-		// 已安装
-		window.installed = function (type) {
-			table.reload('plugin-list', {
-				where: {
-					type : type
-				},
-				cols: localCols,
-				page: {
-					curr: 1 
-				}
-			});
-		}
+		form.render('select'); // 渲染所在容器内的 select 元素
 
-		window.add = function(){
+		//监听版本选择
+		form.on('select(versSelect)', function(obj){
+			layer.tips(this.value + ' ' + this.name + '：'+ obj.elem.checked, obj.othis);
+		});
+
+		// 启动禁用
+		form.on('switch(enable)', function(data){
+			var name = data.elem.name;
+			$.post(SWITCH_URL, { name: name }, function(res){
+				if(res.code === 0){
+					toast.success({title:"成功消息",message:res.msg,position: 'topRight'});
+				} else {
+					toast.error({title:"失败消息",message:res.msg,position: 'topRight'});
+				}
+				table.reloadData("plugin-list", {}, 'deep');
+			})
+			return false;
+		});
+
+		form.on('switch(enable-1)', function(data){
+            const name = data.elem.name;
+            if(switchLock[name]) return false;
+            switchLock[name] = true;
+            request(SWITCH_URL, {name})
+            .then(()=>{
+                toast.success({title:"成功",message:'操作成功',position:'topRight'});
+                table.reload('plugin-list');
+            })
+            .always(()=>{
+                switchLock[name] = false;
+            });
+            return false;
+        });
+
+		// 切换视图
+        function switchView(type, searchVal = '') {
+            // 保存
+			sessionStorage.setItem('plugin_type', type);
+			// 缓存类型
+			layui.cache.plugin = {
+				type: type
+			}
+
+            const where = {type, app_name: searchVal};
+            if(type === 'installed') {
+                //$('#table-online-wrap').hide();
+                //$('#table-local-wrap').show();
+                //table.reload('plugin-local-list', {where, page:{curr:1}});
+
+				table.reload('plugin-list', {
+					where,
+					cols: localCols,
+					page: {
+						curr: 1 
+					}
+				});
+            } else { // 全部/免费/付费
+
+                //$('#table-online-wrap').show();
+               	// $('#table-local-wrap').hide();
+                //table.reload('plugin-online-list', {where, page:{curr:1}});
+
+				// 重新渲染
+				table.reload('plugin-list',{
+					where,
+					cols: cols,
+					page: {
+						curr: 1 //重新从第 1 页开始
+					}
+				});
+            }
+        }
+
+		function add(){
 			layer.alert('离线插件添加功能暂未开放');
 			return false;
 			
@@ -200,41 +279,6 @@
 			});
 		}
 
-		form.render('select'); // 渲染所在容器内的 select 元素
-
-		//监听版本选择
-		form.on('select(versSelect)', function(obj){
-			layer.tips(this.value + ' ' + this.name + '：'+ obj.elem.checked, obj.othis);
-		});
-
-		// 启动禁用
-		form.on('switch(enable)', function(data){
-			var data = data.elem;
-			$.post(SWITCH_URL, { name: data.name }, function(res){
-				if(res.code === 0){
-					toast.success({title:"成功消息",message:res.msg,position: 'topRight'});
-				} else {
-					toast.error({title:"失败消息",message:res.msg,position: 'topRight'});
-				}
-				table.reloadData("plugin-list", {}, 'deep');
-			})
-			return false;
-		});
-
-		// 全部/免费/付费
-		window.all = function (type) {
-			// 重新渲染
-			table.reload('plugin-list',{
-				where: {
-					type : type
-				},
-				cols: cols,
-				page: {
-					curr: 1 //重新从第 1 页开始
-				}
-			});
-		}
-
 		// 查询
 		form.on('submit(query)', function(data) {
 			var type = layui.cache.plugin.type;
@@ -243,6 +287,9 @@
 			})
 			return false;
 		});
+
+		// 初始渲染
+        switchView(currentType);
 
 	})
 </script>

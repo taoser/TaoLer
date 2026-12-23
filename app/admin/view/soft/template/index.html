@@ -22,20 +22,22 @@
 						重置
 					</button>
 				</div>
+				
 				<div class="layui-btn-group layui-inline">
 					<button type="button" class="layui-btn layui-btn-primary layui-bg-blue" lay-on="all">
 						全部
 					</button>
-					<button type="button" class="layui-btn layui-btn-primary" lay-on="free">
+					<button type="button" class="layui-btn layui-btn-primary" lay-on="free">	
 						<i class="layui-icon layui-icon-add-1">免费</i>
 					</button>
-					<button type="button" class="layui-btn layui-btn-primary" lay-on="installed">
+					<button type="button" class="layui-btn layui-btn-primary " lay-on="installed">
 						<i class="layui-icon layui-icon-edit">已安装</i>
 					</button>
 					<button type="button" class="layui-btn layui-btn-primary" lay-on="import">
 						<i class="layui-icon layui-icon-delete">导入</i>
 					</button>
 				</div>
+
 			</div>
 		</form>
 	</div>
@@ -70,13 +72,15 @@
 		let template = layui.template;
 		let form = layui.form;
 
-		// 渲染
+		currentType = layui.cache.tpl.type;
+	
+			// 渲染
 		template.render({
 			elem: '#tplId',
 			url: LIST_URL,
 			page: true,
 			height: 30,
-			data: {}
+			data: {type: currentType}
 		});
 
 		// 监听搜索操作

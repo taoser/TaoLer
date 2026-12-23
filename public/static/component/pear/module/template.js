@@ -14,9 +14,11 @@ layui.define(['toast','loading','storage'], function (exports) {
 	let loading = layui.loading;
 	var laypage = layui.laypage;
 
+	let currentType = sessionStorage.getItem('template_type');
+
 	// 按钮类型缓存
 	layui.cache.tpl = {
-		type: 'all'
+		type: currentType
 	};
 
 
@@ -112,9 +114,8 @@ layui.define(['toast','loading','storage'], function (exports) {
 						</div>`;
 					htmlStr += html;
 				});
-					
-				let ALLHTML = `
-				<div class="layui-card">
+
+				let ALLHTML = `<div class="layui-card">
 					<div class="layui-card-body">
 						<div class="layui-row layui-col-space30" >`
 							+ htmlStr +
@@ -398,6 +399,15 @@ layui.define(['toast','loading','storage'], function (exports) {
 		});
 	}
 
+	// 设置模板类型, all, free, installed,给筛选按钮记忆使用
+	function setTplType(type) {
+		sessionStorage.setItem('template_type', type);
+		// 缓存类型
+		layui.cache.tpl = {
+			type: type
+		}
+	}
+
 
 	// 安装
 	function doEvent(data, event) {
@@ -458,8 +468,8 @@ layui.define(['toast','loading','storage'], function (exports) {
 		},
 
 		upgrade: function(){
-			var name = $(this).attr('data-name');
-			var version = $(this).attr('data-version');
+			var name = $(this).data('name');
+			var version = $(this).data('version');
 
 			var data = {
 				name,
@@ -472,11 +482,9 @@ layui.define(['toast','loading','storage'], function (exports) {
 		},
 
 		enable: function() {
-			var name = $(this).attr('data-name');
-
+			var name = $(this).data('name');
 			loading.Load(5, "启用模板");
-
-			$.post(ENABLE_URL, {name}, function(res) {
+			$.post(ENABLE_URL, {name: name}, function(res) {
 				loading.loadRemove(1000);
 				if(res.code === 0) {
 					toast.success({title:"成功消息", message:res.msg})
@@ -491,10 +499,10 @@ layui.define(['toast','loading','storage'], function (exports) {
 		},
 
 		delete: function() {
-			var name = $(this).attr('data-name');
+			var name = $(this).data('name');
 
 			layer.confirm("是否删除？", "vcenter",function(index) {
-				$.post(UNINSTALL_URL, { name: data.name }, function (res) {
+				$.post(UNINSTALL_URL, { name: name }, function (res) {
 					if (res.code === 0) {
 						tpl.reload("tplId");
 						toast.success({title:"删除成功",message:res.msg,position: 'topRight'});
@@ -508,37 +516,47 @@ layui.define(['toast','loading','storage'], function (exports) {
 			return false;
 		},
 
-		all: function(){
+		all: function() {
+
+			// $('button').removeClass('layui-bg-blue');
+			// $(this).addClass('layui-bg-blue');
+
+			setTplType('all');
+
 			tpl.reload({
 				where:{
 					page: 1,
 					type: 'all'
 				}
 			})
-			layui.cache.tpl.type = 'all';
 
-			$('button').removeClass('layui-bg-blue');
-			$(this).addClass('layui-bg-blue');
 		},
 		free: function(){
+
+			// $('button').removeClass('layui-bg-blue');
+			// $(this).addClass('layui-bg-blue');
+			setTplType('free');
+
 			tpl.reload({
 				where:{
 					type: 'free'
 				}
 			})
-			layui.cache.tpl.type = 'free';
-			$('button').removeClass('layui-bg-blue');
-			$(this).addClass('layui-bg-blue');
+			
 		},
 		installed: function(){
+
+			// $('button').removeClass('layui-bg-blue');
+			// $(this).addClass('layui-bg-blue');
+			setTplType('installed');
+
 			tpl.reload({
 				where:{
 					type: 'installed'
 				}
 			})
-			layui.cache.tpl.type = 'installed';
-			$('button').removeClass('layui-bg-blue');
-			$(this).addClass('layui-bg-blue');
+
+			
 		},
 		import: function(){
 			layer.alert("暂未开放导入功能");

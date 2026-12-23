@@ -620,12 +620,8 @@ class FileHelper
      * @return bool
      * @throws Exception
      */
-    public static function copyDir(
-        string $source,
-        string $dest,
-        array $exdir = ['app'],
-        bool $delete = false
-    ): bool {
+    public static function copyDir(string $source, string $dest, array $exdir = ['app'], bool $delete = false): bool
+    {
         $source = self::getDirPath($source);
         $dest   = self::getDirPath($dest);
 

@@ -16,17 +16,21 @@ use think\Request;
 use think\Response;
 use think\facade\View;
 use think\facade\Db;
-use think\facade\Log;
-use think\facade\Config;
 use app\common\helper\FileHelper;
 use app\common\facade\HttpHelper;
 
 class Template extends AdminBaseController
 {
+    protected string $viewPath = '';
+    protected string $runtimeViewPath = '';
 
     public function initialize()
     {
         parent::initialize();
+
+        $this->viewPath = root_path() . 'view/';
+        $this->runtimeViewPath = runtime_path() . 'view/';
+
     }
 
     // 本地模板放最前面
@@ -163,13 +167,22 @@ class Template extends AdminBaseController
             return json(['code' => -1, 'msg' => $e->getMessage()]);
         }
 
-
     }
 
     // 安装，只能安装最新版
-    public function install(Request $request) {
-
+    public function install(Request $request): Response
+    {
         $params = $request->post(['name', 'token', 'version']);
+        if(empty($params['name'])) {
+            return json(['code' => 0, 'msg' => '模板名称不能为空']);
+        }
+        if(empty($params['token'])) {
+            return json(['code' => 0, 'msg' => 'token 不能为空']);
+        }
+        if(empty($params['version'])) {
+            return json(['code' => 0, 'msg' => '版本号不能为空']);
+        }
+
         $params['type'] = 'install';
         $params['framework'] = config('taoler.version');
         $name = $params['name'];
@@ -177,7 +190,7 @@ class Template extends AdminBaseController
         $result = HttpHelper::withHost()->post('/v2/template/get', $params);
 
         if(!$result->ok()) {
-            return json(['code' => -1, 'msg' => $result->getLastMessage()]);
+            return json(['code' => -1, 'msg' => $result->getLastError()]);
         }
 
         try {
@@ -186,8 +199,8 @@ class Template extends AdminBaseController
                 return json($response);
             }
 
-            $viewPath = str_replace('\\','/', runtime_path()."view/$name/");
-            $tplZip = $viewPath."$name.zip";
+            $viewPath = FileHelper::getDirPath($this->runtimeViewPath.$name);
+            $tplZip = $viewPath.$name.'.zip';
             // 下载文件
             FileHelper::downloadFile($response->data->file_src, $tplZip);
             // 解压zip到runtime目录
@@ -198,7 +211,7 @@ class Template extends AdminBaseController
             // 复制
             FileHelper::copyFolder($viewPath, root_path(), $reserve);
             // 删除
-            FileHelper::deleteFolder($viewPath);
+            FileHelper::deleteDir($viewPath);
 
             return json(['code'  => 0, 'msg'   => 'ok']);
             
@@ -208,40 +221,54 @@ class Template extends AdminBaseController
         
     }
 
-    // 升级
-    public function upgrade(Request $request)
+    /**
+     * 升级模板
+     *
+     * @param Request $request 模板名称 版本号 token
+     * @return Response
+     */
+    public function upgrade(Request $request): Response
     {
         $params = $request->post(['name', 'version', 'token']);
+        if(empty($params['name'])) {
+            return json(['code' => 0, 'msg' => '模板名称不能为空']);
+        }
+        if(empty($params['version'])) {
+            return json(['code' => 0, 'msg' => '版本号不能为空']);
+        }
+        if(empty($params['token'])) {
+            return json(['code' => 0, 'msg' => 'token 不能为空']);
+        }
         $params['type'] = 'upgrade';
         $params['framework'] = config('taoler.version');
     
         $name = $params['name'];
     
         // 单文件配置
-        $info = $this->getViewInfo($name);
+        $info = $this->getTplInfo($name);
 
         $result = HttpHelper::withHost()->post('/v2/template/update', $params);
         if(!$result->ok()) {
-            return json(['code' => -1, 'msg' => $result->getLastMessage()]);
+            return json(['code' => -1, 'msg' => $result->getLastError()]);
         }
         
         try {
 
             $response = $result->toJson();
             if($response->code < 0 ) {
-                return $response;
+                return json($response);
             } 
 
-            $viewPath = str_replace('\\','/', runtime_path()."view/$name/");
+            $runtimeTplPath = FileHelper::getDirPath($this->runtimeViewPath.$name);
         
-            $tplZip = $viewPath."$name.zip";
+            $tplZip = $runtimeTplPath . $name . '.zip';
             // 下载文件
             FileHelper::downloadFile($response->data->file_src, $tplZip);
             // 解压zip到runtime目录
-            FileHelper::unZip($tplZip, $viewPath, true);
+            FileHelper::unZip($tplZip, $runtimeTplPath, true);
 
-            FileHelper::copyFolder($viewPath, root_path(), "view/$name");
-            FileHelper::deleteDir($viewPath);
+            FileHelper::copyFolder($runtimeTplPath, root_path(), "view/$name");
+            FileHelper::deleteDir($runtimeTplPath);
             
             return json(['code'  => 0, 'msg'   => 'ok']);
 
@@ -251,16 +278,23 @@ class Template extends AdminBaseController
 
     }
 
-    // 启用
-    public function enable(Request $request) {
-        $name = $request->get('name');
+    /**
+     * 启用模板
+     *
+     * @param Request $request 模板名称
+     * @return Response
+     */
+    public function enable(Request $request): Response
+    {
+        $name = $request->post('name');
+        if(empty($name)) {
+            return json(['code' => 1, 'msg' => '模板名称不能为空']);
+        }
 
         try{
-            Db::name('system')
-            ->cache(true)
-            ->where('id', 1)
-            ->update(['template' => $name]);
-
+            // 更新系统配置
+            system_config_set('current_tpl', $name);
+            // 更新分类模板为默认模板模块
             Db::name('category')->where('status', 1)->update(['tpl' => 'default']);
 
             return json(['code'  => 0,'msg'   => 'ok']);
@@ -270,20 +304,35 @@ class Template extends AdminBaseController
 
     }
 
-    // 删除
-    public function uninstall(Request $request) {
-        $name = $request->get('name');
-
-        $infoArr = $this->getViewInfos();
-        if(count($infoArr) == 1) {
-            return json(['code' => 0, 'msg' => '需要保留一个模板']);
+    /**
+     * 卸载模板
+     *
+     * @param Request $request
+     * @return Response
+     */
+    public function uninstall(Request $request): Response
+    {
+        $name = $request->post('name');
+        if(empty($name)) {
+            return json(['code' => 1, 'msg' => '模板名称不能为空']);
+        }
+        if($name == 'default') {
+            return json(['code' => 1, 'msg' => '默认模板不能卸载']);
+        }
+        if($name == system_config('current_tpl')) {
+            return json(['code' => 1, 'msg' => '当前模板不能卸载']);
         }
 
-        $viewPath = str_replace("\\", "/", root_path().'/view/'.$name);
+        $infoArr = $this->getAllTplInfo();
+        if(count($infoArr) == 1) {
+            return json(['code' => 1, 'msg' => '需要保留一个模板']);
+        }
+
+        $tplPath = FileHelper::getDirPath($this->viewPath.$name);
         $staticPath = str_replace("\\", "/", public_path().'static/tpl/'.$name);
 
         try{
-            FileHelper::deleteDir($viewPath);
+            FileHelper::deleteDir($tplPath);
             FileHelper::deleteDir($staticPath);
 
             return json(['code'  => 0, 'msg'   => 'ok']);
@@ -295,7 +344,8 @@ class Template extends AdminBaseController
 
     /**
      * 订单
-     * @return string|Json
+     * @param Request $request
+     * @return Response
      */
     public function pay(Request $request): Response
     {
@@ -314,7 +364,7 @@ class Template extends AdminBaseController
 
     /**
      * 支付查询
-     * @param Request $request
+     * @param Request $request 订单号 token
      * @return Response
      */
     public function isPay(Request $request): Response
@@ -335,7 +385,7 @@ class Template extends AdminBaseController
     // 获取所有模板配置文件
     protected function getAllTplInfo(): array
     {
-        $viewPath = root_path() . 'view';
+        $viewPath = $this->viewPath;
         $tpl = scandir($viewPath);
 		
 		$iniArr = [];
@@ -355,7 +405,12 @@ class Template extends AdminBaseController
         return $iniArr;
     }
 
-    // 获取本地模板配置信息，可以传入路径或者模板名称
+    /**
+     * 获取本地模板配置信息，可以传入路径或者模板名称
+     *
+     * @param string $name 模板名称或info.ini文件路径
+     * @return array
+     */
     protected function getTplInfo(string $name): array
     {
         if(file_exists($name)) {
@@ -365,6 +420,7 @@ class Template extends AdminBaseController
         }
 
         $info = [];
+        // 当前模板名称
         $currentTplName = system_config('current_tpl');
         if(file_exists($infoPath)) {
             $ini = parse_ini_file($infoPath);
